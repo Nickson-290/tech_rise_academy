@@ -143,7 +143,7 @@ async function sendTutorMessage(message){
  const thinking=document.createElement("div");thinking.className="chat-msg";thinking.textContent="Your tutor is thinking…";document.getElementById("chatMessages").appendChild(thinking);
  try{
   if(TUTOR_API_URL.includes("YOUR-WORKER-NAME"))throw new Error("The secure AI service is not connected yet. The Cloudflare Worker must be deployed and its URL added to this page.");
-  const response=await fetch(TUTOR_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,context:tutorContext(),history:conversations[key].slice(-12)})});
+  const response=await fetch(TUTOR_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({message,context:tutorContext(),history:conversations[key].slice(-12)})});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"The tutor service could not respond.");
   const reply=data.reply||"I couldn't create an answer just now. Please try again.";conversations[key].push({role:"assistant",content:reply});saveConversation();thinking.remove();appendMessage(reply,"");setTutorStatus("AI Tutor connected. This lesson conversation is saved in this browser.");
  }catch(error){thinking.remove();appendMessage(error.message,"");setTutorStatus(error.message,true);}

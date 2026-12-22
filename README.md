@@ -67,7 +67,7 @@ The public GitHub Pages website must never contain a Gemini API key. The `worker
 2. Create a Worker named `techrise-ai-tutor`.
 3. Deploy the contents of `worker/src/index.js` as the Worker entry point (or connect this repository and set the Worker root directory to `worker`).
 4. In the Worker settings, add a **secret** named `GEMINI_API_KEY` and paste your Gemini API key there. Never put this key in GitHub, `index.html`, screenshots, or chat.
-5. Keep the variable `GEMINI_MODEL` set to `gemini-2.5-flash` (or choose a model available to your Gemini API project).
+5. Keep the variable `GEMINI_MODEL` set to `gemini-3.8-flash` (or choose a model available to your Gemini API project).
 6. Copy the deployed Worker URL. In `index.html`, replace `https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev` in `TUTOR_API_URL` with that exact URL.
 7. Commit the updated `index.html`. GitHub Actions will publish the new page.
 

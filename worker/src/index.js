@@ -1,24 +1,22 @@
 const ALLOWED_ORIGIN = "https://nickson-290.github.io";
 
-function cors(origin) {
-  const allowed = origin === ALLOWED_ORIGIN;
+function cors() {
+  // This endpoint uses no browser cookies or credentialed sessions.
+  // A wildcard avoids preflight failures on static GitHub Pages hosting.
   return {
-    "Access-Control-Allow-Origin": allowed ? origin : ALLOWED_ORIGIN,
+    "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
-    "Vary": "Origin"
+    "Access-Control-Max-Age": "86400"
   };
 }
 
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
-    const headers = cors(origin);
+    const headers = cors();
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers });
-    }
-    if (origin !== ALLOWED_ORIGIN) {
-      return Response.json({ error: "This website is not allowed to use the tutor service." }, { status: 403, headers });
     }
     if (request.method !== "POST") {
       return Response.json({ error: "Use POST to chat with the tutor." }, { status: 405, headers });

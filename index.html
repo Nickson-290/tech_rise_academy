@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tech Rise Academy</title>
+<meta name="description" content="Tech Rise Academy — Learn Technology. Build Your Future. A 12-week beginner technology course.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Sora:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F2FF;--bg2:#E9E2FF;--ink:#202447;--muted:#656987;--card:#FFFFFF;--line:#E2DDF2;--a:#27305F;--b:#3E4A83;--gold:#C49A3A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:radial-gradient(1200px 700px at 80% -10%,var(--bg2),var(--bg)) fixed;font:400 17px/1.6 "DM Sans",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.1;margin:0}
+.hero{padding:64px 0 34px;display:grid;gap:36px;grid-template-columns:1.2fr .8fr;align-items:end}
+h1{font-size:clamp(2.6rem,9vw,5.2rem);font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:14px 0 22px;max-width:46ch}
+.btn{font:700 1rem "DM Sans",sans-serif;border:0;border-radius:12px;padding:13px 22px;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+.rise{display:flex;align-items:flex-end;gap:6px;height:170px}
+.rise span{flex:1;border-radius:6px 6px 0 0;background:#D8D3E8;transition:background .4s}
+.rise span.on{background:linear-gradient(180deg,#D8B65C,var(--gold))}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.mg h3{font-size:1.15rem;margin-bottom:6px;color:var(--gold)}
+.mg p{margin:0}
+.learn{display:grid;grid-template-columns:270px 1fr;gap:20px;padding:34px 0}
+h2{font-size:1.8rem;padding-top:34px}
+.list{display:flex;flex-direction:column;gap:8px}
+.wk{font:inherit;text-align:left;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+.wk small{display:block;color:var(--muted)}
+.wk.sel{border-color:var(--a);box-shadow:0 0 0 2px var(--a)}
+.wk.done small{color:var(--gold)}
+.wk:disabled{opacity:.45;cursor:not-allowed}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;min-height:520px}
+.log{flex:1;overflow-y:auto;padding:18px;max-height:560px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:88%;padding:12px 15px;border-radius:14px;overflow-wrap:anywhere}
+.m.t{background:#F0EDFA;border:1px solid var(--line);align-self:flex-start}
+.m.u{background:linear-gradient(135deg,var(--a),var(--b));color:#fff;align-self:flex-end}
+.m code{background:rgba(0,0,0,.25);padding:1px 6px;border-radius:5px}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:32ch}
+.bar{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line)}
+textarea{flex:1;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:none;height:48px}
+.btn:focus-visible,textarea:focus-visible,.wk:focus-visible,input:focus-visible,.dy:focus-visible,.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cert{margin:10px 0 30px;border:2px solid var(--gold);border-radius:20px;padding:34px 20px;text-align:center;background:var(--card)}
+.cert h3{font-size:2rem}
+.nm{font:800 2.2rem Sora,sans-serif;margin:12px 0;overflow-wrap:anywhere}
+input{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:min(100%,320px)}
+footer{border-top:1px solid var(--line);padding:30px 0 44px;text-align:center}
+footer b{font:800 1.3rem Sora,sans-serif;display:block}
+footer a{color:var(--gold);font-weight:700;text-decoration:none}
+.ch{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;font:800 1rem Sora,sans-serif;color:#fff;flex:none}
+.ch b{font-family:Sora,sans-serif;display:block;line-height:1.2}
+.ch small{color:var(--muted)}
+.m{animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.dots span{display:inline-block;width:8px;height:8px;margin:0 2px;border-radius:50%;background:var(--muted);animation:bn 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}
+.dots span:nth-child(3){animation-delay:.3s}
+@keyframes bn{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
+.chip{font:inherit;font-size:.92rem;color:var(--a);background:#fff;border:1px solid #C9C1E5;border-radius:99px;padding:6px 14px;cursor:pointer}
+.chip:hover{background:rgba(139,107,255,.22)}
+.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.win{align-self:center;text-align:center;font:800 1.1rem Sora,sans-serif;padding:12px 18px;border-radius:14px;border:2px solid var(--gold);color:var(--gold);animation:pop .4s ease-out}
+.days{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.days:empty{display:none}
+.dy{font:inherit;font-size:.9rem;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 12px;cursor:pointer}
+.dy.on{border-color:var(--a);background:rgba(139,107,255,.25)}
+.dy:disabled{opacity:.4;cursor:not-allowed}
+.dy:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.auth{margin:20px 0;padding:26px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.auth h2{padding-top:0;margin-bottom:8px}.auth p{color:var(--muted);margin:6px 0 14px}
+.auth-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.auth input{background:#fff}.status{margin-top:10px;color:var(--a);font-size:.95rem}
+#learnArea[hidden]{display:none!important}
+.btn{background:linear-gradient(135deg,#27305F,#46538D);box-shadow:0 5px 14px rgba(39,48,95,.16)}
+.wk{background:#fff;color:var(--ink)}
+.wk.sel{border-color:var(--gold);box-shadow:0 0 0 2px rgba(196,154,58,.28)}
+.wk.done small{color:#9A7424}
+.cert{background:linear-gradient(145deg,#fff,#FBF8EF);border-color:var(--gold)}
+.win{color:#8D6B1E;border-color:var(--gold)}
+.ch{background:#fff;border-radius:18px 18px 0 0}
+.auth{background:rgba(255,255,255,.9);box-shadow:0 10px 35px rgba(42,39,82,.06)}
+.chat{box-shadow:0 12px 36px rgba(42,39,82,.07)}
+.mg h3{color:#9A7424}
+footer a{color:var(--a)}
+@media (prefers-reduced-motion:reduce){.m,.win,.dots span{animation:none}}
+@media (max-width:760px){.hero,.mg,.learn{grid-template-columns:1fr}.rise{height:110px}.list{flex-direction:row;overflow-x:auto}.wk{min-width:150px}}
+@media print{.learn,.hero .btn,footer{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="hero">
+ <div>
+  <h1>Tech Rise Academy</h1>
+  <p class="sub">A 12-week journey from curious to certified. A guided learning experience that helps beginners build digital skills step by step.</p>
+  <a class="btn" href="#learn">Start learning</a>
+ </div>
+ <div class="rise" id="rise" role="img" aria-label="Progress: weeks completed"></div>
+</section>
+<section class="mg">
+ <div><h3>Our mission</h3><p>To open the world of technology to every young person, so that where you live never decides what you can learn or build.</p></div>
+ <div><h3>Our goal</h3><p>In three months, take you from knowing little about tech to confident, certified, and ready to create something of your own.</p></div>
+</section>
+<section class="auth" id="authPanel">
+ <h2>Student sign in</h2>
+ <p>Sign in with your email to save your learning progress and access your tutor.</p>
+ <div class="auth-row">
+  <input id="email" type="email" autocomplete="email" placeholder="Enter your email address" aria-label="Email address">
+  <button class="btn" id="loginBtn" type="button">Send sign-in link</button>
+  <button class="btn" id="logoutBtn" type="button" hidden>Sign out</button>
+ </div>
+ <div class="status" id="authStatus" role="status">Enter your email to receive a secure sign-in link.</div>
+</section>
+<div id="learnArea" hidden>
+<h2 id="learn">Your 12 weeks</h2>
+<p class="sub" id="prog"></p>
+<section class="learn">
+ <div class="list" id="list"></div>
+ <div class="chat">
+  <div class="ch"><div class="av">TR</div><div><b>Your Tech Rise tutor</b><small id="ctx">Pick a week to begin</small></div></div>
+  <div class="days" id="days"></div>
+  <div class="log" id="log" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <div class="bar"><textarea id="in" placeholder="Ask a question or type your answer" aria-label="Your message"></textarea><button class="btn" id="send">Send</button></div>
+ </div>
+</section>
+<div id="cert"></div>
+<footer><b>TechRise Academy</b><span>Learn Technology. Build Your Future.</span></footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const T=[
+["How computers think","a computer follows exact instructions; input, processing, output, memory; why computers are fast but cannot guess"],
+["Staying safe online","strong passwords, never sharing personal details, spotting scams and fake messages, what to do when something feels wrong"],
+["Files, folders and typing","how files and folders organise work, good file names, saving and backing up, basic typing habits"],
+["How the internet works","devices, networks, servers, websites, how a page reaches your phone, what Wi-Fi and data are"],
+["Coding: step by step","what a program is, sequences, why order matters, writing instructions as a plan"],
+["Coding: loops","repeating steps, why loops save effort, simple real-life loop examples, reading a short loop"],
+["Coding: decisions","if and else, conditions, true or false, building a small decision rule"],
+["Build a web page","what HTML is, headings, paragraphs, links, how the browser draws a page"],
+["Data and privacy","what data is, how apps collect it, what to share and not share, asking who gets my data and why"],
+["Meet AI","how AI learns from examples, what it does well, why it can be wrong, checking answers, using AI honestly to learn"],
+["Plan your project","choosing a real problem, who it helps, what it does, the first small step, a simple project plan"],
+["Final project","presenting your idea clearly, explaining the problem, the solution and what you learned"]];
+const D=[["What is a computer?","Input and output","The processor, the brain","Memory and storage","Software and hardware","Computers follow exact steps","Week 1 review and check"],["Why online safety matters","Strong passwords","Personal info to protect","Spotting scams","Fake messages and links","Handling bullying and trouble","Week 2 review and check"],["Files and folders","Naming and organising","Saving and backing up","Typing posture and speed","Keyboard shortcuts","Cloud storage basics","Week 3 review and check"],["What is the internet?","Devices and networks","Servers and websites","Wi-Fi and mobile data","Browsers and search","How a page reaches your phone","Week 4 review and check"],["What is a program?","Thinking in steps","Order matters","Writing an algorithm","Finding mistakes (bugs)","Your first tiny program","Week 5 review and check"],["Why repeat things?","Your first loop","Counting loops","Loops in daily life","Reading a loop","Loop puzzles","Week 6 review and check"],["True or false","If statements","Else: the other path","Combining conditions","Decisions plus loops","A small decision game","Week 7 review and check"],["What is HTML?","Headings and paragraphs","Links","Images and lists","How browsers draw pages","Plan your own page","Week 8 review and check"],["What is data?","How apps collect data","Permissions","Your digital footprint","Sharing wisely","Protecting your accounts","Week 9 review and check"],["What is AI?","How AI learns","What AI does well","When AI is wrong","Checking answers","Using AI honestly to learn","Week 10 review and check"],["Finding a problem","Who it helps","What your idea does","Big and small features","Your first small step","Writing your plan","Week 11 review and check"],["Telling your story","The problem you chose","Your solution","Showing how it works","Practising your pitch","Reflecting on 12 weeks","Final check and graduation"]];
+
+const MK="[[WEEK_COMPLETE]]",$=id=>document.getElementById(id);
+const SUPABASE_URL="PASTE_YOUR_SUPABASE_PROJECT_URL_HERE";
+const SUPABASE_ANON_KEY="PASTE_YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY_HERE";
+let done=new Set(),name="",cur=-1,day=0,H={},busy=false,client=null,session=null;
+try{const s=JSON.parse(localStorage.getItem("tra")||"{}");(s.d||[]).forEach(x=>{if(typeof x==="number")for(let k=0;k<7;k++)done.add(x+"-"+k);else done.add(x)});name=s.n||""}catch(e){}
+const save=()=>{try{localStorage.setItem("tra",JSON.stringify({d:[...done],n:name}))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>esc(String(s).replace(/\[\[WEEK_COMPLETE\]\]|\[\[[A-Z_]*\]?$/g,"").trim()).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/`(.+?)`/g,"<code>$1</code>").replace(/^[-*] /gm,"• ").replace(/\n/g,"<br>");
+const dk=(w,d)=>w+"-"+d,wd=w=>[0,1,2,3,4,5,6].every(d=>done.has(dk(w,d))),wc=()=>{let n=0;for(let i=0;i<12;i++)if(wd(i))n++;return n},nx=()=>{for(let i=0;i<12;i++)if(!wd(i))return i;return 12};
+function setStatus(message){$("authStatus").textContent=message}
+function updateAuthUI(){
+ const signedIn=!!session;
+ $("learnArea").hidden=!signedIn;
+ $("logoutBtn").hidden=!signedIn;
+ $("loginBtn").hidden=signedIn;
+ $("email").hidden=signedIn;
+ if(signedIn){$("authPanel").querySelector("h2").textContent="You are signed in";setStatus("Signed in as "+session.user.email+". Your lessons are ready.");}
+ else{$("authPanel").querySelector("h2").textContent="Student sign in";}
+}
+async function initAuth(){
+ if(!window.supabase){setStatus("Could not load the sign-in service. Check your internet connection and refresh.");return}
+ if(SUPABASE_URL.includes("PASTE_")||SUPABASE_ANON_KEY.includes("PASTE_")){
+  setStatus("Setup needed: add your Supabase Project URL and publishable/anon key in this file before signing in.");return
+ }
+ try{
+  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  const {data,error}=await client.auth.getSession();if(error)throw error;
+  session=data.session;updateAuthUI();
+  client.auth.onAuthStateChange((_event,newSession)=>{session=newSession;updateAuthUI();if(session){render();log();}});
+ }catch(e){setStatus("Sign-in setup error: "+e.message)}
+}
+$("loginBtn").onclick=async()=>{
+ const email=$("email").value.trim();
+ if(!email){setStatus("Please enter your email address.");return}
+ if(!client){setStatus("Supabase is not configured yet. Add your Project URL and publishable/anon key first.");return}
+ $("loginBtn").disabled=true;setStatus("Sending your secure sign-in link...");
+ try{
+  const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.origin}});
+  if(error)throw error;
+  setStatus("Sign-in link sent. Check your email, open the link, then return to this page.");
+ }catch(e){setStatus(e.message||"Could not send the sign-in link.")}
+ finally{$("loginBtn").disabled=false}
+};
+$("logoutBtn").onclick=async()=>{if(client){await client.auth.signOut();session=null;updateAuthUI();cur=-1;log();}};
+function render(){
+ const n=nx();
+ $("rise").innerHTML=T.map((_,i)=>"<span class='"+(wd(i)?"on":"")+"' style='height:"+(18+i*7)+"%'></span>").join("");
+ chips();days();
+ $("prog").textContent=wc()+" of 12 weeks complete. Each week has 7 daily lessons. Finish all 12 weeks to earn your certificate and award.";
+ $("list").innerHTML=T.map((t,i)=>"<button class='wk "+(i===cur?"sel ":"")+(wd(i)?"done":"")+"' data-i='"+i+"'"+(i>n?" disabled":"")+">Week "+(i+1)+"<small>"+t[0]+(wd(i)?" · complete":" · "+[0,1,2,3,4,5,6].filter(d=>done.has(dk(i,d))).length+"/7 days")+"</small></button>").join("");
+ document.querySelectorAll(".wk").forEach(b=>b.onclick=()=>pick(+b.dataset.i));cert();
+}
+function log(){
+ const L=$("log");
+ if(cur<0){L.innerHTML="<p class='empty'>Choose a week on the left. Your tutor will teach it with you, one idea at a time.</p>";return}
+ L.innerHTML=(H[dk(cur,day)]||[]).map(m=>"<div class='m "+(m.role==="user"?"u":"t")+"'>"+fmt(m.content)+"</div>").join("");
+ L.scrollTop=L.scrollHeight;
+}
+const CH=["Explain it simpler","Give me an example","Quiz me on this","I'm ready, what's next?"];
+function chips(){
+ $("ctx").textContent=cur<0?"Pick a week to begin":"Week "+(cur+1)+": "+T[cur][0]+" · Day "+(day+1)+": "+D[cur][day];
+ $("chips").innerHTML=cur<0||busy||!(H[dk(cur,day)]||[]).length?"":CH.map(c=>"<button class='chip'>"+c+"</button>").join("");
+ document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{$("in").value=b.textContent;send()});
+}
+function pick(i){cur=i;let d=0;while(d<6&&done.has(dk(i,d)))d++;sel(d)}
+function sel(d){day=d;const k=dk(cur,d);H[k]=H[k]||[];render();log();if(!H[k].length)ask(cur,d,true)}
+function days(){
+ const el=$("days");if(cur<0){el.innerHTML="";return}
+ el.innerHTML=D[cur].map((t,d)=>"<button class='dy"+(d===day?" on":"")+"' title='"+esc(t)+"' data-d='"+d+"'"+(d>0&&!done.has(dk(cur,d-1))?" disabled":"")+">Day "+(d+1)+(done.has(dk(cur,d))?" ✓":"")+"</button>").join("");
+ el.querySelectorAll(".dy").forEach(b=>b.onclick=()=>sel(+b.dataset.d));
+}
+async function ask(i,d,startLesson=false){
+ const k=dk(i,d),L=$("log");
+ if(!session||!client){setStatus("Please sign in before starting lessons.");return}
+ if(busy)return;
+ if(startLesson){H[k].push({role:"user",content:"Please begin today's lesson. Teach me the topic step by step and check my understanding."});log();}
+ busy=true;$("chips").innerHTML="";
+ const el=document.createElement("div");el.className="m t";el.innerHTML="<span class='dots'><span></span><span></span><span></span></span>";L.appendChild(el);L.scrollTop=L.scrollHeight;
+ try{
+  const {data}=await client.auth.getSession();
+  const token=data.session?.access_token;
+  if(!token)throw new Error("Your session has expired. Please sign in again.");
+  const response=await fetch("/api/tutor",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({week:i,day:d,lessonKey:(i+1)+"-"+(d+1),messages:H[k]})});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"The tutor could not respond.");
+  const reply=result.reply||"I couldn't create a reply. Please try again.";
+  H[k].push({role:"assistant",content:reply});
+  el.remove();log();
+  if(result.completed===true){done.add(k);save();const w=document.createElement("div");w.className="win";w.textContent=wd(i)?"Week "+(i+1)+" complete! You are rising.":"Day "+(d+1)+" complete! Come back for the next lesson.";L.appendChild(w);L.scrollTop=L.scrollHeight;}
+ }catch(e){
+  el.textContent=e.message||"Something went wrong. Please try again.";
+  if(H[k].length&&H[k][H[k].length-1].role==="user")H[k].pop();
+ }finally{busy=false;render();log();}
+}
+function send(){
+ const v=$("in").value.trim();
+ if(!v||cur<0||busy||!session)return;
+ $("in").value="";H[dk(cur,day)].push({role:"user",content:v});log();ask(cur,day);
+}
+$("send").onclick=send;
+$("in").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};
+function cert(){
+ if(wc()<12){$("cert").innerHTML="";return}
+ $("cert").innerHTML="<div class='cert'><h3>Certificate of Completion</h3><p>This certifies that</p><div class='nm'>"+esc(name||"Your name here")+"</div><p>completed all 12 weeks at Tech Rise Academy and has earned the Tech Rise Award.</p><p>Signed, Daniela Famous</p></div><p style='text-align:center'><input id='nm' maxlength='40' aria-label='Your name' placeholder='Type your name' value=\""+esc(name)+"\"> <button class='btn' id='sv'>Add my name</button></p>";
+ $("sv").onclick=()=>{name=$("nm").value.trim();save();cert()};
+}
+render();log();initAuth();
+</script>
+</body>
+</html>

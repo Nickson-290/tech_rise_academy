@@ -129,8 +129,31 @@ function checkDay(choice){
  else{feedback.innerHTML='<div class="quiz-feedback"><b>Not quite yet.</b> Review the learning guide, ask the tutor for another explanation, and try again.</div>';}
 }
 function appendMessage(message,who){const node=document.createElement("div");node.className="chat-msg "+(who||"");node.textContent=message;const box=document.getElementById("chatMessages");box.appendChild(node);box.scrollTop=box.scrollHeight;}
-document.getElementById("chatForm").addEventListener("submit",async e=>{e.preventDefault();const input=document.getElementById("chatInput"),message=input.value.trim();if(!message)return;appendMessage(message,"user");input.value="";appendMessage("The live AI service has not been connected yet. Your question is ready, but this GitHub Pages site needs a secure server-side AI endpoint before I can generate a personalised response. You can still use the daily learning guides and assessments while that is configured.","");});
-refresh();
-openLesson(i);}
-refresh();
+const TUTOR_API_URL="https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev";
+const conversationKey="techrise-chat-v1";
+let conversations=JSON.parse(localStorage.getItem(conversationKey)||"{}");
+function getConversationKey(){return "week-"+(activeWeek+1)+"-day-"+(activeDay+1);}
+function setTutorStatus(message,isError=false){const s=document.getElementById("tutorStatus");s.textContent=message;s.style.color=isError?"#a33":"";}
+function saveConversation(){localStorage.setItem(conversationKey,JSON.stringify(conversations));}
+function tutorContext(){return {week:activeWeek+1,weekTitle:curriculum[activeWeek][0],day:activeDay+1,lessonTitle:dayTitles[activeWeek][activeDay],lessonGoal:curriculum[activeWeek][1],lessonExplanation:curriculum[activeWeek][2],practicalActivity:curriculum[activeWeek][3],reflection:curriculum[activeWeek][4]};}
+function renderConversation(){const box=document.getElementById("chatMessages");box.innerHTML="";const history=conversations[getConversationKey()]||[];if(!history.length){appendMessage("Hi! I'm your TechRise AI Tutor. I can teach this lesson step by step, explain it in simpler ways, show examples and practise with you. What would you like help understanding?","");return;}history.forEach(m=>appendMessage(m.content,m.role==="user"?"user":""));}
+async function sendTutorMessage(message){
+ const key=getConversationKey();conversations[key]=conversations[key]||[];conversations[key].push({role:"user",content:message});saveConversation();appendMessage(message,"user");
+ const sendButton=document.querySelector(".chat-form button");sendButton.disabled=true;sendButton.textContent="Thinking…";
+ const thinking=document.createElement("div");thinking.className="chat-msg";thinking.textContent="Your tutor is thinking…";document.getElementById("chatMessages").appendChild(thinking);
+ try{
+  if(TUTOR_API_URL.includes("YOUR-WORKER-NAME"))throw new Error("The secure AI service is not connected yet. The Cloudflare Worker must be deployed and its URL added to this page.");
+  const response=await fetch(TUTOR_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message,context:tutorContext(),history:conversations[key].slice(-12)})});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"The tutor service could not respond.");
+  const reply=data.reply||"I couldn't create an answer just now. Please try again.";conversations[key].push({role:"assistant",content:reply});saveConversation();thinking.remove();appendMessage(reply,"");setTutorStatus("AI Tutor connected. This lesson conversation is saved in this browser.");
+ }catch(error){thinking.remove();appendMessage(error.message,"");setTutorStatus(error.message,true);}
+ finally{sendButton.disabled=false;sendButton.textContent="Send";}
+}
+document.getElementById("chatForm").addEventListener("submit",async e=>{e.preventDefault();const input=document.getElementById("chatInput"),message=input.value.trim();if(!message)return;input.value="";await sendTutorMessage(message);});
+const baseOpenWeek=openWeek;
+openWeek=function(i){baseOpenWeek(i);renderConversation();};
+const baseOpenDay=openDay;
+openDay=function(d){baseOpenDay(d);renderConversation();};
+document.getElementById("chatInput").addEventListener("focus",()=>{if(!document.getElementById("dailyPanel").classList.contains("show"))setTutorStatus("Choose a week and day first so your tutor can teach the correct topic.");});
+refresh();renderConversation();
 </script></body></html>

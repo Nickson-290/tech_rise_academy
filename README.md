@@ -8,8 +8,10 @@ TechRise Academy is a beginner-focused technology learning website designed to h
 
 - Responsive landing page and project mission.
 - A structured 12-week beginner curriculum.
-- A learning guide for every week, with explanations and practice prompts.
-- Local completion tracking saved in the visitor's browser.
+- 84 daily learning guides with day-specific teaching points, practical activities and reflection prompts.
+- A student learning journal that saves written reflections locally and requires a response before marking a day complete.
+- An AI Tutor interface that sends the selected daily lesson context to a secure Cloudflare Worker when the service is available.
+- Local completion tracking and daily written reflections saved in the visitor's browser.
 - Mobile-friendly layout and accessible navigation.
 
 ## Curriculum
@@ -40,7 +42,7 @@ Open `index.html` in a modern browser, or serve this folder with any static web 
 
 ## Important scope notes
 
-This repository currently provides a **static, self-guided frontend demonstration**. It does not currently provide production student accounts, cloud-synchronised progress, a live AI tutor, an admin dashboard, or a deployed production backend. Progress is stored in the current browser only.
+This repository provides a **static, self-guided frontend demonstration** with an optional external AI Tutor connection. It does not provide production student accounts, cloud-synchronised progress, an admin dashboard, teacher analytics or a production learning-management backend. Progress and journal reflections are stored in the current browser only. The AI Tutor depends on the separately deployed Cloudflare Worker and Gemini service; do not claim it is live unless a real question has been answered successfully in the deployed site.
 
 These capabilities can be added in a later backend phase. Do not describe them as currently working unless they are implemented and tested.
 
@@ -82,4 +84,4 @@ The public GitHub Pages website must never contain a Gemini API key. The `worker
 
 ### Current learning-demo scope
 
-The site contains 12 weekly topics, 84 daily topic headings, daily progress tracking and a one-question daily knowledge check. Some daily reading material currently reuses the weekly explanation and practice prompt; it should be expanded into distinct, fully written daily lesson plans before presenting all 84 days as complete standalone lessons. Completion is currently recorded in local browser storage and is not a proctored or high-stakes assessment.
+The site contains 12 weekly topics and 84 day-specific learning guides, practical activities and reflection prompts. Learner reflections and completion status are saved locally in the browser. The daily reflection is a self-check, not a teacher-graded or independently verified assessment. The content is a beginner learning guide, not a substitute for a qualified teacher. Completion is currently recorded in local browser storage and is not a proctored or high-stakes assessment.

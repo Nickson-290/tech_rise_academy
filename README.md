@@ -165,3 +165,8 @@ Every change merged into `main` is intended to publish through the GitHub Pages 
 ## Presentation pack
 
 The final pitch outline, five-slide structure, rubric alignment and likely judge questions are in [COSMO-HACKS-PRESENTATION.md](COSMO-HACKS-PRESENTATION.md).
+
+
+## AI Tutor deployment
+
+The AI Tutor Worker is deployed separately from the website. See [worker/DEPLOY.md](worker/DEPLOY.md) for one-time GitHub Actions secrets, automatic deployment and production verification. Never commit the Gemini API key.

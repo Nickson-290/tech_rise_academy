@@ -32,6 +32,25 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
 .chat-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
 .chat-form button{border:0;border-radius:10px;padding:10px 16px;background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
 @media(max-width:760px){.day-grid{grid-template-columns:repeat(2,1fr)}.tutor-shell{grid-template-columns:1fr}.chat-messages{height:260px}}
+
+/* Interactive Learning Lab */
+.lab{margin:52px 0;background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,30px)}
+.lab-intro{color:var(--muted);max-width:70ch}.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.lab-editor,.lab-preview{border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.lab-toolbar{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;background:#f7f5fc;padding:12px}
+.lab-toolbar label{font-weight:800}.lab-toolbar select,.lab-toolbar button{font:inherit;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:#fff;color:var(--ink)}
+.lab-toolbar button.primary{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:750;cursor:pointer}
+.lab-tabs{display:flex;gap:6px;padding:10px 12px 0;background:#f7f5fc}
+.lab-tabs button{border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;padding:8px 12px;background:#fff;color:var(--muted);cursor:pointer}
+.lab-tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+.lab-editor textarea{display:none;width:100%;height:290px;resize:vertical;border:0;border-top:1px solid var(--line);padding:14px;background:#171a2b;color:#f4f1ff;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
+.lab-editor textarea.active{display:block}.lab-preview iframe{display:block;width:100%;height:375px;border:0;background:#fff}
+.lab-hint{padding:12px 14px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line)}
+.lab-feedback{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--ink)}
+.lab-task{background:#faf9ff;border:1px solid var(--line);border-radius:14px;padding:15px;margin-top:14px}
+.lab-task p{margin:5px 0;color:var(--muted)}
+@media(max-width:760px){.lab-grid{grid-template-columns:1fr}.lab-preview iframe{height:320px}}
+
 </style>
 </head>
 <body><a class="skip-link" href="#home">Skip to main content</a><div class="wrap">
@@ -42,6 +61,25 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
 <section id="curriculum"><div class="section-head"><div><div class="eyebrow">Your learning path</div><h2>The 12-week curriculum</h2></div><p>Follow seven guided daily lessons in each week. Write a short reflection to record your progress.</p></div><div id="progressText">0 of 84 days completed</div><div class="progress"><div id="progressBar"></div></div><div class="grid" id="weeks"></div><article class="daily-panel" id="dailyPanel" aria-live="polite"></article></section>
 <section id="about" style="margin-top:54px"><div class="eyebrow">Why TechRise exists</div><div class="section-head"><h2>Opportunity should have no postcode.</h2><p>We believe where a young person lives should not determine what they can learn, build or become.</p></div><div class="stat"><b>Our mission</b><span>To make technology learning more accessible by giving beginners a clear starting point, a structured path and the confidence to explore the digital world.</span></div></section>
 <section class="stat" style="margin-top:24px"><b>Ready to create something useful?</b><span>Turn what you learn into a real project for your school or community. Plan a problem, build a prototype, test it and prepare a showcase.</span><div class="actions"><a class="btn" href="community-challenge.html">Open the Community Challenge</a></div></section>
+
+
+<section class="lab" id="learning-lab">
+ <div class="eyebrow">Build while you learn</div>
+ <div class="section-head"><div><h2>Interactive Learning Lab</h2><p>Write code, run it, and see your own creation. No account or installation needed.</p></div></div>
+ <p class="lab-intro">Start with a guided mini-project. Edit the HTML, CSS or JavaScript, then run your work to see the result instantly. Your code stays in this browser and is not uploaded.</p>
+ <div class="lab-task"><b id="labTaskTitle">Challenge 1: Create your personal profile card</b><p id="labTaskText">Change the heading to your name, add one sentence about yourself, and make the card your favourite colour.</p><p><b>Success check:</b> Your preview should show a heading, a paragraph and a styled card.</p></div>
+ <div class="lab-toolbar" style="margin-top:14px;border-radius:12px"><label for="labChallenge">Choose a starter project</label><select id="labChallenge"><option value="profile">Personal profile card</option><option value="notice">School notice board</option><option value="quiz">Mini knowledge quiz</option></select><button type="button" id="labReset">Reset starter</button><button type="button" class="primary" id="labRun">Run my code ▶</button></div>
+ <div class="lab-grid">
+  <div class="lab-editor"><div class="lab-tabs" role="tablist" aria-label="Code language"><button type="button" role="tab" aria-selected="true" data-lab-tab="html">HTML</button><button type="button" role="tab" aria-selected="false" data-lab-tab="css">CSS</button><button type="button" role="tab" aria-selected="false" data-lab-tab="js">JavaScript</button></div>
+   <label class="notice" for="labHtml" style="display:block;padding:8px 12px 0">Edit the selected code</label>
+   <textarea id="labHtml" class="active" spellcheck="false" aria-label="HTML code editor"></textarea><textarea id="labCss" spellcheck="false" aria-label="CSS code editor"></textarea><textarea id="labJs" spellcheck="false" aria-label="JavaScript code editor"></textarea>
+   <div class="lab-hint">Tip: HTML is the content, CSS is the design, and JavaScript adds actions.</div>
+  </div>
+  <div class="lab-preview"><div class="lab-toolbar"><b>Live preview</b><span class="notice" id="labRunStatus" role="status">Starter preview loaded</span></div><iframe id="labFrame" title="Your code preview" sandbox="allow-scripts"></iframe><div class="lab-hint">The preview runs in an isolated frame. Avoid adding personal information to your project.</div></div>
+ </div>
+ <div class="actions"><button type="button" class="btn" id="labCheck">Check my challenge</button><button type="button" class="btn alt" id="labSave">Save my code on this device</button><button type="button" class="btn alt" id="labDownload">Download my project</button></div>
+ <div class="lab-feedback" id="labFeedback" aria-live="polite">Your first task: edit the heading and paragraph in the HTML tab, then press Run my code.</div>
+</section>
 
 <section class="tutor-section" id="ai-tutor">
  <div class="eyebrow">Your learning companion</div><div class="section-head"><div><h2>Meet your AI Tutor</h2><p>Ask questions, request simpler explanations and get help with your daily practice.</p></div></div>
@@ -286,4 +324,27 @@ const baseOpenDay=openDay;
 openDay=function(d){baseOpenDay(d);renderConversation();};
 document.getElementById("chatInput").addEventListener("focus",()=>{if(!document.getElementById("dailyPanel").classList.contains("show"))setTutorStatus("Choose a week and day first so your tutor can teach the correct topic.");});
 refresh();renderConversation();
+
+/* Client-only, sandboxed beginner coding lab */
+(()=>{
+ const starters={
+ profile:{title:"Challenge 1: Create your personal profile card",task:"Change the heading to your name, add one sentence about yourself, and make the card your favourite colour.",html:'<main class="card">\n  <p class="tag">HELLO, WORLD!</p>\n  <h1>My Name</h1>\n  <p>I am learning to build websites with TechRise Academy.</p>\n  <button id="hello">Say hello</button>\n  <p id="message" aria-live="polite"></p>\n</main>',css:'body { font-family: Arial, sans-serif; background: #f1edff; padding: 32px; }\n.card { max-width: 360px; margin: 20px auto; padding: 28px; border-radius: 18px; background: white; box-shadow: 0 8px 24px #2222; }\nh1 { color: #51418d; }\n.tag { color: #9a7627; font-size: 12px; font-weight: bold; letter-spacing: 2px; }\nbutton { background: #51418d; color: white; border: 0; padding: 10px 16px; border-radius: 8px; cursor: pointer; }',js:'document.getElementById("hello").addEventListener("click", () => {\n  document.getElementById("message").textContent = "Great job! You made this work.";\n});'},
+ notice:{title:"Challenge 2: Build a school notice board",task:"Add a useful announcement for students and style the notice so it is easy to read.",html:'<main class="board">\n  <h1>School Notice Board</h1>\n  <article>\n    <h2>Science Club Meeting</h2>\n    <p>Join us on Friday to explore simple experiments.</p>\n    <small>Posted by: Student Team</small>\n  </article>\n</main>',css:'body { font-family: Arial, sans-serif; background: #eef5f1; padding: 24px; }\n.board { max-width: 560px; margin: auto; }\narticle { background: white; padding: 20px; border-left: 6px solid #25845f; border-radius: 12px; }\nh1 { color: #175b42; }\nsmall { color: #52675d; }',js:'console.log("My notice board is ready!");'},
+ quiz:{title:"Challenge 3: Make a mini knowledge quiz",task:"Change the question or answer text. Press the button in your preview to test the interaction.",html:'<main class="quiz">\n  <h1>Quick Tech Quiz</h1>\n  <p>What does HTML help us create?</p>\n  <button id="answer">Show answer</button>\n  <p id="result" aria-live="polite"></p>\n</main>',css:'body { font-family: Arial, sans-serif; background: #fff7e8; padding: 32px; }\n.quiz { max-width: 420px; margin: auto; background: white; padding: 24px; border-radius: 16px; }\nbutton { background: #8b5b16; color: white; border: 0; border-radius: 8px; padding: 10px 14px; cursor: pointer; }',js:'document.getElementById("answer").addEventListener("click", () => {\n  document.getElementById("result").textContent = "HTML structures the content of a web page.";\n});'}
+ };
+ const ids=["html","css","js"],areas=Object.fromEntries(ids.map(k=>[k,document.getElementById("lab"+k.charAt(0).toUpperCase()+k.slice(1))]));
+ const frame=document.getElementById("labFrame"),feedback=document.getElementById("labFeedback"),status=document.getElementById("labRunStatus"),choice=document.getElementById("labChallenge");
+ let current="profile";
+ function load(key,restore=true){current=key;const data=starters[key];document.getElementById("labTaskTitle").textContent=data.title;document.getElementById("labTaskText").textContent=data.task;let saved=null;try{saved=restore?JSON.parse(localStorage.getItem("techrise-lab-"+key)||"null"):null}catch{};ids.forEach(k=>areas[k].value=saved&&typeof saved[k]==="string"?saved[k]:data[k]);run();feedback.textContent="Starter loaded. Make a change, run your code, and see what happens."}
+ function run(){const html=areas.html.value,css=areas.css.value,js=areas.js.value;const safeJs=js.replace(/<\/script/gi,"<\\/script");const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css.replace(/<\/style/gi,"<\\/style")+'</style></head><body>'+html+'<script>'+safeJs+'<\\/script></body></html>';frame.srcdoc=doc;status.textContent="Preview updated"}
+ document.querySelectorAll("[data-lab-tab]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-lab-tab]").forEach(b=>b.setAttribute("aria-selected",String(b===btn)));ids.forEach(k=>areas[k].classList.toggle("active",k===btn.dataset.labTab));document.querySelector(".lab-editor label").htmlFor="lab"+btn.dataset.labTab.charAt(0).toUpperCase()+btn.dataset.labTab.slice(1)}));
+ choice.addEventListener("change",()=>load(choice.value));
+ document.getElementById("labRun").addEventListener("click",run);
+ document.getElementById("labReset").addEventListener("click",()=>load(current,false));
+ document.getElementById("labSave").addEventListener("click",()=>{try{localStorage.setItem("techrise-lab-"+current,JSON.stringify(Object.fromEntries(ids.map(k=>[k,areas[k].value]))));feedback.textContent="Saved on this device. Your code is not uploaded to a server."}catch{feedback.textContent="This browser could not save your code. You can still download the project."}});
+ document.getElementById("labCheck").addEventListener("click",()=>{const h=areas.html.value.toLowerCase(),c=areas.css.value.toLowerCase();let checks=[];if(current==="profile")checks=[["A heading",/<h1\b/.test(h)],["A paragraph",/<p\b/.test(h)],["A styled card",/\.card\s*\{/.test(c)]];else if(current==="notice")checks=[["A notice heading",/<h1\b/.test(h)],["An announcement section",/<article\b/.test(h)],["A design rule",/\{[^}]+\}/.test(c)]];else checks=[["A quiz question",/<p\b/.test(h)],["An answer button",/<button\b/.test(h)],["An interactive action",/addEventListener/.test(areas.js.value)]];const passed=checks.filter(x=>x[1]).length;feedback.textContent=passed===checks.length?"Excellent! You passed all "+checks.length+" starter checks. Try changing the design or adding another feature.":"You passed "+passed+" of "+checks.length+" checks. Keep going: "+checks.filter(x=>!x[1]).map(x=>x[0]).join(", ")+" still needs attention. This is a starter checklist, not an automatic code-quality grade.";});
+ document.getElementById("labDownload").addEventListener("click",()=>{const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+areas.css.value+'</style></head><body>'+areas.html.value+'<script>'+areas.js.value.replace(/<\/script/gi,"<\\/script")+'<\\/script></body></html>';const blob=new Blob([html],{type:"text/html"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="techrise-"+current+".html";a.click();URL.revokeObjectURL(url);feedback.textContent="Your project download has started."});
+ load("profile");
+})();
+
 </script></body></html>

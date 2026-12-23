@@ -10,8 +10,10 @@ TechRise Academy is a beginner-focused technology learning website designed to h
 - A structured 12-week beginner curriculum.
 - 84 daily learning guides with day-specific teaching points, practical activities and reflection prompts.
 - A student learning journal that saves written reflections locally and requires a response before marking a day complete.
+- A Community Challenge workspace to define a school/community problem, plan a prototype, document user feedback and impact, and prepare a presentation outline.
+- A project plan export so students can back up or share their project outline as a JSON file.
 - An AI Tutor interface that sends the selected daily lesson context to a secure Cloudflare Worker when the service is available.
-- Local completion tracking and daily written reflections saved in the visitor's browser.
+- Local completion tracking, daily written reflections and Community Challenge project plans saved in the visitor's browser.
 - Mobile-friendly layout and accessible navigation.
 
 ## Curriculum
@@ -75,13 +77,22 @@ The public GitHub Pages website must never contain a Gemini API key. The `worker
 
 ### AI tutor behaviour and privacy
 
-- The Worker only accepts requests from the TechRise GitHub Pages origin.
+- The Worker allows browser requests from the TechRise GitHub Pages origin (https://nickson-290.github.io) and rejects browser requests carrying a different Origin header. Requests without an Origin header are not blocked by CORS checks; CORS is not authentication or abuse protection.
 - The API key is read from a Cloudflare Worker secret and is never sent to the browser.
 - The tutor receives the selected week/day title and the current lesson guide as context.
 - Lesson conversations and day-completion progress are stored in the student's current browser only. They are not cloud accounts or cross-device memory.
 - The Worker does not persist student conversations. Avoid entering sensitive personal information.
-- Configure Cloudflare rate limiting and review Gemini usage/billing limits before sharing the public demo widely.
+- Configure Cloudflare rate limiting and review Gemini usage/billing limits before sharing the public demo widely. The endpoint is not an authenticated student account service, so origin checks alone cannot prevent scripted or direct API requests.
 
 ### Current learning-demo scope
 
 The site contains 12 weekly topics and 84 day-specific learning guides, practical activities and reflection prompts. Learner reflections and completion status are saved locally in the browser. The daily reflection is a self-check, not a teacher-graded or independently verified assessment. The content is a beginner learning guide, not a substitute for a qualified teacher. Completion is currently recorded in local browser storage and is not a proctored or high-stakes assessment.
+
+
+## Community Challenge
+
+Open `community-challenge.html` from the home page to plan a practical student project. The workspace guides learners through the problem, intended users, evidence, solution, essential features, technology choices, testing plan and impact measure. It generates a presentation outline and exports the project plan as JSON. Project details are saved in the current browser only; export a copy to move the work to another device. The challenge does not collect or submit personal information, and students should not enter sensitive details.
+
+## Quality checks
+
+The GitHub Actions validation workflow checks the inline JavaScript syntax in the home page and verifies that the Community Challenge page contains its expected form controls. The Pages workflow publishes the static site separately.

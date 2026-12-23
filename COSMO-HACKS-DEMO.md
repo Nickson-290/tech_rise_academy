@@ -59,3 +59,7 @@ Workshop attendance or bonus-credit requirements must be completed and documente
 ## Interactive Learning Lab demo
 
 Show the profile-card starter. Change the heading in the HTML editor, run the preview, and use the task checker. Explain that HTML provides structure, CSS styles the page and JavaScript adds behaviour. If time allows, switch to the mini quiz and click its button in the preview. The preview runs in a sandboxed browser frame; saved code stays on the learner's device. Do not describe the starter checklist as AI grading or claim student outcomes without real test evidence.
+
+## Student Project Showcase demo
+
+Open `project-showcase.html`. Create a project entry with a clear problem, solution and features that genuinely work. Show the project gallery, edit/search options, then export a standalone portfolio HTML file. Explain that projects remain in the learner's browser until the learner exports and shares them; there is no shared cloud gallery or public submission database. Do not invent student projects, user counts, feedback or impact results. Only demonstrate a project you actually built and tested.

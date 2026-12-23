@@ -109,7 +109,15 @@ The home page includes a client-side coding lab with three starter projects: a p
 
 ## Student Project Showcase
 
-Open `project-showcase.html` to create a student portfolio entry describing the problem, solution, working features, tools, testing, impact and lessons learned. Learners can search and filter their local project gallery, edit or remove entries, export individual project pages, export a standalone portfolio HTML file, and back up or import project data as JSON. The showcase uses local browser storage only: it is not a public feed, shared database or cloud account. Exported HTML files can be shared by their creator after reviewing them for private information and accuracy. Project claims are not independently verified.
+Open `project-showcase.html` to explore the shared student project gallery. The current backend uses the dedicated TechRise Supabase project (separate from MTunez) and includes:
+- Email magic-link sign-in; email addresses are not shown publicly.
+- Student-owned project submissions and a private view of each student's own submissions.
+- Public discovery of approved projects, with search and category filters.
+- A moderation queue state: every new submission and every edit returns to `pending_review`; only a trusted moderator using privileged server-side/database access can approve or feature a project.
+- Project reporting for privacy, inappropriate content, copyright, misleading claims and unsafe/broken links.
+- Row Level Security: anonymous visitors can read only approved projects; signed-in students can manage only their own submissions; report records are private to the reporter and moderators.
+
+The local portfolio and JSON/HTML export tools remain available as optional backups. Use a nickname or team name, never publish private contact details, and get permission before sharing other people's work. The database does not verify project claims or guarantee that external demo links are safe.
 
 
 ### Publishing note

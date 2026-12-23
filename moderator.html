@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Restricted TechRise Academy project moderation and learner impact dashboard.">
+<meta name="theme-color" content="#f5f2ff"><title>Moderator Console | TechRise Academy</title>
+<style>
+:root{--bg:#f5f2ff;--ink:#202447;--muted:#68708d;--navy:#27305f;--purple:#6556a8;--gold:#c49a3a;--line:#e5e0f1;--soft:#eee9fb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#e8e0ff,transparent 34%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit}.wrap{max-width:1180px;margin:auto;padding:0 22px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0}.brand{font-weight:850}.brand span{color:var(--purple)}.top a{text-decoration:none;color:var(--muted)}.hero{padding:30px 0}.eyebrow{color:#92701f;text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:800}.hero h1{font-size:clamp(2.2rem,5vw,3.7rem);line-height:1.04;letter-spacing:-.05em;margin:8px 0}.muted,.status{color:var(--muted);font-size:.9rem}.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,26px);margin:16px 0;box-shadow:0 10px 32px #27305f0a}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric{background:#f9f7ff;border:1px solid var(--line);border-radius:16px;padding:18px}.metric strong{display:block;font-size:2rem;line-height:1.2;color:var(--purple)}.metric span{font-size:.82rem;color:var(--muted)}.btn{border:0;border-radius:11px;padding:10px 14px;font:inherit;font-weight:750;cursor:pointer;background:var(--navy);color:white}.btn.alt{background:white;color:var(--navy);border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:not-allowed}input,textarea,select{width:100%;border:1px solid #d9d3e8;border-radius:10px;padding:10px;font:inherit;color:var(--ink);background:white}label{font-size:.84rem;font-weight:750;display:block;margin-bottom:4px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.item{border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}.item h3{margin:4px 0}.tag{display:inline-block;background:var(--soft);color:var(--navy);padding:3px 9px;border-radius:99px;font-size:.75rem;font-weight:750}.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{min-width:0}.empty{padding:24px;text-align:center;border:1px dashed #cfc6e4;border-radius:14px;color:var(--muted)}.warning{background:#fff9e9;border:1px solid #efdfb8;padding:13px 15px;border-radius:12px;color:#66501d;font-size:.88rem}.hidden{display:none!important}@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.review-grid{grid-template-columns:1fr}}@media(max-width:420px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brand">TECH<span>RISE</span> ACADEMY · MODERATION</div><nav><a href="./project-showcase.html">Student gallery</a> · <a href="./index.html">Learning home</a></nav></header>
+<main><section class="hero"><div class="eyebrow">Restricted staff workspace</div><h1>Review the work.<br><span style="color:#6556a8">Measure the progress.</span></h1><p class="muted">A private workspace for reviewing student projects, handling safety reports and tracking self-reported learning outcomes.</p></section>
+<section class="card" id="login"><h2>Moderator sign-in</h2><p class="muted">Use the email address assigned moderator access by the TechRise administrator. Access is checked against trusted Supabase app metadata.</p><label for="email">Moderator email</label><input id="email" type="email" autocomplete="email" placeholder="moderator@example.com"><div class="actions"><button class="btn" id="sendLink" type="button">Send secure sign-in link</button><button class="btn alt hidden" id="signOut" type="button">Sign out</button></div><p class="status" id="authStatus" role="status" aria-live="polite">Sign in to continue.</p></section>
+<div id="denied" class="warning hidden">This account is not assigned the TechRise moderator role. Ask the project administrator to set <code>app_metadata.techrise_role</code> to <code>moderator</code> in Supabase Auth, then sign out and sign in again. Student-editable profile metadata is not accepted.</div>
+<div id="dashboard" class="hidden">
+<section class="grid" aria-label="Community metrics">
+<div class="metric"><strong id="pendingCount">—</strong><span>Projects awaiting review</span></div>
+<div class="metric"><strong id="approvedCount">—</strong><span>Published projects</span></div>
+<div class="metric"><strong id="reportCount">—</strong><span>Open safety reports</span></div>
+<div class="metric"><strong id="learnerCount">—</strong><span>Learners reporting outcomes</span></div>
+<div class="metric"><strong id="lessonCount">—</strong><span>Lessons completed (self-reported)</span></div>
+<div class="metric"><strong id="confidenceChange">—</strong><span>Average confidence change (1–5 scale)</span></div>
+<div class="metric"><strong id="projectCount">—</strong><span>Projects built (self-reported)</span></div>
+<div class="metric"><strong id="peopleReached">—</strong><span>People reached (self-reported)</span></div>
+</section>
+<section class="card"><div class="eyebrow">Quality and safety</div><h2>Project review queue</h2><p class="muted">Review the working demo and evidence, not just the idea. Score honestly; leave actionable notes. Approval makes a project public.</p><div id="projects"><div class="empty">Loading submissions…</div></div></section>
+<section class="card"><div class="eyebrow">Community protection</div><h2>Safety reports</h2><div id="reports"><div class="empty">Loading reports…</div></div></section>
+<section class="card"><div class="eyebrow">Learning evidence</div><h2>Student outcome records</h2><p class="muted">These figures are self-reported by students. They are useful for programme monitoring but are not independently verified learning assessments.</p><div id="outcomes"><div class="empty">Loading outcomes…</div></div></section>
+</div></main><footer class="muted" style="padding:24px 0 44px">TechRise Academy · Keep student information private. Do not export or share individual learner records without permission.</footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{"use strict";
+const URL="https://pcwyvxomogqhjlqssaop.supabase.co",KEY="sb_publishable_5PTpCIu5Ys6Ra_mT5SL1lQ__E0YC_7G";
+const db=window.supabase?.createClient(URL,KEY),$=id=>document.getElementById(id);
+if(!db){$("authStatus").textContent="Supabase client could not load. Refresh and try again.";return}
+let session=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
+const set=(id,value)=>$(id).textContent=value;
+function isMod(s){return s?.user?.app_metadata?.techrise_role==="moderator"}
+async function refresh(){const {data,error}=await db.auth.getSession();if(error)throw error;session=data.session;$("signOut").classList.toggle("hidden",!session);$("sendLink").classList.toggle("hidden",!!session);$("login").classList.toggle("hidden",!!session&&isMod(session));$("denied").classList.toggle("hidden",!session||isMod(session));$("dashboard").classList.toggle("hidden",!session||!isMod(session));if(!session){set("authStatus","Sign in to continue.");return}set("authStatus","Signed in as "+session.user.email+".");if(isMod(session))await loadDashboard()}
+async function sendLink(){const email=$("email").value.trim();if(!email){set("authStatus","Enter your moderator email.");return}const b=$("sendLink");b.disabled=true;try{const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;set("authStatus","Sign-in link sent. Open it on this device, then return to this page.")}catch(e){set("authStatus","Could not send sign-in link: "+e.message)}finally{b.disabled=false}}
+$("sendLink").addEventListener("click",sendLink);
+$("signOut").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error)set("authStatus",error.message);else await refresh()});
+db.auth.onAuthStateChange((_event,next)=>{session=next;setTimeout(()=>refresh().catch(e=>set("authStatus",e.message)),0)});
+async function loadDashboard(){await Promise.all([loadProjects(),loadReports(),loadOutcomes()])}
+async function loadProjects(){
+ const {data,error}=await db.from("student_projects").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){$("projects").textContent="Unable to load project queue: "+error.message;return}
+ const rows=data||[];set("pendingCount",rows.filter(x=>x.moderation_status==="pending_review").length);set("approvedCount",rows.filter(x=>x.moderation_status==="approved").length);
+ const root=$("projects");root.replaceChildren();if(!rows.length){root.append(el("div","empty","No student submissions yet."));return}
+ rows.forEach(p=>{
+  const card=el("article","item");card.append(el("span","tag",p.moderation_status.replaceAll("_"," ")),el("h3","",p.title),el("p","muted","By "+p.creator_name+" · "+p.category+" · "+p.stage),el("p","","Problem: "+p.problem),el("p","","Solution: "+p.solution));
+  if(p.features)card.append(el("p","","Working features: "+p.features));if(p.testing_feedback)card.append(el("p","","Testing evidence: "+p.testing_feedback));if(p.impact)card.append(el("p","","Impact claim / measurement plan: "+p.impact));if(p.demo_url){const a=el("a","","Open submitted demo ↗");a.href=p.demo_url;a.target="_blank";a.rel="noopener noreferrer";card.append(a)}
+  const fields=el("div","review-grid");const statusWrap=el("div","field"),scoreWrap=el("div","field"),noteWrap=el("div","field");
+  statusWrap.append(el("label","","Decision"));const status=document.createElement("select");["pending_review","approved","changes_requested","rejected"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=({pending_review:"Pending review",approved:"Approve and publish",changes_requested:"Request changes",rejected:"Reject"}[v]);status.append(o)});status.value=p.moderation_status;statusWrap.append(status);
+  scoreWrap.append(el("label","","Quality score (0–100)"));const score=document.createElement("input");score.type="number";score.min="0";score.max="100";score.value=p.moderation_score??"";score.placeholder="Optional";scoreWrap.append(score);
+  noteWrap.append(el("label","","Private moderator feedback"));const note=document.createElement("textarea");note.maxLength=1000;note.value=p.moderator_note||"";note.placeholder="Specific strengths, issues and next steps…";noteWrap.append(note);
+  fields.append(statusWrap,scoreWrap,noteWrap);card.append(fields);
+  const featuredWrap=el("label","","Feature this approved project");const featured=document.createElement("input");featured.type="checkbox";featured.checked=!!p.is_featured;featuredWrap.prepend(featured);card.append(featuredWrap);
+  const save=el("button","btn","Save review");save.type="button";save.addEventListener("click",async()=>{const n=score.value.trim();if(n&&(Number(n)<0||Number(n)>100||!Number.isInteger(Number(n)))){alert("Score must be a whole number from 0 to 100.");return}if(featured.checked&&status.value!=="approved"){alert("Only approved projects can be featured.");return}save.disabled=true;try{const patch={moderation_status:status.value,moderation_score:n?Number(n):null,moderator_note:note.value.trim(),is_featured:featured.checked&&status.value==="approved",reviewed_at:new Date().toISOString(),reviewed_by:session.user.id,published_at:status.value==="approved"?(p.published_at||new Date().toISOString()):null};const {error}=await db.from("student_projects").update(patch).eq("id",p.id);if(error)throw error;await loadProjects();set("authStatus","Review saved for "+p.title+".")}catch(e){alert("Could not save review: "+e.message)}finally{save.disabled=false}});card.append(save);root.append(card)
+ })
+}
+async function loadReports(){
+ const {data,error}=await db.from("student_project_reports").select("id,project_id,reason,details,status,created_at,student_projects(title,creator_name)").order("created_at",{ascending:false}).limit(100);
+ if(error){$("reports").textContent="Unable to load reports: "+error.message;return}
+ const rows=data||[];set("reportCount",rows.filter(x=>x.status==="open").length);const root=$("reports");root.replaceChildren();if(!rows.length){root.append(el("div","empty","No safety reports. Keep monitoring new submissions."));return}
+ rows.forEach(r=>{const card=el("article","item");card.append(el("span","tag",r.status),el("h3","",r.student_projects?.title||"Project unavailable"),el("p","","Reason: "+r.reason),el("p","muted",r.details||"No additional details."));const select=document.createElement("select");["open","reviewed","dismissed","actioned"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;select.append(o)});select.value=r.status;const save=el("button","btn alt","Update report");save.addEventListener("click",async()=>{save.disabled=true;const {error}=await db.from("student_project_reports").update({status:select.value}).eq("id",r.id);save.disabled=false;if(error)alert(error.message);else loadReports()});card.append(select,save);root.append(card)})
+}
+async function loadOutcomes(){
+ const {data,error}=await db.from("student_learning_outcomes").select("owner_id,baseline_confidence,current_confidence,lessons_completed,completed_project,tested_with_people,people_reached,reflection,updated_at").limit(500);
+ if(error){$("outcomes").textContent="Unable to load outcomes: "+error.message;return}
+ const rows=data||[],count=rows.length,lessons=rows.reduce((n,x)=>n+x.lessons_completed,0),projects=rows.filter(x=>x.completed_project).length,people=rows.reduce((n,x)=>n+x.people_reached,0),delta=count?rows.reduce((n,x)=>n+x.current_confidence-x.baseline_confidence,0)/count:0;
+ set("learnerCount",count);set("lessonCount",lessons);set("projectCount",projects);set("peopleReached",people);set("confidenceChange",count?(delta>0?"+":"")+delta.toFixed(1):"—");
+ const root=$("outcomes");root.replaceChildren();if(!count){root.append(el("div","empty","No learner outcome records yet. Students can submit their baseline and progress in the Student Project Showcase."));return}
+ rows.forEach(r=>{const card=el("article","item");card.append(el("span","tag","Self-reported"),el("p","","Confidence: "+r.baseline_confidence+"/5 → "+r.current_confidence+"/5 ("+(r.current_confidence-r.baseline_confidence>=0?"+":"")+(r.current_confidence-r.baseline_confidence)+")"),el("p","","Lessons completed: "+r.lessons_completed+"/84 · Project built: "+(r.completed_project?"Yes":"No")+" · Tested with people: "+(r.tested_with_people?"Yes":"No")+" · People reached: "+r.people_reached),el("p","muted",r.reflection||"No reflection supplied."));root.append(card)})
+}
+refresh().catch(e=>set("authStatus","Account error: "+e.message));
+})();
+</script></body></html>

@@ -119,6 +119,17 @@ Open `project-showcase.html` to explore the shared student project gallery. The 
 
 The local portfolio and JSON/HTML export tools remain available as optional backups. Use a nickname or team name, never publish private contact details, and get permission before sharing other people's work. The database does not verify project claims or guarantee that external demo links are safe.
 
+### Moderator console and learner impact
+
+- Open `moderator.html` for the restricted staff console. It provides a project review queue, approve / request changes / reject decisions, optional 0–100 review scores, private feedback, featured-project controls, safety-report handling, and cohort-level learning indicators.
+- The console checks the signed-in user's trusted Supabase `app_metadata.techrise_role` claim. It does not trust student-editable profile metadata.
+- To assign a moderator, a trusted project administrator must open **Supabase → Authentication → Users**, select the intended staff account, and set its **App Metadata** to include `{"techrise_role":"moderator"}`. Never set this in User Metadata. Have the moderator sign out and sign in again so the updated claim is present in their session.
+- Student outcome check-ins are optional and private to the student and authorised moderators. They capture a 1–5 confidence baseline/current rating, lessons completed (out of 84), project completion, testing, estimated people reached, and a short reflection.
+- Dashboard learning figures are explicitly labelled **self-reported**. Do not describe them as independently verified outcomes. For stronger evaluation, pair these records with consent-based pre/post practical tasks and documented feedback.
+
+Migration: `supabase/migrations/202612230005_moderator_dashboard_and_learning_outcomes.sql`.
+
+
 ### Supabase setup for the live student community
 
 The dedicated TechRise Supabase project is `supabase-copper-field` (project ref `pcwyvxomogqhjlqssaop`). The schema is tracked in `supabase/migrations/` and has been applied to that project. Both public tables have Row Level Security enabled; the security advisor returned no findings at the last check.

@@ -51,7 +51,7 @@ jobs:
           node --check /tmp/techrise-showcase.js
           node --check /tmp/techrise-moderator.js
           node --check worker/src/index.js
-      - name: Verify site links and tutor origin
+      - name: Verify site links and offline Study Helper
         run: |
           grep -q 'href="community-challenge.html"' index.html
           grep -q 'href="project-showcase.html"' index.html
@@ -71,18 +71,14 @@ jobs:
           grep -q 'student_projects' project-showcase.html
           grep -q 'student_project_reports' project-showcase.html
           test -f supabase/migrations/202612230001_student_project_showcase.sql
-          grep -q 'https://nickson-290.github.io' worker/src/index.js
-          grep -q 'netlify.app' worker/src/index.js
-          grep -q 'apiKeyConfigured' worker/src/index.js
-          grep -q 'AbortSignal.timeout(30000)' worker/src/index.js
-          grep -q 'GEMINI_MODEL' worker/wrangler.toml
-          test -f .github/workflows/deploy-ai-tutor.yml
-          test -f worker/DEPLOY.md
           grep -q 'id="learning-lab"' index.html
           grep -q 'id="labFrame"' index.html
           grep -q 'id="labCheck"' index.html
           grep -q 'id="labDownload"' index.html
-          echo "Site links, AI Tutor origin and Interactive Learning Lab checks passed."
+          grep -q 'id="study-helper"' index.html
+          grep -q "Offline Study Helper" index.html
+          ! grep -q "techrise-ai-tutor.altigoalt.workers.dev" index.html
+          echo "Site links, offline Study Helper and Interactive Learning Lab checks passed."
 
       - name: Verify Netlify configuration
         run: |

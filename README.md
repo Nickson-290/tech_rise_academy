@@ -56,6 +56,10 @@ The site is static and can be hosted with GitHub Pages or another static hosting
 
 The TechRise Academy concept and earlier design work pre-date this repository's current commits. The project creator should accurately disclose what existed before the Cosmo Hacks build period and which changes were made during the event. AI-assisted tools were used for planning, coding guidance and troubleshooting; the creator should be able to explain the code and decisions.
 
+## Competition demo preparation
+
+See [COSMO-HACKS-DEMO.md](COSMO-HACKS-DEMO.md) for a 2–3 minute demonstration script, recording checklist and honest AI/prior-work disclosure reminders. The participant must complete and document any workshop attendance personally.
+
 ## Mission
 
 We believe where a young person lives should not determine what they can learn or build. TechRise Academy aims to make technology learning more approachable through a clear, structured beginner journey.

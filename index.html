@@ -92,17 +92,17 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
  <div class="lab-feedback" id="labFeedback" aria-live="polite">Your first task: edit the heading and paragraph in the HTML tab, then press Run my code.</div>
 </section>
 
-<section class="tutor-section" id="ai-tutor">
- <div class="eyebrow">Your learning companion</div><div class="section-head"><div><h2>Meet your AI Tutor</h2><p>Ask questions, request simpler explanations and get help with your daily practice.</p></div></div>
+<section class="tutor-section" id="study-helper">
+ <div class="eyebrow">Your learning companion</div><div class="section-head"><div><h2>TechRise Study Helper</h2><p>Get instant, private study guidance without an account, API key or external AI service.</p></div></div>
  <div class="tutor-shell">
-  <div class="tutor-intro"><h3>Learn at your own pace.</h3><p>Your tutor is designed to guide you through all 84 daily lessons, explain difficult ideas in different ways and help you practise.</p><p><b>Personal learning memory:</b> the learning app keeps your completed days on this device. A secure AI service is still required for real conversational tutoring and cross-device memory.</p></div>
-  <div class="chat-box"><div class="chat-messages" id="chatMessages" aria-live="polite"><div class="chat-msg">Hello! I'm your TechRise AI Tutor. Choose a lesson, ask a question, and I'll help you understand it with examples and practice. Your tutor uses a secure service; availability is checked when you send your first message.</div></div>
-   <form class="chat-form" id="chatForm"><input id="chatInput" aria-label="Message your AI tutor" placeholder="Ask a question about your lesson..." autocomplete="off"><button type="submit">Send</button></form>
+  <div class="tutor-intro"><h3>Learn at your own pace.</h3><p>The Study Helper works directly in your browser. Ask for a simpler explanation, an example, a practice question or a next step for the lesson you are studying.</p><p><b>Private by design:</b> your question stays on this device. This is an offline study aid, not a generative AI chatbot.</p></div>
+  <div class="chat-box"><div class="chat-messages" id="chatMessages" aria-live="polite"><div class="chat-msg">Hello! I'm the TechRise Study Helper. Choose a lesson, then ask me to explain a topic, give an example or create a practice question.</div></div>
+   <form class="chat-form" id="chatForm"><input id="chatInput" aria-label="Ask the TechRise Study Helper" placeholder="Ask about your current lesson..." autocomplete="off"><button type="submit">Ask</button></form>
   </div>
  </div>
- <p class="notice" id="tutorStatus">AI Tutor is ready to connect. Your question is sent to a secure backend; your Gemini key is never stored in this website.</p>
+ <p class="notice" id="tutorStatus">Offline Study Helper ready. No Cloudflare service or API key is used.</p>
 </section></main>
-<footer class="foot"><b>TechRise Academy</b><br>Learn Technology. Build Your Future.<div class="notice">Daily learning progress is stored locally in this browser. Secure AI responses and cross-device student memory require a backend connection.</div></footer>
+<footer class="foot"><b>TechRise Academy</b><br>Learn Technology. Build Your Future.<div class="notice">Learning progress, reflections and Study Helper conversations stay in this browser on this device.</div></footer>
 </div>
 <script>
 const curriculum=[
@@ -308,46 +308,29 @@ function checkDay(choice){
  else{feedback.innerHTML='<div class="quiz-feedback"><b>Not quite yet.</b> Review the learning guide, ask the tutor for another explanation, and try again.</div>';}
 }
 function appendMessage(message,who){const node=document.createElement("div");node.className="chat-msg "+(who||"");node.textContent=message;const box=document.getElementById("chatMessages");box.appendChild(node);box.scrollTop=box.scrollHeight;}
-const TUTOR_API_URL="https://techrise-ai-tutor.altigoalt.workers.dev";
-const conversationKey="techrise-chat-v1";
+const conversationKey="techrise-study-helper-v1";
 let conversations=JSON.parse(localStorage.getItem(conversationKey)||"{}");
 function getConversationKey(){return "week-"+(activeWeek+1)+"-day-"+(activeDay+1);}
 function setTutorStatus(message,isError=false){const s=document.getElementById("tutorStatus");s.textContent=message;s.style.color=isError?"#a33":"";}
 function saveConversation(){localStorage.setItem(conversationKey,JSON.stringify(conversations));}
-function tutorContext(){return {week:activeWeek+1,weekTitle:curriculum[activeWeek][0],day:activeDay+1,lessonTitle:dayTitles[activeWeek][activeDay],lessonGoal:curriculum[activeWeek][1],lessonExplanation:dailyGuides[activeWeek][activeDay][0],practicalActivity:dailyGuides[activeWeek][activeDay][1],reflection:dailyPrompts[activeWeek][activeDay]};}
-function renderConversation(){const box=document.getElementById("chatMessages");box.innerHTML="";const history=conversations[getConversationKey()]||[];if(!history.length){appendMessage("Hi! I'm your TechRise AI Tutor. I can teach this lesson step by step, explain it in simpler ways, show examples and practise with you. What would you like help understanding?","");return;}history.forEach(m=>appendMessage(m.content,m.role==="user"?"user":""));}
-async function sendTutorMessage(message){
- const key=getConversationKey();conversations[key]=conversations[key]||[];conversations[key].push({role:"user",content:message});saveConversation();appendMessage(message,"user");
- const sendButton=document.querySelector(".chat-form button");sendButton.disabled=true;sendButton.textContent="Thinking…";
- const thinking=document.createElement("div");thinking.className="chat-msg";thinking.textContent="Your tutor is thinking…";document.getElementById("chatMessages").appendChild(thinking);
- try{
-  if(!TUTOR_API_URL.startsWith("https://"))throw new Error("The secure AI service URL is missing. Please contact the project administrator.");
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),35000);
-  let response;
-  try{
-   response=await fetch(TUTOR_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({message,context:tutorContext(),history:conversations[key].slice(-8)}),signal:controller.signal});
-  }finally{clearTimeout(timeout);}
-  const data=await response.json().catch(()=>({error:"The tutor service returned an unreadable response. Please try again."}));
-  if(!response.ok)throw new Error(data.error?(data.detail?data.error+" ("+data.detail+")":data.error):"The tutor service could not respond (HTTP "+response.status+").");
-  const reply=data.reply||"I couldn't create an answer just now. Please try again.";conversations[key].push({role:"assistant",content:reply});saveConversation();thinking.remove();appendMessage(reply,"");setTutorStatus("AI Tutor connected. This lesson conversation is saved in this browser.");
- }catch(error){
-  thinking.remove();
-  const message=error.name==="AbortError"
-   ?"The AI Tutor timed out. Please try again in a moment."
-   :error instanceof TypeError
-    ?"The AI Tutor could not reach its secure service. The service may need deployment or its website access settings may need updating."
-    :error.message;
-  appendMessage(message,"");setTutorStatus(message,true);
- }
- finally{sendButton.disabled=false;sendButton.textContent="Send";}
+function tutorContext(){return {week:activeWeek+1,day:activeDay+1,lessonTitle:dayTitles[activeWeek][activeDay],lessonGoal:curriculum[activeWeek][1],lessonExplanation:dailyGuides[activeWeek][activeDay][0],practicalActivity:dailyGuides[activeWeek][activeDay][1],reflection:dailyPrompts[activeWeek][activeDay]};}
+function renderConversation(){const box=document.getElementById("chatMessages");box.innerHTML="";const history=conversations[getConversationKey()]||[];if(!history.length){appendMessage("Hi! I'm the TechRise Study Helper. I can restate today's lesson, give an example or create a practice question. What would help?","");return;}history.forEach(m=>appendMessage(m.content,m.role==="user"?"user":""));}
+function createStudyReply(message){
+ const q=message.toLowerCase(),ctx=tutorContext(),explanation=ctx.lessonExplanation,activity=ctx.practicalActivity;
+ if(/^(hi|hello|hey)\\b/.test(q))return "Hello! Let's learn together. I can explain today's topic, give you an example, suggest a practice activity or help you plan your next step.";
+ if(/simpl|easier|again|don't understand|dont understand|confus/.test(q))return "Let's make it simpler. "+explanation+" Think of one example from your school, home or community, then explain it in your own words.";
+ if(/example|show me|demonstrat/.test(q))return "Here's a way to connect this lesson to real life: "+explanation+" Try this: "+activity;
+ if(/quiz|question|practice|test me/.test(q))return "Practice question for "+ctx.lessonTitle+": "+ctx.reflection+"\\n\\nWrite your answer in your lesson reflection. Check whether you can explain the reason, not just give a one-word answer.";
+ if(/activity|task|what should i do|next step/.test(q))return "Your activity for today: "+activity+"\\n\\nTake it one step at a time. Write down what you tried and what you learned.";
+ if(/code|html|css|javascript|program/.test(q))return "For coding, start with a small change, run it, and observe what happens. Today's topic is "+ctx.lessonTitle+". "+explanation+" Use the Interactive Learning Lab to experiment safely.";
+ if(/goal|learn|topic|lesson|what is/.test(q))return "You're on Week "+ctx.week+", Day "+ctx.day+": "+ctx.lessonTitle+".\\n\\nToday's goal: "+ctx.lessonGoal+"\\n\\n"+explanation;
+ return "I can help you study Week "+ctx.week+", Day "+ctx.day+" — "+ctx.lessonTitle+".\\n\\nKey idea: "+explanation+"\\n\\nTry asking: “Explain this more simply”, “Give me an example”, or “Give me a practice question”.";
 }
-document.getElementById("chatForm").addEventListener("submit",async e=>{e.preventDefault();const input=document.getElementById("chatInput"),message=input.value.trim();if(!message)return;input.value="";await sendTutorMessage(message);});
-const baseOpenWeek=openWeek;
-openWeek=function(i){baseOpenWeek(i);renderConversation();};
-const baseOpenDay=openDay;
-openDay=function(d){baseOpenDay(d);renderConversation();};
-document.getElementById("chatInput").addEventListener("focus",()=>{if(!document.getElementById("dailyPanel").classList.contains("show"))setTutorStatus("Choose a week and day first so your tutor can teach the correct topic.");});
+function sendTutorMessage(message){const key=getConversationKey();conversations[key]=conversations[key]||[];conversations[key].push({role:"user",content:message});const reply=createStudyReply(message);conversations[key].push({role:"assistant",content:reply});saveConversation();appendMessage(message,"user");appendMessage(reply,"");setTutorStatus("Offline Study Helper replied. Your conversation is saved only in this browser.");}
+document.getElementById("chatForm").addEventListener("submit",e=>{e.preventDefault();const input=document.getElementById("chatInput"),message=input.value.trim();if(!message)return;input.value="";sendTutorMessage(message);});
+const baseOpenWeek=openWeek;openWeek=function(i){baseOpenWeek(i);renderConversation();};
+const baseOpenDay=openDay;openDay=function(d){baseOpenDay(d);renderConversation();};
+document.getElementById("chatInput").addEventListener("focus",()=>{if(!document.getElementById("dailyPanel").classList.contains("show"))setTutorStatus("Choose a week and day first so the helper can use the correct topic.");});
 refresh();renderConversation();
 
 /* Client-only, sandboxed beginner coding lab */

@@ -106,3 +106,7 @@ The GitHub Actions validation workflow checks the inline JavaScript syntax in th
 
 The home page includes a client-side coding lab with three starter projects: a personal profile card, a school notice board and a mini knowledge quiz. Learners can edit HTML, CSS and JavaScript, run a live preview inside a sandboxed iframe, complete simple structural checks, save code in local browser storage and download a standalone HTML project. The lab does not execute code on the server or upload student code. Its checks are beginner task prompts, not a security audit or formal grading system.
 
+
+## Student Project Showcase
+
+Open `project-showcase.html` to create a student portfolio entry describing the problem, solution, working features, tools, testing, impact and lessons learned. Learners can search and filter their local project gallery, edit or remove entries, export individual project pages, export a standalone portfolio HTML file, and back up or import project data as JSON. The showcase uses local browser storage only: it is not a public feed, shared database or cloud account. Exported HTML files can be shared by their creator after reviewing them for private information and accuracy. Project claims are not independently verified.

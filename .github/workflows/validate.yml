@@ -42,4 +42,8 @@ jobs:
         run: |
           grep -q 'href="community-challenge.html"' index.html
           grep -q 'https://nickson-290.github.io' worker/src/index.js
-          echo "Site links and AI Tutor origin check passed."
+          grep -q 'id="learning-lab"' index.html
+          grep -q 'id="labFrame"' index.html
+          grep -q 'id="labCheck"' index.html
+          grep -q 'id="labDownload"' index.html
+          echo "Site links, AI Tutor origin and Interactive Learning Lab checks passed."

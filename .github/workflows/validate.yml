@@ -30,6 +30,11 @@ jobs:
           if not showcase_scripts:
               raise SystemExit("No inline application script found in project-showcase.html")
           Path("/tmp/techrise-showcase.js").write_text("\n".join(showcase_scripts), encoding="utf-8")
+          moderator = Path("moderator.html").read_text(encoding="utf-8")
+          moderator_scripts = re.findall(r"<script>(.*?)</script>", moderator, flags=re.S)
+          if not moderator_scripts:
+              raise SystemExit("No inline application script found in moderator.html")
+          Path("/tmp/techrise-moderator.js").write_text("\n".join(moderator_scripts), encoding="utf-8")
           challenge = Path("community-challenge.html").read_text(encoding="utf-8")
           challenge_scripts = re.findall(r"<script>(.*?)</script>", challenge, flags=re.S)
           if not challenge_scripts:
@@ -44,6 +49,7 @@ jobs:
           node --check /tmp/techrise-inline.js
           node --check /tmp/techrise-challenge.js
           node --check /tmp/techrise-showcase.js
+          node --check /tmp/techrise-moderator.js
       - name: Verify site links and tutor origin
         run: |
           grep -q 'href="community-challenge.html"' index.html
@@ -54,6 +60,13 @@ jobs:
           grep -q 'id="importJson"' project-showcase.html
           grep -q 'id="communityGallery"' project-showcase.html
           grep -q 'id="account"' project-showcase.html
+          grep -q 'id="outcomeForm"' project-showcase.html
+          grep -q 'student_learning_outcomes' project-showcase.html
+          test -f moderator.html
+          grep -q 'techrise_role' moderator.html
+          grep -q 'moderation_score' moderator.html
+          grep -q 'student_learning_outcomes' moderator.html
+          test -f supabase/migrations/202612230005_moderator_dashboard_and_learning_outcomes.sql
           grep -q 'student_projects' project-showcase.html
           grep -q 'student_project_reports' project-showcase.html
           test -f supabase/migrations/202612230001_student_project_showcase.sql

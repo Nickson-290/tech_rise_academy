@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Plan, build, test and present a technology project that helps your school or community.">
+<meta name="theme-color" content="#f5f2ff">
+<title>Community Challenge | TechRise Academy</title>
+<style>
+:root{--bg:#f5f2ff;--ink:#202447;--muted:#68708d;--navy:#27305f;--purple:#6556a8;--gold:#c49a3a;--card:#fff;--line:#e5e0f1;--soft:#eee9fb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#e8e0ff,transparent 34%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit}.wrap{max-width:980px;margin:auto;padding:0 22px}.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0}.brand{font-weight:850;letter-spacing:-.03em}.brand span{color:var(--purple)}.top a{text-decoration:none;color:var(--muted)}.hero{padding:44px 0 24px}.eyebrow{color:#92701f;text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:800}.hero h1{font-size:clamp(2.4rem,6vw,4.2rem);line-height:1.05;letter-spacing:-.055em;margin:10px 0}.hero p{color:var(--muted);max-width:68ch}.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,28px);margin:18px 0;box-shadow:0 10px 32px #27305f0a}.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.step{background:var(--soft);padding:14px;border-radius:14px}.step b{display:block}.step small{color:var(--muted)}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-weight:700;font-size:.92rem}input,textarea,select{width:100%;border:1px solid #d9d3e8;border-radius:11px;padding:12px;font:inherit;color:var(--ink);background:#fff}textarea{min-height:92px;resize:vertical}input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid #b8a8ee;outline-offset:2px}.hint{color:var(--muted);font-size:.82rem}.btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:750;cursor:pointer;background:var(--navy);color:#fff}.btn.alt{background:#fff;color:var(--navy);border:1px solid var(--line)}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.status{color:var(--muted);font-size:.88rem}.checklist{display:grid;gap:10px}.checklist label{font-weight:500;display:flex;gap:10px;align-items:flex-start}.checklist input{width:auto;margin-top:5px}.output{white-space:pre-wrap;background:#faf9ff;border:1px solid var(--line);padding:16px;border-radius:12px;overflow-wrap:anywhere}.footer{padding:28px 0 50px;color:var(--muted);font-size:.88rem}
+@media(max-width:700px){.steps{grid-template-columns:1fr 1fr}.field-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{gap:10px;flex-wrap:wrap}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><div class="brand">TECH<span>RISE</span> ACADEMY</div><a href="./index.html">← Back to learning</a></header>
+<main>
+<section class="hero"><div class="eyebrow">TechRise Community Challenge</div><h1>Build something that<br><span style="color:#6556a8">makes a difference.</span></h1><p>Choose a real problem at your school or in your community. Plan a small digital solution, build a working version, test it with people and explain what changed. You do not need an expensive device or a perfect idea to begin.</p></section>
+<section class="card"><h2>Your four-step challenge</h2><div class="steps"><div class="step"><small>01</small><b>Understand</b>Listen to people and define the problem.</div><div class="step"><small>02</small><b>Plan</b>Choose one user and a small useful solution.</div><div class="step"><small>03</small><b>Build & test</b>Make a prototype and gather feedback safely.</div><div class="step"><small>04</small><b>Show impact</b>Demonstrate what works and what you learned.</div></div></section>
+<form id="projectForm" class="card">
+<div class="eyebrow">Project workspace</div><h2>Shape your project idea</h2>
+<div class="field-grid">
+<div class="field"><label for="projectName">Project name</label><input id="projectName" maxlength="70" placeholder="e.g. School Library Finder"></div>
+<div class="field"><label for="projectStage">Current stage</label><select id="projectStage"><option>Idea</option><option>Planning</option><option>Prototype in progress</option><option>Testing</option><option>Working prototype</option><option>Presented</option></select></div>
+<div class="field full"><label for="problem">1. What problem are you trying to solve?</label><textarea id="problem" maxlength="700" placeholder="Describe a real difficulty people experience. Avoid names or private details."></textarea><span class="hint">Be specific. Describe the problem before describing your solution.</span></div>
+<div class="field"><label for="users">2. Who experiences this problem?</label><textarea id="users" maxlength="400" placeholder="Describe the group of people, not individual names."></textarea></div>
+<div class="field"><label for="evidence">3. What evidence have you gathered?</label><textarea id="evidence" maxlength="500" placeholder="Observations, anonymous feedback or a small count. Do not collect sensitive information."></textarea></div>
+<div class="field full"><label for="solution">4. What is your digital solution?</label><textarea id="solution" maxlength="700" placeholder="Explain what it does and how someone will use it."></textarea></div>
+<div class="field"><label for="features">5. Three essential features</label><textarea id="features" maxlength="500" placeholder="List the smallest useful features."></textarea></div>
+<div class="field"><label for="tools">6. Tools or technologies</label><textarea id="tools" maxlength="400" placeholder="HTML, CSS, JavaScript, Scratch, Python, a prototype, etc."></textarea></div>
+<div class="field full"><label for="testPlan">7. How will you test it?</label><textarea id="testPlan" maxlength="500" placeholder="Who can try it? What task will they attempt? What will you observe? Ask permission and avoid collecting personal data."></textarea></div>
+<div class="field"><label for="impact">8. How could you measure impact?</label><textarea id="impact" maxlength="400" placeholder="e.g. number of tasks completed, time saved, fewer missed notices."></textarea></div>
+<div class="field"><label for="nextStep">9. Your next small step</label><textarea id="nextStep" maxlength="300" placeholder="Choose one action you can complete next."></textarea></div>
+</div>
+<div class="actions"><button class="btn" type="submit">Save my project</button><button class="btn alt" type="button" id="exportBtn">Export project plan</button><button class="btn alt" type="button" id="resetBtn">Clear this form</button></div>
+<p id="saveStatus" class="status" role="status" aria-live="polite">Your project is saved only in this browser. Export a copy to keep it or move it to another device.</p>
+</form>
+<section class="card"><div class="eyebrow">Prepare your showcase</div><h2>Tell the story of your project</h2><p>Use this short structure when presenting to classmates, judges or your community.</p><div class="checklist">
+<label><input type="checkbox"> I can explain the problem and who it affects.</label>
+<label><input type="checkbox"> I can demonstrate one feature that works today.</label>
+<label><input type="checkbox"> I can explain which tools I used and why.</label>
+<label><input type="checkbox"> I have tested the idea or clearly explained how I will test it.</label>
+<label><input type="checkbox"> I can describe a measurable benefit or the evidence still needed.</label>
+<label><input type="checkbox"> I can name one limitation and one next improvement.</label>
+<label><input type="checkbox"> I have permission to show any images, names or work included.</label>
+</div><h3>One-minute presentation outline</h3><div id="pitch" class="output">Your project pitch will appear here after you save your project details.</div><div class="actions"><button class="btn alt" type="button" id="copyPitch">Copy presentation outline</button></div></section>
+</main>
+<footer class="footer">TechRise Academy • Learn Technology. Build Your Future.<br>Safety note: do not enter passwords, home addresses, phone numbers, private student records or other sensitive personal information. This tool does not send project details to a teacher or cloud account.</footer>
+</div>
+<script>
+const fields=["projectName","projectStage","problem","users","evidence","solution","features","tools","testPlan","impact","nextStep"];
+const storageKey="techrise-community-project-v1";
+const form=document.getElementById("projectForm");
+const statusNode=document.getElementById("saveStatus");
+function readProject(){return Object.fromEntries(fields.map(id=>[id,document.getElementById(id).value.trim()]));}
+function writeProject(data){fields.forEach(id=>{if(data[id]!==undefined)document.getElementById(id).value=data[id];});renderPitch();}
+function projectPitch(p){return [`PROJECT: ${p.projectName||"Untitled project"}`,`PROBLEM: ${p.problem||"Add the problem you are addressing."}`,`WHO IT HELPS: ${p.users||"Describe your intended users."}`,`SOLUTION: ${p.solution||"Explain your solution."}`,`DEMO: Show one feature that works today.`,`EVIDENCE & TESTING: ${p.evidence||"Add evidence gathered."} ${p.testPlan||""}`,`IMPACT: ${p.impact||"Explain how you will measure impact."}`,`LEARNING & NEXT STEP: ${p.nextStep||"Add your next step."}`,`STATUS: ${p.projectStage||"Idea"}`].join("\n\n");}
+function renderPitch(){document.getElementById("pitch").textContent=projectPitch(readProject());}
+function saveProject(){const p=readProject();localStorage.setItem(storageKey,JSON.stringify(p));renderPitch();statusNode.textContent="Project saved on this device at "+new Date().toLocaleString()+". Export a copy to back it up.";}
+form.addEventListener("submit",e=>{e.preventDefault();saveProject();});
+fields.forEach(id=>document.getElementById(id).addEventListener("input",renderPitch));
+document.getElementById("exportBtn").addEventListener("click",()=>{const p=readProject();const blob=new Blob([JSON.stringify({product:"TechRise Community Challenge",exportedAt:new Date().toISOString(),project:p},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(p.projectName||"techrise-project").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".json";a.click();URL.revokeObjectURL(url);statusNode.textContent="Your project plan export has been created."});
+document.getElementById("resetBtn").addEventListener("click",()=>{if(!confirm("Clear the project details saved in this browser? Export a copy first if you need one."))return;form.reset();localStorage.removeItem(storageKey);renderPitch();statusNode.textContent="Project details cleared from this browser."});
+document.getElementById("copyPitch").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(projectPitch(readProject()));statusNode.textContent="Presentation outline copied."; }catch{statusNode.textContent="Copy is unavailable in this browser. Select the outline text and copy it manually."}});
+try{const saved=JSON.parse(localStorage.getItem(storageKey)||"null");if(saved)writeProject(saved);else renderPitch();}catch{renderPitch();statusNode.textContent="Saved project data could not be read. You can start a new project.";}
+</script></body></html>

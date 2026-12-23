@@ -1,8 +1,10 @@
+const SITE_ORIGIN = "https://nickson-290.github.io";
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": SITE_ORIGIN,
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
   "Access-Control-Max-Age": "86400",
+  "Vary": "Origin",
   "Cache-Control": "no-store"
 };
 
@@ -15,6 +17,11 @@ function json(data, status = 200) {
 
 export default {
   async fetch(request, env) {
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== SITE_ORIGIN) {
+      return json({ error: "This AI Tutor endpoint only accepts requests from the TechRise Academy website." }, 403);
+    }
+
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders });
     }

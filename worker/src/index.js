@@ -50,6 +50,8 @@ export default {
       return respond({
         online: true,
         service: "TechRise AI Tutor",
+        model: env.GEMINI_MODEL || "gemini-3.8-flash",
+        apiKeyConfigured: Boolean(env.GEMINI_API_KEY),
         instruction: "Send a POST request with a JSON message to chat."
       });
     }
@@ -65,6 +67,9 @@ export default {
     try {
       // Accept JSON even when the browser sends it as text/plain to avoid CORS preflight.
       const bodyText = await request.text();
+      if (bodyText.length > 24000) {
+        return respond({ error: "This message is too large. Please shorten it and try again." }, 413);
+      }
       let body;
       try {
         body = JSON.parse(bodyText);
@@ -78,7 +83,7 @@ export default {
       }
 
       const context = body.context && typeof body.context === "object" ? body.context : {};
-      const history = Array.isArray(body.history) ? body.history.slice(-12) : [];
+      const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
       const week = Number(context.week) || 1;
       const day = Number(context.day) || 1;
       const lessonTitle = String(context.lessonTitle || "Technology foundations").slice(0, 160);
@@ -90,7 +95,7 @@ export default {
         if (!item || !["user", "assistant"].includes(item.role) || typeof item.content !== "string") continue;
         contents.push({
           role: item.role === "assistant" ? "model" : "user",
-          parts: [{ text: item.content.slice(0, 4000) }]
+          parts: [{ text: item.content.slice(0, 2000) }]
         });
       }
       if (!contents.length || contents[contents.length - 1].role !== "user") {
@@ -111,19 +116,29 @@ export default {
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents,
-            generationConfig: { temperature: 0.65, maxOutputTokens: 1100 }
-          })
+            generationConfig: { maxOutputTokens: 900 }
+          }),
+          signal: AbortSignal.timeout(30000)
         }
       );
 
       const providerData = await providerResponse.json().catch(() => ({}));
       if (!providerResponse.ok) {
         const providerMessage = providerData?.error?.message || "The AI provider rejected the request.";
+        const status = providerResponse.status;
+        const userMessage = status === 429
+          ? "The AI Tutor has reached its current Gemini usage limit. Please wait a little and try again."
+          : status === 401 || status === 403
+            ? "The AI Tutor's Gemini credentials or API access need attention."
+            : status === 404
+              ? "The configured Gemini model is unavailable. The administrator needs to update the model setting."
+              : "Gemini could not answer the request. Please try again.";
         return respond({
-          error: "Gemini could not answer the request.",
+          error: userMessage,
           detail: providerMessage,
-          providerStatus: providerResponse.status
-        }, 502);
+          providerStatus: status,
+          model
+        }, status === 429 ? 429 : 502);
       }
 
       const reply = (providerData.candidates?.[0]?.content?.parts || [])
@@ -140,10 +155,13 @@ export default {
 
       return respond({ reply, model });
     } catch (error) {
+      const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
       return respond({
-        error: "The tutor Worker encountered an internal error.",
+        error: timedOut
+          ? "The AI Tutor took too long to respond. Please try again."
+          : "The tutor service encountered a temporary error. Please try again.",
         detail: String(error?.message || error).slice(0, 300)
-      }, 500);
+      }, timedOut ? 504 : 500);
     }
   }
 };

@@ -25,6 +25,11 @@ jobs:
           if not scripts:
               raise SystemExit("No inline application script found in index.html")
           Path("/tmp/techrise-inline.js").write_text("\n".join(scripts), encoding="utf-8")
+          showcase = Path("project-showcase.html").read_text(encoding="utf-8")
+          showcase_scripts = re.findall(r"<script>(.*?)</script>", showcase, flags=re.S)
+          if not showcase_scripts:
+              raise SystemExit("No inline application script found in project-showcase.html")
+          Path("/tmp/techrise-showcase.js").write_text("\\n".join(showcase_scripts), encoding="utf-8")
           challenge = Path("community-challenge.html").read_text(encoding="utf-8")
           challenge_scripts = re.findall(r"<script>(.*?)</script>", challenge, flags=re.S)
           if not challenge_scripts:
@@ -38,6 +43,7 @@ jobs:
           PY
           node --check /tmp/techrise-inline.js
           node --check /tmp/techrise-challenge.js
+          node --check /tmp/techrise-showcase.js
       - name: Verify site links and tutor origin
         run: |
           grep -q 'href="community-challenge.html"' index.html

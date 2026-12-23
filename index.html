@@ -118,11 +118,140 @@ function renderWeek(){
  renderDay();
 }
 function openDay(d){activeDay=d;renderWeek();}
+const dailyGuides=[
+[
+["A computer follows a cycle: input, processing, output and storage.","Draw the cycle for a student typing and saving an assignment."],
+["Hardware is equipment you can physically touch; peripherals extend what a computer can do.","Label five devices around you as internal hardware or peripherals."],
+["An operating system manages hardware and lets apps use the computer's resources.","Compare an operating system with one app you use; explain their different jobs."],
+["Input devices send information into a computer; output devices present results.","Make a two-column list of input and output devices and justify one tricky example."],
+["The CPU executes instructions while memory holds information the computer is actively using.","Explain why a computer needs both a processor and memory using a schoolwork example."],
+["Computers are useful when a task needs speed, repeatability or reliable storage, but people still make decisions.","Choose one task at home or school and explain what a computer improves and what still needs human judgement."],
+["A computer system combines people, processes, data, hardware and software.","Sketch a complete computer system for a school library and label its parts."]
+],
+[
+["Personal information includes details that can identify you, such as your full name, location or school routine.","Sort sample information into safe-to-share, think-first and private categories."],
+["A long, unique password is harder to guess; a password manager can help you avoid reuse.","Create a fictional passphrase and explain why length and uniqueness matter. Do not share a real password."],
+["Phishing uses deceptive messages to trick people into revealing information or opening unsafe links.","Highlight three warning signs in a fictional prize message and explain how you would verify it."],
+["Downloads can contain harmful files; use trusted sources and check file names and permissions.","Write a safe-download checklist a younger student could follow."],
+["Privacy settings control who can see your posts, profile details and activity.","Review a sample social profile and decide which details should be private."],
+["Digital respect means asking consent before sharing someone's photo or message and responding without harassment.","Write a respectful response to a group-chat disagreement and explain why it is safer."],
+["Online safety combines strong account habits, careful decisions and asking a trusted person for help.","Create a five-rule online safety pledge for your class."]
+],
+[
+["A file is a saved item of information; its extension often hints at the file type.","Identify likely uses for .txt, .jpg, .pdf and .html files."],
+["Folders create a hierarchy so related work can be found quickly.","Design a three-level folder structure for a school science project."],
+["A clear filename includes a meaningful topic and, when useful, a date or version.","Rename three vague sample filenames so another student can understand them."],
+["Copy creates another version; move changes where the original is stored; delete removes it.","Explain which action you would use to back up a report and which to organise it."],
+["Consistent naming and grouping reduce lost work and make collaboration easier.","Create a naming rule for drafts, final work and supporting images."],
+["A backup is an extra copy stored separately from the original, protecting against loss.","Plan two backup locations for a project and identify one risk each protects against."],
+["Digital organisation is a repeatable system: name, group, store and back up.","Write a short file-management routine you can use every week."]
+],
+[
+["The internet connects networks of devices that exchange data using shared rules.","Explain how your phone might reach a website when connected to Wi-Fi."],
+["A website is stored on a server; a browser requests its files and displays the page.","Draw a simple browser-to-server request and response diagram."],
+["A browser displays websites; a search engine indexes pages and helps people find them.","Give one example of a browser and one search engine, then explain the difference."],
+["Routers help direct data between devices and networks; Wi-Fi is one way to connect locally.","Trace the path from a laptop through a home router to an online service."],
+["A URL identifies an online resource and commonly includes a domain name and path.","Break a sample URL into protocol, domain and page path."],
+["Reliable research checks the author, evidence, date and agreement with other trustworthy sources.","Compare two sample claims and list what evidence would make one more trustworthy."],
+["The web is one service that uses the internet; the internet also supports email, calls and other services.","Explain the difference between the internet and the web in your own words."]
+],
+[
+["An algorithm is a precise sequence of steps that solves a problem or completes a task.","Write instructions for a classmate to find a book on a shelf without guessing."],
+["Good instructions use clear verbs, a sensible order and enough detail to avoid ambiguity.","Rewrite a vague instruction such as 'prepare your work' as three precise steps."],
+["Sequence means the order of instructions; changing the order can change the result.","Show how swapping two steps could break a simple morning routine."],
+["A missing or unclear step can make an algorithm fail even when the other steps are correct.","Test a set of directions and identify the first missing instruction."],
+["Decomposition breaks a large task into smaller tasks that are easier to solve.","Break planning a class presentation into five manageable subtasks."],
+["Pseudocode describes program logic in plain structured language before coding.","Write pseudocode for checking whether a student has submitted an assignment."],
+["Testing an algorithm with examples helps reveal unclear steps and edge cases.","Give your algorithm two test cases, including one unusual case, and predict the result."]
+],
+[
+["A loop repeats instructions so you do not need to write the same steps many times.","Describe a repetitive classroom task that could be represented as a loop."],
+["A loop body is the group of instructions that repeats each time around the loop.","Underline the repeated part in a simple 'clap five times' algorithm."],
+["A count-controlled loop repeats a known number of times.","Write pseudocode to display the numbers 1 through 5."],
+["A condition-controlled loop continues while a condition is true or until it changes.","Describe a safe stopping condition for repeating a practice question."],
+["A loop needs a way to stop; otherwise it may run forever and waste resources.","Find the missing stop condition in a fictional loop and repair it."],
+["A loop can process a collection one item at a time, such as a list of student names.","Explain how a loop could display each name in a class list."],
+["Choosing a loop means considering how many repetitions are needed and what ends them.","Choose a loop type for three everyday tasks and justify each choice."]
+],
+[
+["A condition is an expression that evaluates to true or false.","Write two yes/no questions that a program could use to make a decision."],
+["A comparison checks values, such as whether a score is greater than a target.","Predict the result of three comparisons using sample numbers."],
+["An if statement runs instructions only when its condition is true.","Write pseudocode that gives a learner a congratulation message if a score is at least 7."],
+["An if/else structure provides an alternative when the condition is false.","Complete a pass-or-practise decision using a fictional quiz score."],
+["Combining conditions can represent more detailed rules, but each part should remain understandable.","Describe a school-club rule that needs two conditions to be true."],
+["Nested decisions place one choice inside another; clear indentation helps readers follow them.","Draw a decision tree for choosing indoor or outdoor break activities."],
+["Testing both true and false cases helps confirm a decision structure works correctly.","Create one test where your condition is true and one where it is false."]
+],
+[
+["HTML elements describe the structure and meaning of content on a webpage.","Sketch a page and label its heading, paragraph, navigation and main content."],
+["Most HTML elements use opening and closing tags around content.","Identify the opening tag, content and closing tag in a sample paragraph element."],
+["Headings organise a page into sections; paragraphs contain ordinary text.","Plan a heading hierarchy for a page introducing your school club."],
+["Links connect pages or resources; meaningful link text helps visitors understand the destination.","Write two descriptive link labels instead of generic 'click here' text."],
+["Images need useful alternative text so people using screen readers understand their purpose.","Write concise alt text for a meaningful image and explain when decorative images need empty alt text."],
+["Semantic elements such as header, nav, main and footer communicate page structure.","Choose semantic elements for the top, navigation, main article and bottom of a page."],
+["A simple webpage can combine semantic HTML, accessible text and clear navigation.","Plan a one-page community project website and list its key HTML sections."]
+],
+[
+["Personal data can be identifying, sensitive or behavioural; different data needs different care.","Classify fictional examples such as a favourite colour, home address and browsing history."],
+["Data minimisation means collecting only information needed for a clear purpose.","Design a simple event sign-up form and remove any fields that are not necessary."],
+["An app permission should match a feature the app genuinely needs.","Evaluate why a map app may need location while a calculator usually does not."],
+["Consent should be informed and freely given; people should understand what they are agreeing to.","Rewrite a confusing permission request in plain language."],
+["A digital footprint is the trail of information created by online activity.","List three actions that can leave a digital footprint and one way to manage each."],
+["Privacy settings, strong account security and careful sharing work together to protect data.","Create a personal data-protection checklist for a new social account."],
+["Responsible data use considers purpose, consent, security, retention and access.","Review a fictional school app and identify two privacy improvements."]
+],
+[
+["Artificial intelligence is a broad field of systems performing tasks that often require human-like judgement.","Name two tasks where AI may help and one where human oversight remains important."],
+["Many AI systems learn patterns from examples in training data.","Explain why examples used to train an AI system can influence its output."],
+["AI can support translation, accessibility, learning and pattern recognition.","Choose a student problem and describe one helpful, realistic AI application."],
+["AI outputs can be wrong, biased or out of date; confident wording is not proof.","Find a claim an AI might make and list two ways to verify it."],
+["A useful prompt states the task, context, audience and desired format.","Improve a vague prompt by adding a clear goal, audience and constraints."],
+["Responsible AI use protects privacy, checks facts and gives credit where required.","Write three rules for using an AI tutor honestly in schoolwork."],
+["Human judgement remains essential when AI affects learning, safety or important decisions.","Describe a situation where a student should not rely on an AI answer alone."]
+],
+[
+["A useful project begins with a specific problem experienced by real people.","Interview or observe a potential user and write one problem statement without proposing a solution yet."],
+["A target user is the person whose needs guide the design decisions.","Describe one intended user, their goal and the obstacle they currently face."],
+["A good solution connects a user need to a clear, achievable outcome.","Write a one-sentence solution statement for a problem at your school or community."],
+["A minimum viable product focuses on the smallest set of features that can test the idea.","Choose three essential features and two features you can safely postpone."],
+["A user journey maps the steps someone takes to achieve a goal with your product.","Draw the steps a student follows from opening your tool to completing its main task."],
+["Testing with users reveals confusion and unmet needs that the creator may overlook.","Ask one person to try your sketch and record one observation and one improvement."],
+["A project plan identifies tasks, owners, risks and a way to measure success.","Create a one-week build plan with milestones and a simple success measure."]
+],
+[
+["A strong presentation starts with a problem that the audience can recognise.","Prepare a 20-second explanation of the student or community problem your project addresses."],
+["A demonstration should show the real user journey rather than a list of promised features.","Choose one complete task and plan the clicks or steps needed to demonstrate it."],
+["A technical explanation names the tools used and why they fit the problem.","Explain your project's main technologies in language a beginner can understand."],
+["Impact is stronger when you identify who benefits and how you would measure the change.","Choose one measurable outcome, such as time saved or tasks completed, and explain how to track it."],
+["Feedback is useful when you listen, clarify and separate observations from assumptions.","Write down two questions to ask a tester after they try your project."],
+["Iteration means making a focused improvement based on evidence and testing it again.","Choose one improvement from feedback and describe how you would verify it."],
+["An honest showcase distinguishes completed features, limitations and future plans.","Prepare a final checklist that labels each feature as working, partially working or planned."]
+]
+];
+const dailyPrompts=[
+["Explain the computer input-process-output cycle in your own words.","Give one example of hardware and one of software.","Why does a computer need an operating system?","Name two input devices and two output devices.","What is the difference between the CPU and memory?","Name one task where a computer helps and one where human judgement matters.","What five parts make up a computer system?"],
+["Name two kinds of personal information you should protect.","Why should you avoid reusing passwords?","Give two warning signs of a phishing message.","What should you check before downloading a file?","Name one profile detail you would keep private.","Why should you ask before sharing another person's photo?","What would you do if an online interaction made you feel unsafe?"],
+["What does a file extension tell you?","How would you organise files for a group project?","Write a clear filename for a final science report.","Explain the difference between copy and move.","Why are consistent filenames useful?","Why should a backup be separate from the original?","Describe your weekly file organisation routine."],
+["What is the internet?","What happens when a browser loads a website?","How is a browser different from a search engine?","What job does a router perform?","What information can a URL contain?","How can you check whether an online claim is reliable?","How is the web different from the internet?"],
+["What makes an algorithm clear?","Rewrite one vague instruction precisely.","Why does instruction order matter?","How would you test whether steps are missing?","Break a large task into smaller parts.","Write one short pseudocode algorithm.","What unusual test case could reveal a problem?"],
+["What problem do loops solve?","What is the loop body?","Write a five-repeat example in plain language.","What condition could stop a loop?","What can cause an endless loop?","How could a loop process a list of names?","When would you use a count-controlled loop?"],
+["Give an example of a true/false condition.","What does a comparison do?","When should an if statement run?","What should happen when an if condition is false?","Give an example that needs two conditions.","What does a decision tree help you show?","Why test both true and false outcomes?"],
+["What is HTML used for?","What do opening and closing tags do?","How do headings organise content?","What makes link text descriptive?","Why is alt text useful?","Name two semantic HTML elements.","What sections would your one-page website need?"],
+["What is personal data?","Why should a form collect only necessary information?","When is an app permission justified?","What does informed consent mean?","Give one example of a digital footprint.","Name two ways to protect personal data.","What privacy improvement would you make to a school app?"],
+["What is artificial intelligence?","How can training examples influence an AI system?","Give one useful student application of AI.","Why should AI answers be verified?","What makes a prompt clear?","Name one responsible AI rule.","When should a human check an AI decision?"],
+["What makes a problem worth solving?","Who is your target user?","Write a one-sentence solution statement.","Which three features are essential?","What steps does your user take?","What feedback would help improve your idea?","How will you measure whether your project works?"],
+["What problem does your project address?","What single task will you demonstrate?","Which technologies did you use and why?","How will you measure your project's impact?","What will you ask a tester?","What evidence supports your next improvement?","Which features are complete and which are still planned?"]
+];
+const savedResponses=JSON.parse(localStorage.getItem("techrise-journal-v1")||"{}");
+function saveDailyResponse(idx,value){savedResponses[idx]=value;localStorage.setItem("techrise-journal-v1",JSON.stringify(savedResponses));}
 function renderDay(){
- const w=curriculum[activeWeek],d=activeDay,idx=activeWeek*7+d,q=dayChecks[activeWeek],container=document.getElementById("dayContent");
- const answerOptions=q.slice(1,5);
- container.innerHTML='<div class="eyebrow">DAY '+(d+1)+' LEARNING GUIDE</div><h2>'+dayTitles[activeWeek][d]+'</h2><p>'+w[1]+'</p><h3>Learn the concept</h3><div class="callout">'+w[2]+'</div><h3>Practical activity</h3><p>'+w[3]+'</p><h3>Reflect on your learning</h3><p>'+w[4]+'</p><h3>Daily understanding check</h3><p>'+q[0]+'</p><div class="quiz-options">'+answerOptions.map((a,n)=>'<button onclick="checkDay('+n+')">'+String.fromCharCode(65+n)+'. '+a+'</button>').join("")+'</div><div id="quizFeedback" aria-live="polite"></div><p class="notice">Pass the daily check to record this day as complete. Your progress is saved in this browser.</p>';
+ const w=curriculum[activeWeek],d=activeDay,idx=activeWeek*7+d,guide=dailyGuides[activeWeek][d],container=document.getElementById("dayContent");
+ const prior=savedResponses[idx]||"";
+ container.innerHTML='<div class="eyebrow">DAY '+(d+1)+' • LEARNING GUIDE</div><h2>'+dayTitles[activeWeek][d]+'</h2><p><b>Today you will learn:</b> '+guide[0]+'</p><div class="callout"><b>Understand it:</b> '+guide[0]+' Try explaining the idea aloud, then connect it to something you have seen at home, in school or in your community.</div><h3>Put it into practice</h3><p>'+guide[1]+'</p><h3>Show what you understood</h3><p>'+dailyPrompts[activeWeek][d]+'</p><textarea id="dailyResponse" rows="4" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit" placeholder="Write your answer here...">'+prior.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</textarea><div class="actions"><button class="btn alt" onclick="saveJournal('+idx+')">Save my answer</button><button class="btn" onclick="completeDailyLesson('+idx+')">'+(completedDays.has(idx)?"Update completed lesson":"Mark day complete")+'</button></div><div id="journalFeedback" class="notice" aria-live="polite">'+(completedDays.has(idx)?"This day is marked complete on this device.":"Write a short answer and save it before marking the lesson complete.")+'</div><p class="notice">Your written reflection and completion status are saved in this browser only. They are not submitted to a teacher or stored in a cloud account.</p>';
 }
+function saveJournal(idx){const value=document.getElementById("dailyResponse").value.trim();if(value.length<15){document.getElementById("journalFeedback").textContent="Please write at least a short sentence (15 characters) before saving.";return;}saveDailyResponse(idx,value);document.getElementById("journalFeedback").textContent="Your reflection has been saved on this device.";}
+function completeDailyLesson(idx){const value=document.getElementById("dailyResponse").value.trim();if(value.length<15){document.getElementById("journalFeedback").textContent="Add a short reflection of at least 15 characters before completing this lesson.";return;}saveDailyResponse(idx,value);completedDays.add(idx);localStorage.setItem("techrise-days",JSON.stringify([...completedDays]));document.getElementById("journalFeedback").textContent="Lesson completed and reflection saved on this device. Great work!";refresh();renderWeek();}
+
 function checkDay(choice){
  const q=dayChecks[activeWeek],idx=activeWeek*7+activeDay,feedback=document.getElementById("quizFeedback");
  if(choice===q[5]){completedDays.add(idx);localStorage.setItem("techrise-days",JSON.stringify([...completedDays]));feedback.innerHTML='<div class="quiz-feedback"><b>Well done!</b> You demonstrated the key idea. Day '+(activeDay+1)+' is now complete.</div>';refresh();setTimeout(()=>renderWeek(),450);}

@@ -100,3 +100,9 @@ Open `community-challenge.html` from the home page to plan a practical student p
 ## Quality checks
 
 The GitHub Actions validation workflow checks the inline JavaScript syntax in the home page and verifies that the Community Challenge page contains its expected form controls. The Pages workflow publishes the static site separately.
+
+
+## Interactive Learning Lab
+
+The home page includes a client-side coding lab with three starter projects: a personal profile card, a school notice board and a mini knowledge quiz. Learners can edit HTML, CSS and JavaScript, run a live preview inside a sandboxed iframe, complete simple structural checks, save code in local browser storage and download a standalone HTML project. The lab does not execute code on the server or upload student code. Its checks are beginner task prompts, not a security audit or formal grading system.
+

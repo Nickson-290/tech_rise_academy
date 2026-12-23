@@ -12,7 +12,7 @@ TechRise Academy is a beginner-focused technology learning website designed to h
 - A student learning journal that saves written reflections locally and requires a response before marking a day complete.
 - A Community Challenge workspace to define a school/community problem, plan a prototype, document user feedback and impact, and prepare a presentation outline.
 - A project plan export so students can back up or share their project outline as a JSON file.
-- An AI Tutor interface that sends the selected daily lesson context to a secure Cloudflare Worker when the service is available.
+- An offline Study Helper that gives lesson-aware explanations, examples and practice prompts directly in the browser; it does not call an external AI service.
 - Local completion tracking, daily written reflections and Community Challenge project plans saved in the visitor's browser.
 - Mobile-friendly layout and accessible navigation.
 
@@ -54,7 +54,7 @@ TechRise includes branded Supabase Auth email templates and a setup guide for co
 
 ## Deployment
 
-The site is a static website. The current hosting choice is Netlify, connected to this GitHub repository. Netlify should publish the repository root (.) with no build command. Each push to main should trigger a Netlify production deploy when the Git connection is active. Verify the production deploy in Netlify before sharing the URL. The legacy GitHub Pages workflow remains in the repository but is not the chosen production host.
+The site is a static website. The current hosting choice is Netlify, connected to this GitHub repository. Netlify should publish the repository root (.) with no build command. Each push to main should trigger a Netlify production deploy when the Git connection is active. Verify the production deploy in Netlify before sharing the URL. No Cloudflare service is required by the published learning website.
 
 ## Development and AI-use disclosure
 
@@ -69,33 +69,9 @@ See [COSMO-HACKS-DEMO.md](COSMO-HACKS-DEMO.md) for a 2–3 minute demonstration 
 We believe where a young person lives should not determine what they can learn or build. TechRise Academy aims to make technology learning more approachable through a clear, structured beginner journey.
 
 
-## Secure AI tutor (Cloudflare Worker + Gemini)
+## Offline Study Helper
 
-The public GitHub Pages website must never contain a Gemini API key. The `worker/` folder contains a Cloudflare Worker that proxies tutor requests to Gemini using a server-side secret.
-
-### Deploy the AI service
-
-1. Create a Cloudflare account and open **Workers & Pages**.
-2. Create a Worker named `techrise-ai-tutor`.
-3. Deploy the contents of `worker/src/index.js` as the Worker entry point (or connect this repository and set the Worker root directory to `worker`).
-4. In the Worker settings, add a **secret** named `GEMINI_API_KEY` and paste your Gemini API key there. Never put this key in GitHub, `index.html`, screenshots, or chat.
-5. Keep the variable `GEMINI_MODEL` set to `gemini-3.8-flash` (or choose a model available to your Gemini API project).
-6. Copy the deployed Worker URL. In `index.html`, replace `https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev` in `TUTOR_API_URL` with that exact URL.
-7. Commit the updated `index.html`. GitHub Actions will publish the new page.
-
-### AI tutor behaviour and privacy
-
-- The Worker accepts the legacy GitHub Pages origin and HTTPS Netlify site origins (*.netlify.app) so the frontend can move without hard-coding a generated Netlify subdomain. Requests without an Origin header are not blocked by CORS checks; CORS is not authentication or abuse protection.
-- The API key is read from a Cloudflare Worker secret and is never sent to the browser.
-- The tutor receives the selected week/day title and the current lesson guide as context.
-- Lesson conversations and day-completion progress are stored in the student's current browser only. They are not cloud accounts or cross-device memory.
-- The Worker does not persist student conversations. Avoid entering sensitive personal information.
-- Configure Cloudflare rate limiting and review Gemini usage/billing limits before sharing the public demo widely. The endpoint is not an authenticated student account service, so origin checks alone cannot prevent scripted or direct API requests.
-
-### Current learning-demo scope
-
-The site contains 12 weekly topics and 84 day-specific learning guides, practical activities and reflection prompts. Learner reflections and completion status are saved locally in the browser. The daily reflection is a self-check, not a teacher-graded or independently verified assessment. The content is a beginner learning guide, not a substitute for a qualified teacher. Completion is currently recorded in local browser storage and is not a proctored or high-stakes assessment.
-
+The home page includes a browser-only Study Helper. It uses the selected lesson content to provide simple explanations, examples, activity guidance and practice prompts. It is not a generative AI service. Questions and replies are saved in local browser storage; no Cloudflare Worker, Gemini key or external AI endpoint is used.
 
 ## Community Challenge
 
@@ -103,7 +79,7 @@ Open `community-challenge.html` from the home page to plan a practical student p
 
 ## Quality checks
 
-The GitHub Actions validation workflow checks the inline JavaScript syntax in the home page and verifies that the Community Challenge page contains its expected form controls. The Pages workflow publishes the static site separately.
+The GitHub Actions validation workflow checks the inline JavaScript syntax in the home page and verifies that the Community Challenge page contains its expected form controls. The Netlify Git connection should publish the static site after each push to main.
 
 
 ## Interactive Learning Lab

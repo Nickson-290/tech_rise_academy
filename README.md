@@ -160,3 +160,8 @@ Every change merged into `main` is intended to publish through the GitHub Pages 
 - netlify.toml sets the publish directory to the repository root and applies baseline security headers.
 - After the first production deploy, add the exact Netlify page URLs to Supabase Auth Redirect URLs and test one student magic-link sign-in and one moderator sign-in. The project does not own a custom sending domain yet, so the default Supabase email sender may rate-limit sign-in attempts; do not invite a large cohort until custom SMTP is configured.
 - The AI Tutor Worker is separate from the Netlify-hosted website. Its CORS update must also be deployed to the Worker before demonstrating the tutor from the Netlify domain.
+
+
+## Presentation pack
+
+The final pitch outline, five-slide structure, rubric alignment and likely judge questions are in [COSMO-HACKS-PRESENTATION.md](COSMO-HACKS-PRESENTATION.md).

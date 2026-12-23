@@ -73,6 +73,11 @@ jobs:
           test -f supabase/migrations/202612230001_student_project_showcase.sql
           grep -q 'https://nickson-290.github.io' worker/src/index.js
           grep -q 'netlify.app' worker/src/index.js
+          grep -q 'apiKeyConfigured' worker/src/index.js
+          grep -q 'AbortSignal.timeout(30000)' worker/src/index.js
+          grep -q 'GEMINI_MODEL' worker/wrangler.toml
+          test -f .github/workflows/deploy-ai-tutor.yml
+          test -f worker/DEPLOY.md
           grep -q 'id="learning-lab"' index.html
           grep -q 'id="labFrame"' index.html
           grep -q 'id="labCheck"' index.html

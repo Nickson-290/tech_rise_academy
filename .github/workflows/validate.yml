@@ -50,6 +50,7 @@ jobs:
           node --check /tmp/techrise-challenge.js
           node --check /tmp/techrise-showcase.js
           node --check /tmp/techrise-moderator.js
+          node --check worker/src/index.js
       - name: Verify site links and tutor origin
         run: |
           grep -q 'href="community-challenge.html"' index.html
@@ -77,3 +78,15 @@ jobs:
           grep -q 'id="labCheck"' index.html
           grep -q 'id="labDownload"' index.html
           echo "Site links, AI Tutor origin and Interactive Learning Lab checks passed."
+
+      - name: Verify Netlify configuration
+        run: |
+          python3 - <<'PY'
+          import tomllib
+          from pathlib import Path
+          config = tomllib.loads(Path("netlify.toml").read_text(encoding="utf-8"))
+          assert config["build"]["publish"] == "."
+          assert config["build"]["command"] == ""
+          assert config["headers"][0]["headers"]["X-Content-Type-Options"] == "nosniff"
+          print("Netlify static publish configuration is valid.")
+          PY

@@ -136,7 +136,7 @@ The dedicated TechRise Supabase project is `supabase-copper-field` (project ref 
 
 Before inviting students to sign in:
 1. In Supabase, open **Authentication → URL Configuration**.
-2. Add this exact URL to **Redirect URLs**: `https://nickson-290.github.io/tech_rise_academy/project-showcase.html`.
+2. Add both exact URLs to **Redirect URLs**: `https://nickson-290.github.io/tech_rise_academy/project-showcase.html` and `https://nickson-290.github.io/tech_rise_academy/moderator.html`. The student page and moderator console each complete sign-in on their own page.
 3. Confirm email sign-in is enabled. For a real public launch, configure a custom SMTP provider and sensible rate limits rather than relying on the shared default email sender.
 4. Review submissions before approving them. New and edited projects enter `pending_review`. In the Supabase Table Editor, inspect `student_projects` and set `moderation_status = approved`, `published_at = now()`, and (only when deserved) `is_featured = true` for work that passes review. For rejected work, set `moderation_status = rejected` and add a short `moderator_note`. These updates must be made by a trusted database operator; student sessions cannot self-publish or feature work. Do not expose a service-role key in this static site.
 

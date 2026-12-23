@@ -322,10 +322,24 @@ async function sendTutorMessage(message){
  const thinking=document.createElement("div");thinking.className="chat-msg";thinking.textContent="Your tutor is thinking…";document.getElementById("chatMessages").appendChild(thinking);
  try{
   if(!TUTOR_API_URL.startsWith("https://"))throw new Error("The secure AI service URL is missing. Please contact the project administrator.");
-  const response=await fetch(TUTOR_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({message,context:tutorContext(),history:conversations[key].slice(-12)})});
-  const data=await response.json().catch(()=>({error:"The tutor service returned an unreadable response. Please try again."}));if(!response.ok)throw new Error(data.detail?data.error+" "+data.detail:(data.error||"The tutor service could not respond."));
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),35000);
+  let response;
+  try{
+   response=await fetch(TUTOR_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({message,context:tutorContext(),history:conversations[key].slice(-8)}),signal:controller.signal});
+  }finally{clearTimeout(timeout);}
+  const data=await response.json().catch(()=>({error:"The tutor service returned an unreadable response. Please try again."}));
+  if(!response.ok)throw new Error(data.error?(data.detail?data.error+" ("+data.detail+")":data.error):"The tutor service could not respond (HTTP "+response.status+").");
   const reply=data.reply||"I couldn't create an answer just now. Please try again.";conversations[key].push({role:"assistant",content:reply});saveConversation();thinking.remove();appendMessage(reply,"");setTutorStatus("AI Tutor connected. This lesson conversation is saved in this browser.");
- }catch(error){thinking.remove();appendMessage(error.message,"");setTutorStatus(error.message,true);}
+ }catch(error){
+  thinking.remove();
+  const message=error.name==="AbortError"
+   ?"The AI Tutor timed out. Please try again in a moment."
+   :error instanceof TypeError
+    ?"The AI Tutor could not reach its secure service. The service may need deployment or its website access settings may need updating."
+    :error.message;
+  appendMessage(message,"");setTutorStatus(message,true);
+ }
  finally{sendButton.disabled=false;sendButton.textContent="Send";}
 }
 document.getElementById("chatForm").addEventListener("submit",async e=>{e.preventDefault();const input=document.getElementById("chatInput"),message=input.value.trim();if(!message)return;input.value="";await sendTutorMessage(message);});

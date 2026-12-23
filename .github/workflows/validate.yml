@@ -71,6 +71,7 @@ jobs:
           grep -q 'student_project_reports' project-showcase.html
           test -f supabase/migrations/202612230001_student_project_showcase.sql
           grep -q 'https://nickson-290.github.io' worker/src/index.js
+          grep -q 'netlify.app' worker/src/index.js
           grep -q 'id="learning-lab"' index.html
           grep -q 'id="labFrame"' index.html
           grep -q 'id="labCheck"' index.html

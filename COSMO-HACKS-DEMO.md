@@ -40,6 +40,8 @@ Only demonstrate a live AI answer if you have personally tested it on the deploy
 - [ ] State the correct competition division near the beginning.
 - [ ] Show the actual website, not only slides.
 - [ ] Demonstrate the learning journey and Community Challenge.
+- [ ] Open the Interactive Learning Lab, edit a short HTML heading, run the preview and show the task checklist.
+- [ ] If time allows, switch to the mini quiz starter and demonstrate its button interaction.
 - [ ] Show a real working prototype feature if available.
 - [ ] Explain the technology and the role of AI tools honestly.
 - [ ] State limitations clearly; do not present planned features as completed.
@@ -52,3 +54,8 @@ Only demonstrate a live AI answer if you have personally tested it on the deploy
 The project creator must accurately describe any concept, design or code that existed before the official build period and distinguish it from work completed during the event. Do not rewrite commit history or imply that earlier work was created during the hackathon. Disclose AI assistance as required by the event rules and be prepared to explain the code.
 
 Workshop attendance or bonus-credit requirements must be completed and documented by the participant according to the official event instructions; this guide cannot claim attendance on anyone's behalf.
+
+
+## Interactive Learning Lab demo
+
+Show the profile-card starter. Change the heading in the HTML editor, run the preview, and use the task checker. Explain that HTML provides structure, CSS styles the page and JavaScript adds behaviour. If time allows, switch to the mini quiz and click its button in the preview. The preview runs in a sandboxed browser frame; saved code stays on the learner's device. Do not describe the starter checklist as AI grading or claim student outcomes without real test evidence.

@@ -29,7 +29,7 @@ jobs:
           showcase_scripts = re.findall(r"<script>(.*?)</script>", showcase, flags=re.S)
           if not showcase_scripts:
               raise SystemExit("No inline application script found in project-showcase.html")
-          Path("/tmp/techrise-showcase.js").write_text("\\n".join(showcase_scripts), encoding="utf-8")
+          Path("/tmp/techrise-showcase.js").write_text("\n".join(showcase_scripts), encoding="utf-8")
           challenge = Path("community-challenge.html").read_text(encoding="utf-8")
           challenge_scripts = re.findall(r"<script>(.*?)</script>", challenge, flags=re.S)
           if not challenge_scripts:
@@ -52,6 +52,11 @@ jobs:
           grep -q 'id="projectForm"' project-showcase.html
           grep -q 'id="exportAll"' project-showcase.html
           grep -q 'id="importJson"' project-showcase.html
+          grep -q 'id="communityGallery"' project-showcase.html
+          grep -q 'id="account"' project-showcase.html
+          grep -q 'student_projects' project-showcase.html
+          grep -q 'student_project_reports' project-showcase.html
+          test -f supabase/migrations/202612230001_student_project_showcase.sql
           grep -q 'https://nickson-290.github.io' worker/src/index.js
           grep -q 'id="learning-lab"' index.html
           grep -q 'id="labFrame"' index.html

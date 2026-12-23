@@ -41,6 +41,11 @@ jobs:
       - name: Verify site links and tutor origin
         run: |
           grep -q 'href="community-challenge.html"' index.html
+          grep -q 'href="project-showcase.html"' index.html
+          test -f project-showcase.html
+          grep -q 'id="projectForm"' project-showcase.html
+          grep -q 'id="exportAll"' project-showcase.html
+          grep -q 'id="importJson"' project-showcase.html
           grep -q 'https://nickson-290.github.io' worker/src/index.js
           grep -q 'id="learning-lab"' index.html
           grep -q 'id="labFrame"' index.html

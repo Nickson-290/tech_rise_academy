@@ -30,7 +30,7 @@ jobs:
           if not challenge_scripts:
               raise SystemExit("No inline application script found in community-challenge.html")
           Path("/tmp/techrise-challenge.js").write_text("\n".join(challenge_scripts), encoding="utf-8")
-          required = ["projectName", "projectStage", "problem", "users", "solution", "features", "testPlan", "impact", "exportBtn"]
+          required = ["projectName", "projectStage", "problem", "users", "solution", "features", "testPlan", "impact", "exportBtn", "rubricProblem", "rubricDemo", "rubricAccess", "rubricEvidence", "rubricPitch"]
           missing = [item for item in required if item not in challenge]
           if missing:
               raise SystemExit("Community Challenge is missing required controls: " + ", ".join(missing))

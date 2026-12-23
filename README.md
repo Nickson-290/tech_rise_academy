@@ -54,7 +54,7 @@ TechRise includes branded Supabase Auth email templates and a setup guide for co
 
 ## Deployment
 
-The site is static and can be hosted with GitHub Pages or another static hosting provider. To publish with GitHub Pages, open the repository's **Settings → Pages** and select **GitHub Actions** as the build and deployment source. The workflow in `.github/workflows/pages.yml` publishes the repository root.
+The site is a static website. The current hosting choice is Netlify, connected to this GitHub repository. Netlify should publish the repository root (.) with no build command. Each push to main should trigger a Netlify production deploy when the Git connection is active. Verify the production deploy in Netlify before sharing the URL. The legacy GitHub Pages workflow remains in the repository but is not the chosen production host.
 
 ## Development and AI-use disclosure
 
@@ -85,7 +85,7 @@ The public GitHub Pages website must never contain a Gemini API key. The `worker
 
 ### AI tutor behaviour and privacy
 
-- The Worker allows browser requests from the TechRise GitHub Pages origin (https://nickson-290.github.io) and rejects browser requests carrying a different Origin header. Requests without an Origin header are not blocked by CORS checks; CORS is not authentication or abuse protection.
+- The Worker accepts the legacy GitHub Pages origin and HTTPS Netlify site origins (*.netlify.app) so the frontend can move without hard-coding a generated Netlify subdomain. Requests without an Origin header are not blocked by CORS checks; CORS is not authentication or abuse protection.
 - The API key is read from a Cloudflare Worker secret and is never sent to the browser.
 - The tutor receives the selected week/day title and the current lesson guide as context.
 - Lesson conversations and day-completion progress are stored in the student's current browser only. They are not cloud accounts or cross-device memory.
@@ -151,3 +151,12 @@ The frontend contains only the Supabase publishable key, which is designed for p
 ### Publishing note
 
 Every change merged into `main` is intended to publish through the GitHub Pages workflow. A successful validation run does not mean the public site has updated; confirm that the separate Pages deployment run completes successfully before sharing the new version.
+
+
+## Netlify production checklist
+
+- Netlify site ID supplied during setup: 6b2bf64d95adb6cb443269d3.
+- Copy the public Netlify URL from the site overview; a site ID is not a public URL.
+- netlify.toml sets the publish directory to the repository root and applies baseline security headers.
+- After the first production deploy, add the exact Netlify page URLs to Supabase Auth Redirect URLs and test one student magic-link sign-in and one moderator sign-in. The project does not own a custom sending domain yet, so the default Supabase email sender may rate-limit sign-in attempts; do not invite a large cohort until custom SMTP is configured.
+- The AI Tutor Worker is separate from the Netlify-hosted website. Its CORS update must also be deployed to the Worker before demonstrating the tutor from the Netlify domain.

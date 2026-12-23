@@ -117,7 +117,7 @@ Open `project-showcase.html` to explore the shared student project gallery. The 
 - Email magic-link sign-in; email addresses are not shown publicly.
 - Student-owned project submissions and a private view of each student's own submissions.
 - Public discovery of approved projects, with search and category filters.
-- A moderation queue state: every new submission and every edit returns to `pending_review`; only a trusted moderator using privileged server-side/database access can approve or feature a project.
+- A moderation queue state: every new submission and every edit returns to `pending_review`; only a trusted moderator whose Supabase app_metadata role passes the database Row Level Security policies can approve or feature a project.
 - Project reporting for privacy, inappropriate content, copyright, misleading claims and unsafe/broken links.
 - Row Level Security: anonymous visitors can read only approved projects; signed-in students can manage only their own submissions; report records are private to the reporter and moderators.
 
@@ -136,7 +136,7 @@ Migration: `supabase/migrations/202612230005_moderator_dashboard_and_learning_ou
 
 ### Supabase setup for the live student community
 
-The dedicated TechRise Supabase project is `supabase-copper-field` (project ref `pcwyvxomogqhjlqssaop`). The schema is tracked in `supabase/migrations/` and has been applied to that project. Both public tables have Row Level Security enabled; the security advisor returned no findings at the last check.
+The dedicated TechRise Supabase project is `supabase-copper-field` (project ref `pcwyvxomogqhjlqssaop`). The schema is tracked in `supabase/migrations/` and has been applied to that project. The student project, safety report and learner-outcome tables have Row Level Security enabled; the security advisor returned no findings at the last check.
 
 Before inviting students to sign in:
 1. In Supabase, open **Authentication → URL Configuration**.

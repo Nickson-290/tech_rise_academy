@@ -48,6 +48,10 @@ This repository provides a **static, self-guided frontend demonstration** with a
 
 These capabilities can be added in a later backend phase. Do not describe them as currently working unless they are implemented and tested.
 
+## Email delivery
+
+TechRise includes branded Supabase Auth email templates and a setup guide for connecting Brevo's free transactional SMTP tier. See [EMAIL-DELIVERY-SETUP.md](EMAIL-DELIVERY-SETUP.md). A project-owned sending domain and verified SMTP credentials are required before public student email delivery can be enabled. Never commit SMTP credentials to this repository.
+
 ## Deployment
 
 The site is static and can be hosted with GitHub Pages or another static hosting provider. To publish with GitHub Pages, open the repository's **Settings → Pages** and select **GitHub Actions** as the build and deployment source. The workflow in `.github/workflows/pages.yml` publishes the repository root.

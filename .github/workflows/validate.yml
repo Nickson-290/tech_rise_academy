@@ -26,6 +26,10 @@ jobs:
               raise SystemExit("No inline application script found in index.html")
           Path("/tmp/techrise-inline.js").write_text("\n".join(scripts), encoding="utf-8")
           challenge = Path("community-challenge.html").read_text(encoding="utf-8")
+          challenge_scripts = re.findall(r"<script>(.*?)</script>", challenge, flags=re.S)
+          if not challenge_scripts:
+              raise SystemExit("No inline application script found in community-challenge.html")
+          Path("/tmp/techrise-challenge.js").write_text("\n".join(challenge_scripts), encoding="utf-8")
           required = ["projectName", "projectStage", "problem", "users", "solution", "features", "testPlan", "impact", "exportBtn"]
           missing = [item for item in required if item not in challenge]
           if missing:
@@ -33,6 +37,7 @@ jobs:
           print("Community Challenge required controls found.")
           PY
           node --check /tmp/techrise-inline.js
+          node --check /tmp/techrise-challenge.js
       - name: Verify site links and tutor origin
         run: |
           grep -q 'href="community-challenge.html"' index.html

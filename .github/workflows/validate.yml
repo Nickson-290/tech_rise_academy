@@ -92,6 +92,6 @@ jobs:
           config = tomllib.loads(Path("netlify.toml").read_text(encoding="utf-8"))
           assert config["build"]["publish"] == "."
           assert config["build"]["command"] == ""
-          assert config["headers"][0]["headers"]["X-Content-Type-Options"] == "nosniff"
+          assert config["headers"][0]["values"]["X-Content-Type-Options"] == "nosniff"
           print("Netlify static publish configuration is valid.")
           PY

@@ -1,65 +1,87 @@
-# TechRise Academy — Cosmo Hacks Demo Guide
+# TechRise Academy — Cosmo Hacks Final Demo Guide
 
-Use this as a rehearsal script for a 2–3 minute project demonstration. Replace bracketed text with accurate details. Do not claim a feature works unless you have tested it on the deployed site.
+**Target recording length:** 2 minutes 40 seconds to 2 minutes 55 seconds.
+**Important:** State your actual competition division in the opening sentence. Replace bracketed text. Demonstrate only what you have personally tested on the deployed site.
 
-## 0:00–0:15 — Introduce the project
+## Final 2–3 minute spoken script
 
-"Hello, I'm [your name], and I'm competing in the [Middle/High or College+] division. This is TechRise Academy. It is a beginner-friendly technology learning platform designed to help young people move from learning digital concepts to building a useful project."
+### 0:00–0:15 — Opening
 
-## 0:15–0:40 — Explain the problem
+“Hello, I'm [your name], competing in the [Middle/High or College+] division. My project is TechRise Academy — a beginner-friendly learning platform that helps young people move from consuming technology to understanding it, building with it and applying it to real problems.”
 
-"Many beginners want to learn technology but do not know where to start, and learning can feel disconnected from problems in everyday life. TechRise gives learners a structured 12-week path with daily learning guides, practical activities and reflection prompts."
+### 0:15–0:40 — The problem and solution
 
-Use a real example or observation if you have one. Do not invent survey results or claim community impact you have not measured.
+“Technology can feel difficult to enter when a beginner has no clear starting point, no guided practice and no way to turn lessons into something useful. TechRise responds with a structured 12-week journey: 84 daily learning sessions, practical activities and reflection prompts. The goal is not just to finish lessons — it is to build confidence by making things.”
 
-## 0:40–1:20 — Demonstrate the learning journey
+### 0:40–1:10 — Show the learning journey
 
-"Here is the 12-week curriculum. I can open a week, choose a day, read the learning point, try the activity and write a reflection. My progress and journal are saved in this browser."
+“Here are the 12 learning themes, from computer basics and online safety to coding, HTML, data privacy, AI literacy and presenting a final project. I'll open a lesson to show its learning point, practical activity and reflection. Learners can record their progress in the browser as they work through the programme.”
 
-Demonstrate one actual daily lesson and save a short reflection. Explain that progress is currently stored locally, not in a student cloud account.
+**On screen:** Open one real daily lesson. Show its explanation, activity and reflection prompt. Do not imply that local progress automatically follows the learner to another device.
 
-## 1:20–2:00 — Demonstrate the Community Challenge
+### 1:10–1:40 — Prove that learners can build
 
-"The Community Challenge helps learners apply what they learn. They describe a school or community problem, identify who it affects, plan a digital solution, record how they will test it and decide how to measure impact."
+“TechRise includes an Interactive Learning Lab. A learner can choose a starter project, edit HTML, CSS and JavaScript, run the result in a live preview and download a standalone HTML file. This makes the connection between learning a concept and seeing it work immediately.”
 
-Open the project workspace. Show the problem, user, solution, testing and impact fields, then show the self-review rubric and presentation outline. If you have a real prototype, demonstrate one feature that works.
+**On screen:** Open the profile-card starter. Change a visible heading in the HTML editor, run the preview, then show the task checklist. If time permits, switch to the mini quiz and click its working button.
 
-## 2:00–2:25 — Explain the AI Tutor and technical choices
+### 1:40–2:05 — Connect learning to community needs
 
-"The optional AI Tutor sends the selected lesson context to a separate server-side Worker, which calls Gemini. The API key is kept on the server, not in the public website. The AI Tutor still depends on the separately deployed Worker and a working Gemini API connection."
+“The Community Challenge takes the next step. Learners identify a problem around them, describe who it affects, plan a solution, choose features, think through testing and decide how they could measure impact. It also creates a presentation outline and lets learners export their plan.”
 
-Only demonstrate a live AI answer if you have personally tested it on the deployed website. Otherwise, explain the design and state that the live integration still needs deployment or verification.
+**On screen:** Open community-challenge.html. Show the problem, intended users, solution, testing and impact fields. Explain that the plan is stored in the current browser and can be exported.
 
-## 2:25–2:50 — Impact, limitations and close
+### 2:05–2:30 — Share work responsibly
 
-"TechRise aims to make technology learning more accessible and help students create solutions for problems around them. Today, learning progress and project plans are saved in the current browser. Student accounts, teacher dashboards and cloud syncing are not implemented yet. My next step is to test the experience with learners and improve it using their feedback. Thank you."
+“TechRise also has a student project showcase backed by Supabase. Students can submit projects under a nickname, manage their own work and report unsafe content. New and edited submissions go into moderation; only approved work is public. A restricted moderator console supports review and private, self-reported learning check-ins.”
 
-## Final recording checklist
+**On screen:** Open project-showcase.html and show the public gallery or submission interface. If the gallery is empty, say it is waiting for real student submissions — do not create fake learner projects or claim a community that does not exist. Do not rely on email sign-in during the recording unless you have tested delivery and redirect from the production Netlify URL.
 
-- [ ] Keep the video between 2 and 3 minutes.
-- [ ] State the correct competition division near the beginning.
-- [ ] Show the actual website, not only slides.
-- [ ] Demonstrate the learning journey and Community Challenge.
-- [ ] Open the Interactive Learning Lab, edit a short HTML heading, run the preview and show the task checklist.
-- [ ] If time allows, switch to the mini quiz starter and demonstrate its button interaction.
-- [ ] Show a real working prototype feature if available.
-- [ ] Explain the technology and the role of AI tools honestly.
-- [ ] State limitations clearly; do not present planned features as completed.
-- [ ] Do not show passwords, API keys, private student data or personal contact details.
-- [ ] Confirm the video is viewable by judges using the submitted link.
-- [ ] Confirm the public GitHub repository contains the final code.
+### 2:30–2:55 — Technology, honesty and close
 
-## Eligibility and disclosure reminder
+“The platform uses HTML, CSS and JavaScript for the learning experience, Supabase for the moderated student project community, and a separate server-side Worker for the optional Gemini AI Tutor. Learning progress and lesson reflections remain in the learner's browser; they are not cloud-synchronised. Email sign-in depends on production SMTP setup, and I will only demonstrate the AI Tutor if the live connection is verified. TechRise is built around one idea: learn something, build something, and use it to help someone. Thank you.”
 
-The project creator must accurately describe any concept, design or code that existed before the official build period and distinguish it from work completed during the event. Do not rewrite commit history or imply that earlier work was created during the hackathon. Disclose AI assistance as required by the event rules and be prepared to explain the code.
+## Recording run-of-show
 
-Workshop attendance or bonus-credit requirements must be completed and documented by the participant according to the official event instructions; this guide cannot claim attendance on anyone's behalf.
+- [ ] Record in a quiet, well-lit place; capture the actual browser at readable zoom.
+- [ ] Start by stating the correct division.
+- [ ] Use the production Netlify URL, not an editor preview.
+- [ ] Keep the whole recording between 2 and 3 minutes.
+- [ ] Show one lesson, the Coding Lab live preview, the Community Challenge and the Project Showcase.
+- [ ] If a real AI Tutor answer has not been tested on the production URL, do not demonstrate it or claim it is live.
+- [ ] If student sign-in email delivery is still rate-limited, skip the sign-in flow and explain the moderation design without claiming a successful live login.
+- [ ] Do not invent learners, submissions, survey results, impact statistics, feedback or workshop attendance.
+- [ ] Do not show email addresses, private student records, Supabase credentials, SMTP passwords or API keys.
+- [ ] Check the final video is publicly viewable by judges using the submitted link.
+- [ ] Confirm the public GitHub repository reflects the same version shown in the recording.
 
+## What to say if judges ask about limitations
 
-## Interactive Learning Lab demo
+**Is progress cloud-synchronised?**
+“Not yet. Lesson completion and reflections are stored in the current browser. The shared student project area uses Supabase, but that is separate from the local lesson-progress journal.”
 
-Show the profile-card starter. Change the heading in the HTML editor, run the preview, and use the task checker. Explain that HTML provides structure, CSS styles the page and JavaScript adds behaviour. If time allows, switch to the mini quiz and click its button in the preview. The preview runs in a sandboxed browser frame; saved code stays on the learner's device. Do not describe the starter checklist as AI grading or claim student outcomes without real test evidence.
+**Is the AI Tutor live?**
+“It is designed to call Gemini through a server-side Worker so the API key is not exposed in the browser. I only claim it is live if I can show a successful answer from the production website.”
 
-## Student Project Showcase demo
+**How do you protect student work?**
+“Students are asked to use nicknames and avoid publishing private information. Project submissions are moderated before public display, and students can report unsafe content. The moderator role uses trusted Supabase app metadata, not a student-editable profile field.”
 
-Open `project-showcase.html`. Create a project entry with a clear problem, solution and features that genuinely work. Show the project gallery, edit/search options, then export a standalone portfolio HTML file. Explain that projects remain in the learner's browser until the learner exports and shares them; there is no shared cloud gallery or public submission database. Do not invent student projects, user counts, feedback or impact results. Only demonstrate a project you actually built and tested.
+**How do you measure impact?**
+“The platform includes optional self-reported learner check-ins, but those are not independent proof of learning outcomes. The next evaluation step is consent-based learner testing with practical before-and-after tasks and documented feedback.”
+
+**What makes this different from a video course?**
+“TechRise links a structured beginner curriculum to immediate coding practice and a path for applying skills to local problems, rather than treating learning as passive content consumption.”
+
+## Eligibility and AI-use disclosure
+
+The project creator must accurately disclose which concept, design or code existed before the official Cosmo Hacks build window and which changes were made during the event. Do not rewrite commit history or imply that earlier work was created during the hackathon. AI-assisted tools were used for planning, coding guidance and troubleshooting; be ready to explain the code, review decisions and limitations. Complete and document workshop attendance personally if claiming any workshop bonus.
+
+## Final pre-recording checks
+
+1. Open the actual Netlify production URL and verify the home page, lesson navigation, Coding Lab and all linked pages.
+2. Test the Coding Lab profile-card edit, live preview, task checklist and download.
+3. Test Community Challenge save and JSON export.
+4. Confirm the Project Showcase page loads and accurately describe whether there are real approved projects.
+5. Test a student magic link and moderator sign-in only after Supabase Redirect URLs include the exact Netlify page URLs and email delivery works.
+6. Test the AI Tutor from the production domain. If it fails, omit the live demo and disclose the limitation.
+7. Confirm the video link, GitHub repository and Devpost project description all match the same build.

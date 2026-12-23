@@ -1,33 +1,53 @@
-const SITE_ORIGIN = "https://nickson-290.github.io";
-const corsHeaders = {
-  "Access-Control-Allow-Origin": SITE_ORIGIN,
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-  "Access-Control-Max-Age": "86400",
-  "Vary": "Origin",
-  "Cache-Control": "no-store"
-};
+const LEGACY_ORIGIN = "https://nickson-290.github.io";
 
-function json(data, status = 200) {
+function isAllowedOrigin(origin) {
+  if (!origin) return false;
+  try {
+    const parsed = new URL(origin);
+    return origin === LEGACY_ORIGIN ||
+      (parsed.protocol === "https:" && parsed.hostname.endsWith(".netlify.app"));
+  } catch {
+    return false;
+  }
+}
+
+function corsHeaders(origin) {
+  const headers = { "Vary": "Origin", "Cache-Control": "no-store" };
+  if (isAllowedOrigin(origin)) {
+    Object.assign(headers, {
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Max-Age": "86400"
+    });
+  }
+  return headers;
+}
+
+function json(data, status = 200, origin = null) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" }
+    headers: { ...corsHeaders(origin), "Content-Type": "application/json; charset=utf-8" }
   });
 }
 
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
-    if (origin && origin !== SITE_ORIGIN) {
-      return json({ error: "This AI Tutor endpoint only accepts requests from the TechRise Academy website." }, 403);
+    const respond = (data, status = 200) => json(data, status, origin);
+    if (origin && !isAllowedOrigin(origin)) {
+      return new Response(JSON.stringify({ error: "This AI Tutor endpoint only accepts requests from the TechRise Academy website." }), {
+        status: 403,
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Vary": "Origin" }
+      });
     }
 
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders });
+      return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
 
     if (request.method === "GET") {
-      return json({
+      return respond({
         online: true,
         service: "TechRise AI Tutor",
         instruction: "Send a POST request with a JSON message to chat."
@@ -35,11 +55,11 @@ export default {
     }
 
     if (request.method !== "POST") {
-      return json({ error: "Method not allowed. Send a POST request." }, 405);
+      return respond({ error: "Method not allowed. Send a POST request." }, 405);
     }
 
     if (!env.GEMINI_API_KEY) {
-      return json({ error: "Missing GEMINI_API_KEY secret in the Cloudflare Worker." }, 503);
+      return respond({ error: "Missing GEMINI_API_KEY secret in the Cloudflare Worker." }, 503);
     }
 
     try {
@@ -49,12 +69,12 @@ export default {
       try {
         body = JSON.parse(bodyText);
       } catch {
-        return json({ error: "The chat request was not valid JSON." }, 400);
+        return respond({ error: "The chat request was not valid JSON." }, 400);
       }
 
       const message = typeof body.message === "string" ? body.message.trim() : "";
       if (!message || message.length > 4000) {
-        return json({ error: "Please enter a message between 1 and 4,000 characters." }, 400);
+        return respond({ error: "Please enter a message between 1 and 4,000 characters." }, 400);
       }
 
       const context = body.context && typeof body.context === "object" ? body.context : {};
@@ -99,7 +119,7 @@ export default {
       const providerData = await providerResponse.json().catch(() => ({}));
       if (!providerResponse.ok) {
         const providerMessage = providerData?.error?.message || "The AI provider rejected the request.";
-        return json({
+        return respond({
           error: "Gemini could not answer the request.",
           detail: providerMessage,
           providerStatus: providerResponse.status
@@ -112,15 +132,15 @@ export default {
         .trim();
 
       if (!reply) {
-        return json({
+        return respond({
           error: "Gemini returned no text. Try sending your question again.",
           finishReason: providerData.candidates?.[0]?.finishReason || "unknown"
         }, 502);
       }
 
-      return json({ reply, model });
+      return respond({ reply, model });
     } catch (error) {
-      return json({
+      return respond({
         error: "The tutor Worker encountered an internal error.",
         detail: String(error?.message || error).slice(0, 300)
       }, 500);

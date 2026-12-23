@@ -9,7 +9,8 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # Let an active Pages deployment finish; do not cancel it with a newer push.
+  cancel-in-progress: false
 jobs:
   deploy:
     environment:

@@ -110,3 +110,8 @@ The home page includes a client-side coding lab with three starter projects: a p
 ## Student Project Showcase
 
 Open `project-showcase.html` to create a student portfolio entry describing the problem, solution, working features, tools, testing, impact and lessons learned. Learners can search and filter their local project gallery, edit or remove entries, export individual project pages, export a standalone portfolio HTML file, and back up or import project data as JSON. The showcase uses local browser storage only: it is not a public feed, shared database or cloud account. Exported HTML files can be shared by their creator after reviewing them for private information and accuracy. Project claims are not independently verified.
+
+
+### Publishing note
+
+Every change merged into `main` is intended to publish through the GitHub Pages workflow. A successful validation run does not mean the public site has updated; confirm that the separate Pages deployment run completes successfully before sharing the new version.

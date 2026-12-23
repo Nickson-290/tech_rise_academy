@@ -119,6 +119,19 @@ Open `project-showcase.html` to explore the shared student project gallery. The 
 
 The local portfolio and JSON/HTML export tools remain available as optional backups. Use a nickname or team name, never publish private contact details, and get permission before sharing other people's work. The database does not verify project claims or guarantee that external demo links are safe.
 
+### Supabase setup for the live student community
+
+The dedicated TechRise Supabase project is `supabase-copper-field` (project ref `pcwyvxomogqhjlqssaop`). The schema is tracked in `supabase/migrations/` and has been applied to that project. Both public tables have Row Level Security enabled; the security advisor returned no findings at the last check.
+
+Before inviting students to sign in:
+1. In Supabase, open **Authentication → URL Configuration**.
+2. Add this exact URL to **Redirect URLs**: `https://nickson-290.github.io/tech_rise_academy/project-showcase.html`.
+3. Confirm email sign-in is enabled. For a real public launch, configure a custom SMTP provider and sensible rate limits rather than relying on the shared default email sender.
+4. Review submissions before approving them. New and edited projects enter `pending_review`; only trusted moderator/database access can set them to `approved` and feature them. Do not expose a service-role key in this static site.
+
+The frontend contains only the Supabase publishable key, which is designed for public clients; access is constrained by grants and RLS. The TechRise database is separate from MTunez.
+
+
 
 ### Publishing note
 

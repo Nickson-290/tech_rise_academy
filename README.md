@@ -173,3 +173,8 @@ On smaller screens, a persistent quick-access bar links directly to Learn, Tutor
 ## Expanded Interactive Learning Lab
 
 The coding lab now includes six guided starter projects: a personal profile card, school notice board, mini knowledge quiz, study sprint timer, community resource finder and accessible colour contrast checker. The additional projects introduce timed JavaScript interactions, client-side search filtering and a basic WCAG contrast calculation. The resource directory contains fictional sample entries and must be replaced with verified local information before real-world use. The contrast checker is an educational aid, not a full accessibility audit. All starter code runs in the sandboxed browser preview; saved work remains on the learner’s device unless downloaded.
+
+
+## Structured website navigation
+
+The homepage (`index.html`) is intentionally a concise directory rather than a long scroll of every feature. It links to dedicated destinations: `curriculum.html` for the 12-week, 84-session learning workspace and Coding Lab; `tutor-v2.html` for the live AI Tutor; `skills-check.html` for the digital skills check; `community-challenge.html` for project planning; `project-showcase.html` for student work; `learner-pilot.html` for learner feedback; and `certificate.html` for completion certificates. The curriculum page retains lesson search, continue-learning, local progress, the interactive Coding Lab and the offline Study Helper. The AI Tutor remains a separate page backed by the Cloudflare Worker.

@@ -39,7 +39,7 @@ jobs:
           skills_scripts = re.findall(r"<script>(.*?)</script>", skills, flags=re.S)
           if not skills_scripts:
               raise SystemExit("No inline application script found in skills-check.html")
-          Path("/tmp/techrise-skills.js").write_text("\\n".join(skills_scripts), encoding="utf-8")
+          Path("/tmp/techrise-skills.js").write_text("\n".join(skills_scripts), encoding="utf-8")
           challenge = Path("community-challenge.html").read_text(encoding="utf-8")
           challenge_scripts = re.findall(r"<script>(.*?)</script>", challenge, flags=re.S)
           if not challenge_scripts:

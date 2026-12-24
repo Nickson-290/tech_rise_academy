@@ -56,6 +56,16 @@ jobs:
               raise SystemExit("Community Challenge is missing required controls: " + ", ".join(missing))
           print("Community Challenge required controls found.")
           PY
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("coding-lab.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
+          if not scripts:
+              raise SystemExit("No Coding Lab script found")
+          Path("/tmp/techrise-coding-lab.js").write_text("\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/techrise-coding-lab.js
           node --check /tmp/techrise-inline.js
           node --check /tmp/techrise-challenge.js
           node --check /tmp/techrise-skills.js
@@ -71,6 +81,13 @@ jobs:
           grep -q 'href="curriculum.html"' index.html
           grep -q 'href="tutor-v2.html"' index.html
           test -f curriculum.html
+          test -f coding-lab.html
+          grep -q 'href="coding-lab.html"' index.html
+          grep -q 'id="previewFrame"' coding-lab.html
+          grep -q 'id="htmlCode"' coding-lab.html
+          grep -q 'id="cssCode"' coding-lab.html
+          grep -q 'id="jsCode"' coding-lab.html
+          grep -q 'function getContrastRatio' coding-lab.html
           grep -q 'id="submitCheck"' skills-check.html
           grep -q 'id="pilotForm"' learner-pilot.html
           grep -q 'id="consent"' learner-pilot.html

@@ -20,10 +20,12 @@
 <div class="metric"><strong id="confidenceChange">—</strong><span>Average confidence change (1–5 scale)</span></div>
 <div class="metric"><strong id="projectCount">—</strong><span>Projects built (self-reported)</span></div>
 <div class="metric"><strong id="peopleReached">—</strong><span>People reached (self-reported)</span></div>
+<div class="metric"><strong id="pilotCount">—</strong><span>Anonymous pilot responses</span></div>
 </section>
 <section class="card"><div class="eyebrow">Quality and safety</div><h2>Project review queue</h2><p class="muted">Review the working demo and evidence, not just the idea. Score honestly; leave actionable notes. Approval makes a project public.</p><div id="projects"><div class="empty">Loading submissions…</div></div></section>
 <section class="card"><div class="eyebrow">Community protection</div><h2>Safety reports</h2><div id="reports"><div class="empty">Loading reports…</div></div></section>
 <section class="card"><div class="eyebrow">Learning evidence</div><h2>Student outcome records</h2><p class="muted">These figures are self-reported by students. They are useful for programme monitoring but are not independently verified learning assessments.</p><div id="outcomes"><div class="empty">Loading outcomes…</div></div></section>
+<section class="card"><div class="eyebrow">Learner testing</div><h2>Anonymous pilot feedback</h2><p class="muted">These are consent-confirmed responses, not a representative sample or formal research. Comments may be quoted publicly only where separate quote permission was given. Never try to identify a participant.</p><div id="pilotFeedback"><div class="empty">Loading anonymous pilot feedback…</div></div></section>
 </div></main><footer class="muted" style="padding:24px 0 44px">TechRise Academy · Keep student information private. Do not export or share individual learner records without permission.</footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -43,7 +45,7 @@ $("sendLink").addEventListener("click",sendLink);
 $("signOut").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error)set("authStatus",error.message);else await refresh()});
 $("topSignOut").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error)set("authStatus",error.message);else await refresh()});
 db.auth.onAuthStateChange((_event,next)=>{session=next;setTimeout(()=>refresh().catch(e=>set("authStatus",e.message)),0)});
-async function loadDashboard(){await Promise.all([loadProjects(),loadReports(),loadOutcomes()])}
+async function loadDashboard(){await Promise.all([loadProjects(),loadReports(),loadOutcomes(),loadPilotFeedback()])}
 async function loadProjects(){
  const {data,error}=await db.from("student_projects").select("*").order("created_at",{ascending:false}).limit(100);
  if(error){$("projects").textContent="Unable to load project queue: "+error.message;return}
@@ -74,6 +76,24 @@ async function loadOutcomes(){
  set("learnerCount",count);set("lessonCount",lessons);set("projectCount",projects);set("peopleReached",people);set("confidenceChange",count?(delta>0?"+":"")+delta.toFixed(1):"—");
  const root=$("outcomes");root.replaceChildren();if(!count){root.append(el("div","empty","No learner outcome records yet. Students can submit their baseline and progress in the Student Project Showcase."));return}
  rows.forEach(r=>{const card=el("article","item");card.append(el("span","tag","Self-reported"),el("p","","Confidence: "+r.baseline_confidence+"/5 → "+r.current_confidence+"/5 ("+(r.current_confidence-r.baseline_confidence>=0?"+":"")+(r.current_confidence-r.baseline_confidence)+")"),el("p","","Lessons completed: "+r.lessons_completed+"/84 · Project built: "+(r.completed_project?"Yes":"No")+" · Tested with people: "+(r.tested_with_people?"Yes":"No")+" · People reached: "+r.people_reached),el("p","muted",r.reflection||"No reflection supplied."));root.append(card)})
+}
+async function loadPilotFeedback(){
+ const {data,error}=await db.from("learner_pilot_feedback").select("lesson_completed,coding_lab_used,project_tested_with_someone,ease_rating,confidence_rating,would_recommend,liked_most,confusing_part,improvement_idea,quote_permission,created_at").order("created_at",{ascending:false}).limit(200);
+ if(error){$("pilotFeedback").textContent="Unable to load pilot feedback: "+error.message;return}
+ const rows=data||[];set("pilotCount",rows.length);
+ const root=$("pilotFeedback");root.replaceChildren();
+ if(!rows.length){root.append(el("div","empty","No learner pilot feedback has been submitted yet. Invite beginners to try a lesson and the Coding Lab, then return here to review their honest responses."));return}
+ const avg=key=>rows.reduce((sum,r)=>sum+Number(r[key]||0),0)/rows.length;
+ const metrics=el("p","muted","Average ease: "+avg("ease_rating").toFixed(1)+"/5 · Average confidence: "+avg("confidence_rating").toFixed(1)+"/5 · Lesson completed: "+rows.filter(r=>r.lesson_completed).length+"/"+rows.length+" · Coding Lab used: "+rows.filter(r=>r.coding_lab_used).length+"/"+rows.length+" · Tested with someone: "+rows.filter(r=>r.project_tested_with_someone).length+"/"+rows.length+" · Would recommend: "+rows.filter(r=>r.would_recommend==="yes").length+"/"+rows.length);
+ root.append(metrics);
+ rows.forEach(r=>{
+  const card=el("article","item");
+  card.append(el("span","tag",r.quote_permission?"Anonymous quote permission given":"Private feedback only"),el("p","muted",new Date(r.created_at).toLocaleString()),el("p","","Ease: "+r.ease_rating+"/5 · Confidence: "+r.confidence_rating+"/5 · Recommend: "+({yes:"Yes",not_sure:"Not sure",no:"No"}[r.would_recommend]||r.would_recommend)),el("p","","Lesson: "+(r.lesson_completed?"Completed":"Not completed")+" · Coding Lab: "+(r.coding_lab_used?"Used":"Not used")+" · Tested with someone: "+(r.project_tested_with_someone?"Yes":"No")));
+  if(r.liked_most)card.append(el("p","","What helped: "+r.liked_most));
+  if(r.confusing_part)card.append(el("p","","What was confusing: "+r.confusing_part));
+  if(r.improvement_idea)card.append(el("p","","Suggested improvement: "+r.improvement_idea));
+  root.append(card);
+ });
 }
 refresh().catch(e=>set("authStatus","Account error: "+e.message));
 })();

@@ -160,6 +160,16 @@ The AI Tutor Worker is deployed separately from the website. See [worker/DEPLOY.
 Open [certificate.html](certificate.html) from the homepage's Certificates link. The page reads the learner's `techrise-days` completion record from the same browser and unlocks a print-ready A4 landscape certificate after all 84 sessions are marked complete. Learners enter the name to print and use the browser print dialog to print or save as PDF. This is currently a self-generated certificate based on browser-local progress; it is not independently verified, an accredited qualification, or transferable between devices. A verified certificate system would require authenticated learner accounts and server-side completion records plus an authorised issuer review.
 
 
+## Easier lesson access and improved teaching flow
+
+The home page now provides a searchable lesson finder across all 84 daily sessions. Learners can search by topic, lesson title or key concept and open a matching day directly, rather than manually opening each week. A **Continue learning** action returns to the last lesson opened on that browser, or finds the next unfinished day when no previous lesson is recorded.
+
+Daily lessons now present a clearer sequence: lesson goal, key idea, everyday example, practical activity, reflection prompt and previous/next lesson navigation. Each lesson also links directly to the Study Helper.
+
+The offline Study Helper includes quick prompts for simpler explanations, real-life examples and practice questions. It uses the current lesson context and runs locally in the browser; it is a guided rule-based study aid, not a live generative AI tutor or human teacher. Tutor conversations and lesson progress remain on the current device.
+
+On smaller screens, a persistent quick-access bar links directly to Learn, Tutor and Build. The main navigation is horizontally scrollable on mobile. No account, app installation or paid service is required to access the self-guided lessons and coding lab.
+
 ## Expanded Interactive Learning Lab
 
 The coding lab now includes six guided starter projects: a personal profile card, school notice board, mini knowledge quiz, study sprint timer, community resource finder and accessible colour contrast checker. The additional projects introduce timed JavaScript interactions, client-side search filtering and a basic WCAG contrast calculation. The resource directory contains fictional sample entries and must be replaced with verified local information before real-world use. The contrast checker is an educational aid, not a full accessibility audit. All starter code runs in the sandboxed browser preview; saved work remains on the learner’s device unless downloaded.

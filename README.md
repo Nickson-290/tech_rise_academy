@@ -178,3 +178,8 @@ The coding lab now includes six guided starter projects: a personal profile card
 ## Structured website navigation
 
 The homepage (`index.html`) is intentionally a concise directory rather than a long scroll of every feature. It links to dedicated destinations: `curriculum.html` for the 12-week, 84-session learning workspace and Coding Lab; `tutor-v2.html` for the live AI Tutor; `skills-check.html` for the digital skills check; `community-challenge.html` for project planning; `project-showcase.html` for student work; `learner-pilot.html` for learner feedback; and `certificate.html` for completion certificates. The curriculum page retains lesson search, continue-learning, local progress, the interactive Coding Lab and the offline Study Helper. The AI Tutor remains a separate page backed by the Cloudflare Worker.
+
+
+### Dedicated Coding Lab
+
+The interactive Coding Lab has its own page at `coding-lab.html`, linked directly from the homepage and curriculum navigation. It includes six starter projects, separate HTML/CSS/JavaScript editors, a sandboxed live preview, automatic preview refresh, project-specific learning checks, local saving, reset, and HTML download. Student code stays in the browser unless the learner downloads it.

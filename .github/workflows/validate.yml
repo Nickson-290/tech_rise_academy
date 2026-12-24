@@ -35,6 +35,11 @@ jobs:
           if not moderator_scripts:
               raise SystemExit("No inline application script found in moderator.html")
           Path("/tmp/techrise-moderator.js").write_text("\n".join(moderator_scripts), encoding="utf-8")
+          pilot = Path("learner-pilot.html").read_text(encoding="utf-8")
+          pilot_scripts = re.findall(r"<script>(.*?)</script>", pilot, flags=re.S)
+          if not pilot_scripts:
+              raise SystemExit("No inline application script found in learner-pilot.html")
+          Path("/tmp/techrise-pilot.js").write_text("\n".join(pilot_scripts), encoding="utf-8")
           skills = Path("skills-check.html").read_text(encoding="utf-8")
           skills_scripts = re.findall(r"<script>(.*?)</script>", skills, flags=re.S)
           if not skills_scripts:
@@ -54,6 +59,7 @@ jobs:
           node --check /tmp/techrise-inline.js
           node --check /tmp/techrise-challenge.js
           node --check /tmp/techrise-skills.js
+          node --check /tmp/techrise-pilot.js
           node --check /tmp/techrise-showcase.js
           node --check /tmp/techrise-moderator.js
           node --check worker/src/index.js
@@ -63,6 +69,11 @@ jobs:
           grep -q 'href="project-showcase.html"' index.html
           grep -q 'href="skills-check.html"' index.html
           grep -q 'id="submitCheck"' skills-check.html
+          grep -q 'id="pilotForm"' learner-pilot.html
+          grep -q 'id="consent"' learner-pilot.html
+          grep -q 'learner_pilot_feedback' learner-pilot.html
+          grep -q 'learner_pilot_feedback' moderator.html
+          test -f supabase/migrations/202612240001_techrise_anonymous_learner_pilot_feedback.sql
           grep -q 'baselineScore' skills-check.html
           test -f project-showcase.html
           grep -q 'id="projectForm"' project-showcase.html

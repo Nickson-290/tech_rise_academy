@@ -25,7 +25,7 @@
 
 **On screen:** Open the profile-card starter. Change a visible heading in the HTML editor, run the preview, then show the task checklist. If time permits, switch to the mini quiz and click its working button.
 
-### 1:40–2:05 — Connect learning to community needs
+Before recording, optionally open `skills-check.html` and show the baseline/follow-up comparison only if you have completed both checks yourself. Explain that it is informal, unvalidated, repeats the same questions and is not independent proof of learning. Do not invent scores or present sample results as student outcomes. If both checks have not been completed, describe the feature without showing results.\n\n### 1:40–2:05 — Connect learning to community needs
 
 “The Community Challenge takes the next step. Learners identify a problem around them, describe who it affects, plan a solution, choose features, think through testing and decide how they could measure impact. It also creates a presentation outline and lets learners export their plan.”
 

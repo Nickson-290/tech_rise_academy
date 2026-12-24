@@ -35,7 +35,7 @@ Before recording, optionally open `skills-check.html` and show the baseline/foll
 
 “TechRise also has a student project showcase backed by Supabase. Students can submit projects under a nickname, manage their own work and report unsafe content. New and edited submissions go into moderation; only approved work is public. A restricted moderator console supports review and private, self-reported learning check-ins.”
 
-**On screen:** Open project-showcase.html and show the public gallery or submission interface. If the gallery is empty, say it is waiting for real student submissions — do not create fake learner projects or claim a community that does not exist. Do not rely on email sign-in during the recording unless you have tested delivery and redirect from the production Netlify URL.
+**On screen:** Open project-showcase.html and show the public gallery or submission interface. If the gallery is empty, say it is waiting for real student submissions — do not create fake learner projects or claim a community that does not exist. Do not rely on email sign-in during the recording unless you have tested delivery and redirect from the production GitHub Pages URL.
 
 ### 2:30–2:55 — Technology, honesty and close
 
@@ -49,7 +49,7 @@ Invite a small group of genuine beginners to try the public site. For anyone und
 
 - [ ] Record in a quiet, well-lit place; capture the actual browser at readable zoom.
 - [ ] Start by stating the correct division.
-- [ ] Use the production Netlify URL, not an editor preview.
+- [ ] Use the production GitHub Pages URL, not an editor preview.
 - [ ] Keep the whole recording between 2 and 3 minutes.
 - [ ] Show one lesson, the Coding Lab live preview, the Community Challenge and the Project Showcase.
 - [ ] If a real AI Tutor answer has not been tested on the production URL, do not demonstrate it or claim it is live.
@@ -82,10 +82,10 @@ The project creator must accurately disclose which concept, design or code exist
 
 ## Final pre-recording checks
 
-1. Open the actual Netlify production URL and verify the home page, lesson navigation, Coding Lab and all linked pages.
+1. Open the actual GitHub Pages production URL and verify the home page, lesson navigation, Coding Lab and all linked pages.
 2. Test the Coding Lab profile-card edit, live preview, task checklist and download.
 3. Test Community Challenge save and JSON export.
 4. Confirm the Project Showcase page loads and accurately describe whether there are real approved projects.
-5. Test a student magic link and moderator sign-in only after Supabase Redirect URLs include the exact Netlify page URLs and email delivery works.
+5. Test a student magic link and moderator sign-in only after Supabase Redirect URLs include the exact GitHub Pages page URLs and email delivery works.
 6. Test the AI Tutor from the production domain. If it fails, omit the live demo and disclose the limitation.
 7. Confirm the video link, GitHub repository and Devpost project description all match the same build.

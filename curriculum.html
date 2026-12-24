@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="techrise-build" content="2026-12-24-structured-pages-v1"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="TechRise Academy helps young people go from curious beginners to confident creators through guided lessons, a browser coding lab, community challenges and student project showcases.">
+<meta name="theme-color" content="#f5f2ff">
+<title>Learning Curriculum | TechRise Academy</title>
+<style>
+:root{--bg:#f5f2ff;--ink:#202447;--muted:#68708d;--navy:#27305f;--purple:#6556a8;--gold:#c49a3a;--card:#fff;--line:#e5e0f1;--soft:#eee9fb}
+*{box-sizing:border-box}.skip-link{position:absolute;left:12px;top:-60px;background:#fff;color:#202447;padding:10px 14px;border:2px solid #6556a8;border-radius:10px;z-index:20}.skip-link:focus{top:12px}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #6556a8;outline-offset:3px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}body{margin:0;background:radial-gradient(circle at 85% 0,#e8e0ff,transparent 36%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0}.brand{font-weight:850;font-size:1.15rem;letter-spacing:-.03em}.brand span{color:var(--purple)}.nav{display:flex;gap:18px;color:var(--muted);font-size:.93rem}.nav a{text-decoration:none}.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;padding:62px 0 48px}.eyebrow{color:#92701f;text-transform:uppercase;letter-spacing:.15em;font-size:.75rem;font-weight:800}.hero h1{font-size:clamp(2.6rem,6vw,4.9rem);line-height:1.03;letter-spacing:-.06em;margin:12px 0}.hero p{color:var(--muted);max-width:55ch}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.btn{border:0;border-radius:12px;padding:12px 18px;font-family:inherit;font-size:.95rem;font-weight:700;cursor:pointer;background:var(--navy);color:white;text-decoration:none;display:inline-block}.btn.alt{background:white;color:var(--navy);border:1px solid var(--line)}.visual{position:relative;overflow:hidden;background:radial-gradient(circle at 95% 5%,#8978cf 0,transparent 36%),linear-gradient(145deg,#222b58,#6556a8);border-radius:28px;padding:30px;color:white;min-height:330px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 24px 65px #27305f30}.visual:after{content:"";position:absolute;width:210px;height:210px;border:1px solid #ffffff20;border-radius:50%;right:-92px;bottom:58px;pointer-events:none}.visual-kicker{font-size:.72rem;font-weight:850;letter-spacing:.16em;color:#f0d99e}.visual .big{font-size:clamp(2.7rem,5vw,3.65rem);font-weight:900;line-height:.98;letter-spacing:-.06em;margin:20px 0 12px}.visual .big span{color:#f0d99e}.visual-copy{max-width:28ch;color:#e8e5fa;font-size:.95rem}.visual-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:24px}.visual-steps div{display:flex;flex-direction:column;gap:5px;padding:11px 9px;border:1px solid #ffffff30;border-radius:12px;background:#ffffff10}.visual-steps b{font-size:.68rem;color:#f0d99e;letter-spacing:.08em}.visual-steps span{font-size:.83rem;font-weight:750}.hero-proof{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}.hero-proof span{border:1px solid #ded7ef;background:#ffffffb8;color:#51477f;padding:6px 10px;border-radius:99px;font-size:.76rem;font-weight:750}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 42px}.stat{background:#fff;border:1px solid var(--line);padding:18px;border-radius:16px}.stat b{display:block;font-size:1.5rem}.stat span{color:var(--muted);font-size:.85rem}.section-head{display:flex;justify-content:space-between;gap:16px;align-items:end;margin:38px 0 18px}.section-head h2{margin:0;font-size:1.8rem;letter-spacing:-.04em}.section-head p{margin:0;color:var(--muted);max-width:48ch}.progress{height:9px;background:#e5e0f1;border-radius:99px;overflow:hidden;margin:12px 0 24px}.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--gold));transition:width .25s}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.week{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;min-height:190px;box-shadow:0 8px 28px #27305f08}.week small{color:#947323;font-weight:800;letter-spacing:.08em}.week h3{font-size:1.08rem;margin:8px 0}.week p{color:var(--muted);font-size:.9rem;margin:0 0 15px}.week button{margin-top:auto;align-self:flex-start}.week.done{border-color:#c7b57c;background:#fffdf7}.pill{font-size:.75rem;color:#6c5a25;background:#f6efd9;padding:4px 8px;border-radius:99px;margin-left:6px}.lesson{display:none;margin:26px 0;background:white;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,34px);box-shadow:0 14px 40px #27305f10}.lesson.show{display:block}.lesson h2{font-size:2rem;line-height:1.15;margin:6px 0 12px}.lesson p{color:var(--muted)}.lesson h3{margin-top:24px}.lesson li{margin:8px 0}.lesson .callout{background:var(--soft);border-left:4px solid var(--purple);padding:14px 16px;border-radius:10px}.foot{margin-top:54px;padding:30px 0;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}.foot b{color:var(--ink)}.notice{font-size:.82rem;color:var(--muted);margin-top:10px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:38px 0}.visual{min-height:270px}.visual-steps{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr 1fr}.nav{gap:10px}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:1.2rem}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.nav{font-size:.8rem}.top{align-items:flex-start}.hero h1{font-size:2.7rem}.stats{grid-template-columns:1fr 1fr 1fr}}
+
+/* Build-to-impact pathway */
+.pathway{margin:12px 0 48px;padding:clamp(20px,4vw,30px);background:linear-gradient(135deg,#303a72,#6556a8);border-radius:24px;color:#fff}
+.pathway h2{font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.1;letter-spacing:-.04em;margin:8px 0}
+.pathway>p{color:#eee9fb;max-width:68ch}
+.pathway-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.pathway-step{background:#ffffff14;border:1px solid #ffffff30;border-radius:16px;padding:16px}
+.pathway-step b{display:block;font-size:1.05rem;margin-bottom:5px}
+.pathway-step span{color:#eee9fb;font-size:.88rem}
+.pathway .eyebrow{color:#f0d99e}
+@media(max-width:760px){.pathway-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.pathway-grid{grid-template-columns:1fr}}
+/* Daily learning and tutor additions */
+.daily-panel{display:none;margin:22px 0;background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,30px)}
+.daily-panel.show{display:block}.day-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.day-card{border:1px solid var(--line);border-radius:14px;padding:13px;background:#fff;text-align:left}
+.day-card.done{background:#f5f1df;border-color:#c7b57c}.day-card.active{outline:2px solid var(--purple)}
+.day-card small{display:block;color:var(--muted);font-size:.72rem;font-weight:800}.day-card b{display:block;margin:5px 0;font-size:.9rem}
+.day-content{background:#faf9ff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:18px}
+.quiz-options{display:grid;gap:9px;margin:14px 0}.quiz-options button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:12px 14px;border-radius:12px;text-align:left;cursor:pointer;font:inherit}
+.quiz-options button:hover{border-color:var(--purple)}.quiz-feedback{padding:12px;border-radius:12px;margin-top:10px;background:var(--soft)}
+.tutor-section{margin:52px 0;background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,30px)}
+.tutor-shell{display:grid;grid-template-columns:1fr 1.3fr;gap:20px;align-items:start}
+.tutor-intro{background:linear-gradient(145deg,#303a72,#6556a8);color:white;border-radius:18px;padding:22px}
+.tutor-intro p{color:#eee9fb}.chat-box{border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.chat-messages{height:300px;overflow:auto;padding:14px;background:#faf9ff;display:flex;flex-direction:column;gap:10px}
+.chat-msg{max-width:88%;padding:11px 13px;border-radius:14px;background:#eee9fb;white-space:pre-wrap}
+.chat-msg.user{align-self:flex-end;background:#303a72;color:white}
+.chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.chat-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
+.chat-form button{border:0;border-radius:10px;padding:10px 16px;background:var(--navy);color:#fff;font-weight:700;cursor:pointer}
+@media(max-width:760px){.day-grid{grid-template-columns:repeat(2,1fr)}.tutor-shell{grid-template-columns:1fr}.chat-messages{height:260px}}
+
+/* Interactive Learning Lab */
+.lab{margin:52px 0;background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,30px)}
+.lab-intro{color:var(--muted);max-width:70ch}.lab-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.lab-editor,.lab-preview{border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.lab-toolbar{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;background:#f7f5fc;padding:12px}
+.lab-toolbar label{font-weight:800}.lab-toolbar select,.lab-toolbar button{font:inherit;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:#fff;color:var(--ink)}
+.lab-toolbar button.primary{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:750;cursor:pointer}
+.lab-tabs{display:flex;gap:6px;padding:10px 12px 0;background:#f7f5fc}
+.lab-tabs button{border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;padding:8px 12px;background:#fff;color:var(--muted);cursor:pointer}
+.lab-tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+.lab-editor textarea{display:none;width:100%;height:290px;resize:vertical;border:0;border-top:1px solid var(--line);padding:14px;background:#171a2b;color:#f4f1ff;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
+.lab-editor textarea.active{display:block}.lab-preview iframe{display:block;width:100%;height:375px;border:0;background:#fff}
+.lab-hint{padding:12px 14px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line)}
+.lab-feedback{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--ink)}
+.lab-task{background:#faf9ff;border:1px solid var(--line);border-radius:14px;padding:15px;margin-top:14px}
+.lab-task p{margin:5px 0;color:var(--muted)}
+@media(max-width:760px){.lab-grid{grid-template-columns:1fr}.lab-preview iframe{height:320px}}
+
+
+/* Easier access, lesson search and mobile shortcuts */
+.top{position:sticky;top:0;z-index:40;background:rgba(245,242,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid #e5e0f188}
+.nav{flex-wrap:wrap;align-items:center}
+.learning-tools{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.6fr);gap:14px;margin:20px 0 16px}
+.learning-search,.resume-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.learning-search label{display:block;font-weight:800;margin-bottom:7px}
+.learning-search input{width:100%;min-height:48px;border:1px solid #cfc8e2;border-radius:11px;padding:11px 13px;font:inherit}
+.search-results{display:grid;gap:8px;margin-top:10px}
+.search-result{display:block;width:100%;text-align:left;background:#faf9ff;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
+.search-result:hover,.search-result:focus-visible{border-color:var(--purple);background:#f0ebff}
+.resume-card p{margin:5px 0 12px;color:var(--muted);font-size:.9rem}
+.resume-card strong{display:block}
+.lesson-nav{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+.lesson-nav button,.tutor-prompts button{border:1px solid var(--line);background:#fff;color:var(--navy);padding:10px 13px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.lesson-nav button:disabled{opacity:.45;cursor:not-allowed}
+.lesson-example{background:#f7f5fc;border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.tutor-prompts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mobile-quick{display:none}
+@media(max-width:760px){
+ .top{display:block;padding:12px 0}
+ .nav{display:flex;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:10px 0 5px;scrollbar-width:thin}
+ .learning-tools{grid-template-columns:1fr}
+ .mobile-quick{position:fixed;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;left:10px;right:10px;bottom:10px;z-index:50;padding:8px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px #20244730}
+ .mobile-quick a{display:block;text-align:center;text-decoration:none;background:#f2effb;color:var(--navy);border-radius:10px;padding:10px 4px;font-size:.84rem;font-weight:800}
+ body{padding-bottom:78px}
+}
+@media(prefers-reduced-motion:reduce){.top{backdrop-filter:none}}
+
+</style>
+</head>
+<body><a class="skip-link" href="#home">Skip to main content</a><div class="wrap">
+<header class="top"><a class="brand" href="index.html" style="text-decoration:none">TECH<span>RISE</span> ACADEMY</a><nav class="nav"><a href="index.html">Home</a><a href="#curriculum">Curriculum</a><a href="tutor-v2.html">AI Tutor</a><a href="skills-check.html">Skills Check</a><a href="learner-pilot.html">Try TechRise</a><a href="#learning-lab">Coding Lab</a><a href="community-challenge.html">Community Challenge</a><a href="project-showcase.html">Project Showcase</a><a href="certificate.html">Certificates</a><a href="#about">About</a></nav></header>
+<main id="home"><div class="notice" style="padding:10px 0"><a href="index.html">← Back to TechRise home</a> · Your learning workspace</div>
+<section class="hero"><div><div class="eyebrow">A launchpad for the next generation of creators</div><h1>Don’t just use technology.<br><span style="color:#6556a8">Rise by building it.</span></h1><p>TechRise Academy turns curious beginners into confident creators. Learn practical digital skills, experiment in a real coding lab, solve problems around you and share projects you can be proud of.</p><div class="actions"><a class="btn" href="#curriculum">Start learning free</a><a class="btn alt" href="#learning-lab">Build in the Coding Lab</a><a class="btn alt" href="project-showcase.html">See student creations</a><a class="btn alt" href="learner-pilot.html">Test TechRise & give feedback</a></div><div class="hero-proof"><span>Beginner-friendly</span><span>84 guided sessions</span><span>Build as you learn</span></div></div><div class="visual" aria-label="The TechRise learning method: learn, build, test and share"><div><div class="visual-kicker">THE TECHRISE METHOD</div><div class="big">Ideas into<br><span>impact.</span></div><p class="visual-copy">A clear path from your first lesson to a project that helps someone.</p></div><div class="visual-steps"><div><b>01</b><span>Learn</span></div><div><b>02</b><span>Build</span></div><div><b>03</b><span>Test</span></div><div><b>04</b><span>Share</span></div></div></div></section>
+<section class="stats"><div class="stat"><b>12</b><span>guided learning weeks</span></div><div class="stat"><b>84</b><span>daily learning sessions</span></div><div class="stat"><b>1 goal</b><span>help you start creating</span></div></section>
+<section class="pathway" aria-labelledby="pathwayTitle"><div class="eyebrow">From first lesson to real-world action</div><h2 id="pathwayTitle">Don't just learn technology. Use it to solve something.</h2><p>TechRise connects beginner-friendly lessons to a practical project journey. Learners practise skills, build a prototype, listen to feedback and explain what changed.</p><div class="pathway-grid"><div class="pathway-step"><b>01 · Learn</b><span>Follow daily lessons and build digital confidence at your own pace.</span></div><div class="pathway-step"><b>02 · Build</b><span>Experiment in the browser-based Coding Lab and make a working prototype.</span></div><div class="pathway-step"><b>03 · Test</b><span>Use the Community Challenge to define a problem and collect honest feedback.</span></div><div class="pathway-step"><b>04 · Share</b><span>Publish a reviewed project story and learn from other student creators.</span></div></div></section><section class="stat" style="margin:22px 0 38px"><b>See your skills grow</b><span>Take a short digital-skills check before and after your learning journey. Compare your scores privately on this device and export an honest learning record.</span><div class="actions"><a class="btn" href="skills-check.html">Take the Skills Check</a></div></section><section class="learning-tools" aria-label="Find and continue lessons">
+ <div class="learning-search">
+  <label for="lessonSearch">Find a lesson or topic</label>
+  <input id="lessonSearch" type="search" placeholder="Try “passwords”, “HTML” or “AI”..." autocomplete="off" aria-describedby="searchHelp">
+  <div id="searchHelp" class="notice">Search across all 84 daily lessons. Choose a result to open it directly.</div>
+  <div id="lessonSearchResults" class="search-results" aria-live="polite"></div>
+ </div>
+ <div class="resume-card">
+  <strong>Pick up where you left off</strong>
+  <p id="resumeDescription">Your learning progress is saved on this device. Continue your last lesson or start the next unfinished day.</p>
+  <button class="btn" type="button" onclick="resumeLearning()">Continue learning</button>
+ </div>
+</section>
+<section id="curriculum"><div class="section-head"><div><div class="eyebrow">Your learning path</div><h2>The 12-week curriculum</h2></div><p>Follow seven guided daily lessons in each week. Write a short reflection to record your progress.</p></div><div id="progressText">0 of 84 days completed</div><div class="progress"><div id="progressBar"></div></div><div class="grid" id="weeks"></div><article class="daily-panel" id="dailyPanel" aria-live="polite"></article></section>
+<section id="about" style="margin-top:54px"><div class="eyebrow">Why TechRise exists</div><div class="section-head"><h2>Opportunity should have no postcode.</h2><p>We believe where a young person lives should not determine what they can learn, build or become.</p></div><div class="stat"><b>Our mission</b><span>To make technology learning more accessible by giving beginners a clear starting point, a structured path and the confidence to explore the digital world.</span></div></section>
+<section class="stat" style="margin-top:24px"><b>Ready to create something useful?</b><span>Turn what you learn into a real project for your school or community. Plan a problem, build a prototype, test it and prepare a showcase.</span><div class="actions"><a class="btn" href="community-challenge.html">Open the Community Challenge</a></div></section>
+
+
+<section class="lab" id="learning-lab">
+ <div class="eyebrow">Build while you learn</div>
+ <div class="section-head"><div><h2>Interactive Learning Lab</h2><p>Write code, run it, and see your own creation. No account or installation needed.</p></div></div>
+ <p class="lab-intro">Start with a guided mini-project. Edit the HTML, CSS or JavaScript, then run your work to see the result instantly. Your code stays in this browser and is not uploaded.</p>
+ <div class="lab-task"><b id="labTaskTitle">Challenge 1: Create your personal profile card</b><p id="labTaskText">Change the heading to your name, add one sentence about yourself, and make the card your favourite colour.</p><p><b>Success check:</b> Your preview should show a heading, a paragraph and a styled card.</p></div>
+ <div class="lab-toolbar" style="margin-top:14px;border-radius:12px"><label for="labChallenge">Choose a starter project</label><select id="labChallenge"><option value="profile">Personal profile card</option><option value="notice">School notice board</option><option value="quiz">Mini knowledge quiz</option><option value="focus">Study sprint timer</option><option value="resource">Community resource finder</option><option value="contrast">Accessible colour checker</option></select><button type="button" id="labReset">Reset starter</button><button type="button" class="primary" id="labRun">Run my code ▶</button></div>
+ <div class="lab-grid">
+  <div class="lab-editor"><div class="lab-tabs" role="tablist" aria-label="Code language"><button type="button" role="tab" aria-selected="true" data-lab-tab="html">HTML</button><button type="button" role="tab" aria-selected="false" data-lab-tab="css">CSS</button><button type="button" role="tab" aria-selected="false" data-lab-tab="js">JavaScript</button></div>
+   <label class="notice" for="labHtml" style="display:block;padding:8px 12px 0">Edit the selected code</label>
+   <textarea id="labHtml" class="active" spellcheck="false" aria-label="HTML code editor"></textarea><textarea id="labCss" spellcheck="false" aria-label="CSS code editor"></textarea><textarea id="labJs" spellcheck="false" aria-label="JavaScript code editor"></textarea>
+   <div class="lab-hint">Tip: HTML is the content, CSS is the design, and JavaScript adds actions.</div>
+  </div>
+  <div class="lab-preview"><div class="lab-toolbar"><b>Live preview</b><span class="notice" id="labRunStatus" role="status">Starter preview loaded</span></div><iframe id="labFrame" title="Your code preview" sandbox="allow-scripts"></iframe><div class="lab-hint">The preview runs in an isolated frame. Avoid adding personal information to your project.</div></div>
+ </div>
+ <div class="actions"><button type="button" class="btn" id="labCheck">Check my challenge</button><button type="button" class="btn alt" id="labSave">Save my code on this device</button><button type="button" class="btn alt" id="labDownload">Download my project</button></div>
+ <div class="lab-feedback" id="labFeedback" aria-live="polite">Your first task: edit the heading and paragraph in the HTML tab, then press Run my code.</div>
+</section>
+
+<section class="tutor-section" id="study-helper">
+ <div class="eyebrow">Your learning companion</div><div class="section-head"><div><h2>Choose your tutor</h2><p>Get lesson support in the way that works best for you. Start with the AI Tutor, or use the offline Study Helper below.</p></div></div>
+ <div class="tutor-intro" style="margin-bottom:16px"><h3>Meet your TechRise AI Tutor</h3><p>Ask questions in your own words, get step-by-step explanations and practise with a tutor that knows the lesson you are studying.</p><div class="actions"><a class="btn" href="tutor-v2.html">Open the AI Tutor</a><a class="btn alt" href="#offline-helper">Use the offline helper</a></div><p class="notice">The AI Tutor uses a secure external service. If it is temporarily unavailable, the offline Study Helper remains available below.</p></div>
+ <div id="offline-helper" class="tutor-shell">
+  <div class="tutor-intro"><h3>Offline Study Helper</h3><p>The Study Helper works directly in your browser. Ask for a simpler explanation, an example, a practice question or a next step for the lesson you are studying.</p><p><b>Private by design:</b> your question stays on this device. This is an offline study aid, not a generative AI chatbot.</p><div class="tutor-prompts" aria-label="Suggested tutor questions"><button type="button" onclick="askTutorPrompt('Explain this lesson more simply')">Explain simply</button><button type="button" onclick="askTutorPrompt('Give me a real-life example')">Give an example</button><button type="button" onclick="askTutorPrompt('Give me a practice question')">Practice question</button></div></div>
+  <div class="chat-box"><div class="chat-messages" id="chatMessages" aria-live="polite"><div class="chat-msg">Hello! I'm the TechRise Study Helper. Choose a lesson, then ask me to explain a topic, give an example or create a practice question.</div></div>
+   <form class="chat-form" id="chatForm"><input id="chatInput" aria-label="Ask the TechRise Study Helper" placeholder="Ask about your current lesson..." autocomplete="off"><button type="submit">Ask</button></form>
+  </div>
+ </div>
+ <p class="notice" id="tutorStatus">Offline Study Helper ready. No Cloudflare service or API key is used.</p>
+</section><section class="stat" style="margin-top:24px">
+ <div class="eyebrow">Celebrate your progress</div><b>Earn your TechRise completion certificate</b>
+ <span>Complete all 84 daily learning sessions, then enter your name to create a printable certificate of completion.</span>
+ <div class="actions"><a class="btn" href="certificate.html">View certificate eligibility</a></div>
+ <p class="notice">Certificates are generated from learning progress saved in this browser and are not independently verified or an accredited qualification.</p>
+</section>
+<nav class="mobile-quick" aria-label="Quick access"><a href="#curriculum">Learn</a><a href="tutor-v2.html">AI Tutor</a><a href="#learning-lab">Build</a></nav>
+</main>
+<footer class="foot"><b>TechRise Academy</b><br>Learn Technology. Build Your Future.<div class="notice">Learning progress, reflections and Study Helper conversations stay in this browser on this device.</div></footer>
+</div>
+<script>
+const curriculum=[
+["Computer fundamentals","Understand how computers work, the parts inside them and how people use them.","A computer takes input, follows instructions to process it, and produces output. Hardware is the physical equipment; software is the instructions that run on it.","Identify three input devices and three output devices. Explain the difference between hardware and software.","A keyboard sends input. The processor follows instructions. The screen displays output."],
+["Staying safe online","Learn to protect your identity, accounts and wellbeing online.","Use long, unique passwords and never share passwords or one-time codes. Be careful with unexpected links, urgent messages and requests for personal information.","A message says you won a prize and asks for your password. What should you do?","Do not reply or open its links. Verify through an official channel and tell a trusted adult if you are unsure."],
+["Files, folders and digital organisation","Build confidence managing documents, folders and saved work.","Files store information. Folders group related files. Clear names and regular backups make work easier to find and protect.","Create a folder called My Tech Projects. What three folders could you place inside it?","For example: Notes, Images and Code. Use names that explain what each file contains."],
+["Understanding the internet","Discover how devices, networks, browsers and websites connect.","The internet is a network of connected devices. A browser requests a website from a server, which sends information back for the browser to display.","Explain the difference between a web browser and a search engine.","A browser opens websites. A search engine helps find pages and information across the web."],
+["Coding: instructions and sequences","Learn how programs use ordered instructions to solve problems.","An algorithm is a set of steps for completing a task. In programming, sequence matters because instructions run in a particular order.","Write five ordered steps for making a simple sandwich or getting ready for school.","A useful algorithm is clear, ordered and specific enough that someone else can follow it."],
+["Coding: loops and repetition","Understand how loops repeat instructions efficiently.","A loop repeats a block of instructions. A loop can run a set number of times or continue while a condition remains true.","Write a real-life example where repeating the same action saves time.","A loop could repeat a message five times instead of writing five separate print instructions."],
+["Coding: decisions and conditions","Explore how programs make choices using if and else.","A condition is something that can be true or false. An if/else statement lets a program choose what to do based on the result.","Complete this idea: If it is raining, take an umbrella; otherwise, what should happen?","The program checks a condition and follows the matching branch."],
+["Build a web page with HTML","Meet the structure of the web and create a simple page.","HTML describes the structure and meaning of web content. Headings, paragraphs, links and images are common HTML elements.","Plan a page with a title, one paragraph, a link and an image. What content belongs in each part?","HTML gives content structure. CSS controls appearance and JavaScript can add behaviour."],
+["Data and privacy","Learn what data is and how to make thoughtful privacy choices.","Personal data can identify or describe someone. Apps may request permissions to use information or device features. Share only what is necessary.","An app asks for access to your contacts even though it is a calculator. What should you consider?","Ask whether the permission is necessary, review the privacy information and decline unnecessary access."],
+["Artificial intelligence literacy","Understand what AI can do, where it can fail and how to use it responsibly.","AI systems identify patterns and generate outputs based on training and instructions. They can make mistakes, so important claims should be checked against reliable sources.","Why should you verify an AI-generated answer before using it in schoolwork?","AI can produce inaccurate or incomplete information. Check facts, cite sources and be honest about AI assistance."],
+["Plan a technology project","Turn a real-world problem into a small, achievable project idea.","Good projects begin with a problem and the people affected by it. Define the goal, the simplest useful features and how you will know if it helps.","Name a problem in your school or community and describe one small digital solution.","Start small. Describe who it helps, what it does and how you could test whether it works."],
+["Present your final project","Bring your learning together and communicate an idea clearly.","A strong project presentation explains the problem, the intended users, the solution, how it works and what you learned. A simple demonstration makes the idea easier to understand.","Practise a one-minute explanation of a project idea using problem, solution and impact.","Be clear and truthful. Show what works today and distinguish it from future plans."]
+];
+const completed=new Set(JSON.parse(localStorage.getItem("techrise-completed")||"[]"));
+const weeks=document.getElementById("weeks"),lesson=document.getElementById("lesson");
+
+const dayTitles=[
+["Meet your computer","Hardware around you","Software and apps","Input and output","Inside the computer","Everyday computer uses","Week 1 review"],
+["Personal information","Strong passwords","Spot suspicious messages","Links and downloads","Privacy settings","Kind online behaviour","Week 2 safety check"],
+["Files and file types","Create useful folders","Save and rename work","Copy, move and delete","Organise project files","Back up your work","Week 3 review"],
+["What is the internet?","How websites load","Browsers and search engines","Networks and connections","URLs and domain names","Reliable online information","Week 4 review"],
+["What is an algorithm?","Write clear instructions","Put steps in sequence","Find and fix missing steps","Plan a simple process","Turn steps into pseudocode","Week 5 review"],
+["Why repetition matters","Recognise a loop","Repeat a fixed number of times","Loops in everyday life","Avoid endless loops","Practise loop logic","Week 6 review"],
+["True and false conditions","Make a decision","If and else","Compare possible outcomes","Combine simple conditions","Practise decision logic","Week 7 review"],
+["How a webpage is structured","HTML elements and tags","Headings and paragraphs","Links and images","Build a page structure","Review and improve HTML","Week 8 mini project"],
+["What counts as personal data?","Why privacy matters","App permissions","Sharing information safely","Digital footprints","Make safer data choices","Week 9 review"],
+["What AI is","How AI learns patterns","Useful AI applications","AI mistakes and limitations","Check AI-generated information","Responsible AI use","Week 10 review"],
+["Choose a real problem","Identify who you are helping","Plan a simple solution","Choose essential features","Sketch the user experience","Test your idea","Week 11 project plan"],
+["Explain your problem","Demonstrate your solution","Describe how it works","Share what you learned","Collect feedback","Improve your presentation","Final project showcase"]
+];
+const dayChecks=[
+["Which part of a computer carries out instructions?","The processor","The monitor","The keyboard","The speaker",0],
+["What should you do if an unexpected message asks for your password?","Share it quickly","Ignore and verify the request","Forward it to friends","Reply with a one-time code",1],
+["What is the main purpose of a folder?","To group related files","To connect to Wi-Fi","To run every app","To increase screen brightness",0],
+["What does a web browser do?","Creates computer hardware","Opens and displays websites","Replaces the internet","Only stores passwords",1],
+["What is an algorithm?","A computer screen","A set of steps for a task","A type of keyboard","A social media account",1],
+["What does a loop do in a program?","Deletes all instructions","Repeats instructions","Turns off the computer","Changes the screen size",1],
+["What does an if/else statement help a program do?","Make a choice based on a condition","Store photographs","Connect a printer","Repeat forever",0],
+["What is HTML mainly used for?","Structuring web content","Securing a Wi-Fi router","Editing audio","Managing computer power",0],
+["Which is a sensible response to an app requesting an unrelated permission?","Approve every permission","Check whether it is necessary","Share your password","Ignore all privacy settings",1],
+["Why should AI-generated facts be checked?","AI never gives explanations","AI can produce inaccurate information","AI only works offline","AI cannot generate text",1],
+["What is a good first step when planning a project?","Add many features","Identify a real problem","Choose colours only","Start coding without a goal",1],
+["What should a clear project presentation explain?","Only the project name","Problem, solution and how it works","Only the amount of time spent","Unbuilt features as if completed",1]
+];
+const completedDays=new Set(JSON.parse(localStorage.getItem("techrise-days")||"[]"));
+let activeWeek=0,activeDay=0;
+function weekDone(i){return Array.from({length:7},(_,d)=>i*7+d).every(n=>completedDays.has(n));}
+function refresh(){
+ weeks.innerHTML=curriculum.map((w,i)=>{const count=Array.from({length:7},(_,d)=>completedDays.has(i*7+d)).filter(Boolean).length;return '<article class="week '+(count===7?'done':'')+'"><small>WEEK '+String(i+1).padStart(2,"0")+(count===7?'<span class="pill">Completed</span>':'')+'</small><h3>'+w[0]+'</h3><p>'+w[1]+'</p><p><b>'+count+'/7 days completed</b></p><button class="btn alt" onclick="openWeek('+i+')">Open week</button></article>';}).join("");
+ document.getElementById("progressText").textContent=completedDays.size+" of 84 days completed";
+ document.getElementById("progressBar").style.width=(completedDays.size/84*100)+"%";
+}
+function openWeek(i){
+ activeWeek=i;activeDay=0;localStorage.setItem("techrise-last-lesson",JSON.stringify({week:i,day:0}));const panel=document.getElementById("dailyPanel");panel.classList.add("show");
+ renderWeek();panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function openLessonResult(week,day){openWeek(week);openDay(day);document.getElementById("dailyPanel").scrollIntoView({behavior:"smooth",block:"start"});}
+function goToLesson(index){const week=Math.floor(index/7),day=index%7;openWeek(week);openDay(day);document.getElementById("dayContent").scrollIntoView({behavior:"smooth",block:"start"});}
+function resumeLearning(){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem("techrise-last-lesson")||"null")}catch{}
+ if(saved&&Number.isInteger(saved.week)&&Number.isInteger(saved.day)&&saved.week>=0&&saved.week<12&&saved.day>=0&&saved.day<7){openWeek(saved.week);openDay(saved.day);}
+ else{let next=0;while(next<84&&completedDays.has(next))next++;if(next>=84)next=83;openWeek(Math.floor(next/7));openDay(next%7);}
+ document.getElementById("dailyPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function searchLessons(){
+ const input=document.getElementById("lessonSearch"),results=document.getElementById("lessonSearchResults");
+ const q=input.value.trim().toLowerCase();if(!q){results.innerHTML="";return;}
+ const matches=[];
+ for(let w=0;w<12;w++)for(let d=0;d<7;d++){
+  const text=[curriculum[w][0],curriculum[w][1],dayTitles[w][d],dailyGuides[w][d][0],dailyGuides[w][d][1],dailyPrompts[w][d]].join(" ").toLowerCase();
+  if(text.includes(q))matches.push({w,d,title:dayTitles[w][d]});
+ }
+ results.innerHTML=matches.length?matches.slice(0,8).map(m=>'<button class="search-result" type="button" onclick="openLessonResult('+m.w+','+m.d+')"><b>Week '+(m.w+1)+' · Day '+(m.d+1)+'</b> — '+m.title+'</button>').join(""):'<p class="notice">No matching lesson yet. Try a broader word such as “web”, “safety” or “coding”.</p>';
+}
+document.getElementById("lessonSearch").addEventListener("input",searchLessons);
+
+function renderWeek(){
+ const w=curriculum[activeWeek],panel=document.getElementById("dailyPanel");
+ panel.innerHTML='<div class="eyebrow">WEEK '+(activeWeek+1)+' • SEVEN DAILY LESSONS</div><h2>'+w[0]+'</h2><p>'+w[1]+'</p><div class="day-grid">'+dayTitles[activeWeek].map((t,d)=>'<button class="day-card '+(completedDays.has(activeWeek*7+d)?'done ':'')+(d===activeDay?'active':'')+'" onclick="openDay('+d+')"><small>DAY '+(d+1)+(completedDays.has(activeWeek*7+d)?' • COMPLETE':'')+'</small><b>'+t+'</b><span class="notice">'+(completedDays.has(activeWeek*7+d)?'Reflection saved':'Open daily lesson')+'</span></button>').join("")+'</div><div id="dayContent" class="day-content"></div>';
+ renderDay();
+}
+function openDay(d){activeDay=d;localStorage.setItem("techrise-last-lesson",JSON.stringify({week:activeWeek,day:d}));renderWeek();}
+const dailyGuides=[
+[
+["A computer follows a cycle: input, processing, output and storage.","Draw the cycle for a student typing and saving an assignment."],
+["Hardware is equipment you can physically touch; peripherals extend what a computer can do.","Label five devices around you as internal hardware or peripherals."],
+["An operating system manages hardware and lets apps use the computer's resources.","Compare an operating system with one app you use; explain their different jobs."],
+["Input devices send information into a computer; output devices present results.","Make a two-column list of input and output devices and justify one tricky example."],
+["The CPU executes instructions while memory holds information the computer is actively using.","Explain why a computer needs both a processor and memory using a schoolwork example."],
+["Computers are useful when a task needs speed, repeatability or reliable storage, but people still make decisions.","Choose one task at home or school and explain what a computer improves and what still needs human judgement."],
+["A computer system combines people, processes, data, hardware and software.","Sketch a complete computer system for a school library and label its parts."]
+],
+[
+["Personal information includes details that can identify you, such as your full name, location or school routine.","Sort sample information into safe-to-share, think-first and private categories."],
+["A long, unique password is harder to guess; a password manager can help you avoid reuse.","Create a fictional passphrase and explain why length and uniqueness matter. Do not share a real password."],
+["Phishing uses deceptive messages to trick people into revealing information or opening unsafe links.","Highlight three warning signs in a fictional prize message and explain how you would verify it."],
+["Downloads can contain harmful files; use trusted sources and check file names and permissions.","Write a safe-download checklist a younger student could follow."],
+["Privacy settings control who can see your posts, profile details and activity.","Review a sample social profile and decide which details should be private."],
+["Digital respect means asking consent before sharing someone's photo or message and responding without harassment.","Write a respectful response to a group-chat disagreement and explain why it is safer."],
+["Online safety combines strong account habits, careful decisions and asking a trusted person for help.","Create a five-rule online safety pledge for your class."]
+],
+[
+["A file is a saved item of information; its extension often hints at the file type.","Identify likely uses for .txt, .jpg, .pdf and .html files."],
+["Folders create a hierarchy so related work can be found quickly.","Design a three-level folder structure for a school science project."],
+["A clear filename includes a meaningful topic and, when useful, a date or version.","Rename three vague sample filenames so another student can understand them."],
+["Copy creates another version; move changes where the original is stored; delete removes it.","Explain which action you would use to back up a report and which to organise it."],
+["Consistent naming and grouping reduce lost work and make collaboration easier.","Create a naming rule for drafts, final work and supporting images."],
+["A backup is an extra copy stored separately from the original, protecting against loss.","Plan two backup locations for a project and identify one risk each protects against."],
+["Digital organisation is a repeatable system: name, group, store and back up.","Write a short file-management routine you can use every week."]
+],
+[
+["The internet connects networks of devices that exchange data using shared rules.","Explain how your phone might reach a website when connected to Wi-Fi."],
+["A website is stored on a server; a browser requests its files and displays the page.","Draw a simple browser-to-server request and response diagram."],
+["A browser displays websites; a search engine indexes pages and helps people find them.","Give one example of a browser and one search engine, then explain the difference."],
+["Routers help direct data between devices and networks; Wi-Fi is one way to connect locally.","Trace the path from a laptop through a home router to an online service."],
+["A URL identifies an online resource and commonly includes a domain name and path.","Break a sample URL into protocol, domain and page path."],
+["Reliable research checks the author, evidence, date and agreement with other trustworthy sources.","Compare two sample claims and list what evidence would make one more trustworthy."],
+["The web is one service that uses the internet; the internet also supports email, calls and other services.","Explain the difference between the internet and the web in your own words."]
+],
+[
+["An algorithm is a precise sequence of steps that solves a problem or completes a task.","Write instructions for a classmate to find a book on a shelf without guessing."],
+["Good instructions use clear verbs, a sensible order and enough detail to avoid ambiguity.","Rewrite a vague instruction such as 'prepare your work' as three precise steps."],
+["Sequence means the order of instructions; changing the order can change the result.","Show how swapping two steps could break a simple morning routine."],
+["A missing or unclear step can make an algorithm fail even when the other steps are correct.","Test a set of directions and identify the first missing instruction."],
+["Decomposition breaks a large task into smaller tasks that are easier to solve.","Break planning a class presentation into five manageable subtasks."],
+["Pseudocode describes program logic in plain structured language before coding.","Write pseudocode for checking whether a student has submitted an assignment."],
+["Testing an algorithm with examples helps reveal unclear steps and edge cases.","Give your algorithm two test cases, including one unusual case, and predict the result."]
+],
+[
+["A loop repeats instructions so you do not need to write the same steps many times.","Describe a repetitive classroom task that could be represented as a loop."],
+["A loop body is the group of instructions that repeats each time around the loop.","Underline the repeated part in a simple 'clap five times' algorithm."],
+["A count-controlled loop repeats a known number of times.","Write pseudocode to display the numbers 1 through 5."],
+["A condition-controlled loop continues while a condition is true or until it changes.","Describe a safe stopping condition for repeating a practice question."],
+["A loop needs a way to stop; otherwise it may run forever and waste resources.","Find the missing stop condition in a fictional loop and repair it."],
+["A loop can process a collection one item at a time, such as a list of student names.","Explain how a loop could display each name in a class list."],
+["Choosing a loop means considering how many repetitions are needed and what ends them.","Choose a loop type for three everyday tasks and justify each choice."]
+],
+[
+["A condition is an expression that evaluates to true or false.","Write two yes/no questions that a program could use to make a decision."],
+["A comparison checks values, such as whether a score is greater than a target.","Predict the result of three comparisons using sample numbers."],
+["An if statement runs instructions only when its condition is true.","Write pseudocode that gives a learner a congratulation message if a score is at least 7."],
+["An if/else structure provides an alternative when the condition is false.","Complete a pass-or-practise decision using a fictional quiz score."],
+["Combining conditions can represent more detailed rules, but each part should remain understandable.","Describe a school-club rule that needs two conditions to be true."],
+["Nested decisions place one choice inside another; clear indentation helps readers follow them.","Draw a decision tree for choosing indoor or outdoor break activities."],
+["Testing both true and false cases helps confirm a decision structure works correctly.","Create one test where your condition is true and one where it is false."]
+],
+[
+["HTML elements describe the structure and meaning of content on a webpage.","Sketch a page and label its heading, paragraph, navigation and main content."],
+["Most HTML elements use opening and closing tags around content.","Identify the opening tag, content and closing tag in a sample paragraph element."],
+["Headings organise a page into sections; paragraphs contain ordinary text.","Plan a heading hierarchy for a page introducing your school club."],
+["Links connect pages or resources; meaningful link text helps visitors understand the destination.","Write two descriptive link labels instead of generic 'click here' text."],
+["Images need useful alternative text so people using screen readers understand their purpose.","Write concise alt text for a meaningful image and explain when decorative images need empty alt text."],
+["Semantic elements such as header, nav, main and footer communicate page structure.","Choose semantic elements for the top, navigation, main article and bottom of a page."],
+["A simple webpage can combine semantic HTML, accessible text and clear navigation.","Plan a one-page community project website and list its key HTML sections."]
+],
+[
+["Personal data can be identifying, sensitive or behavioural; different data needs different care.","Classify fictional examples such as a favourite colour, home address and browsing history."],
+["Data minimisation means collecting only information needed for a clear purpose.","Design a simple event sign-up form and remove any fields that are not necessary."],
+["An app permission should match a feature the app genuinely needs.","Evaluate why a map app may need location while a calculator usually does not."],
+["Consent should be informed and freely given; people should understand what they are agreeing to.","Rewrite a confusing permission request in plain language."],
+["A digital footprint is the trail of information created by online activity.","List three actions that can leave a digital footprint and one way to manage each."],
+["Privacy settings, strong account security and careful sharing work together to protect data.","Create a personal data-protection checklist for a new social account."],
+["Responsible data use considers purpose, consent, security, retention and access.","Review a fictional school app and identify two privacy improvements."]
+],
+[
+["Artificial intelligence is a broad field of systems performing tasks that often require human-like judgement.","Name two tasks where AI may help and one where human oversight remains important."],
+["Many AI systems learn patterns from examples in training data.","Explain why examples used to train an AI system can influence its output."],
+["AI can support translation, accessibility, learning and pattern recognition.","Choose a student problem and describe one helpful, realistic AI application."],
+["AI outputs can be wrong, biased or out of date; confident wording is not proof.","Find a claim an AI might make and list two ways to verify it."],
+["A useful prompt states the task, context, audience and desired format.","Improve a vague prompt by adding a clear goal, audience and constraints."],
+["Responsible AI use protects privacy, checks facts and gives credit where required.","Write three rules for using an AI tutor honestly in schoolwork."],
+["Human judgement remains essential when AI affects learning, safety or important decisions.","Describe a situation where a student should not rely on an AI answer alone."]
+],
+[
+["A useful project begins with a specific problem experienced by real people.","Interview or observe a potential user and write one problem statement without proposing a solution yet."],
+["A target user is the person whose needs guide the design decisions.","Describe one intended user, their goal and the obstacle they currently face."],
+["A good solution connects a user need to a clear, achievable outcome.","Write a one-sentence solution statement for a problem at your school or community."],
+["A minimum viable product focuses on the smallest set of features that can test the idea.","Choose three essential features and two features you can safely postpone."],
+["A user journey maps the steps someone takes to achieve a goal with your product.","Draw the steps a student follows from opening your tool to completing its main task."],
+["Testing with users reveals confusion and unmet needs that the creator may overlook.","Ask one person to try your sketch and record one observation and one improvement."],
+["A project plan identifies tasks, owners, risks and a way to measure success.","Create a one-week build plan with milestones and a simple success measure."]
+],
+[
+["A strong presentation starts with a problem that the audience can recognise.","Prepare a 20-second explanation of the student or community problem your project addresses."],
+["A demonstration should show the real user journey rather than a list of promised features.","Choose one complete task and plan the clicks or steps needed to demonstrate it."],
+["A technical explanation names the tools used and why they fit the problem.","Explain your project's main technologies in language a beginner can understand."],
+["Impact is stronger when you identify who benefits and how you would measure the change.","Choose one measurable outcome, such as time saved or tasks completed, and explain how to track it."],
+["Feedback is useful when you listen, clarify and separate observations from assumptions.","Write down two questions to ask a tester after they try your project."],
+["Iteration means making a focused improvement based on evidence and testing it again.","Choose one improvement from feedback and describe how you would verify it."],
+["An honest showcase distinguishes completed features, limitations and future plans.","Prepare a final checklist that labels each feature as working, partially working or planned."]
+]
+];
+const dailyPrompts=[
+["Explain the computer input-process-output cycle in your own words.","Give one example of hardware and one of software.","Why does a computer need an operating system?","Name two input devices and two output devices.","What is the difference between the CPU and memory?","Name one task where a computer helps and one where human judgement matters.","What five parts make up a computer system?"],
+["Name two kinds of personal information you should protect.","Why should you avoid reusing passwords?","Give two warning signs of a phishing message.","What should you check before downloading a file?","Name one profile detail you would keep private.","Why should you ask before sharing another person's photo?","What would you do if an online interaction made you feel unsafe?"],
+["What does a file extension tell you?","How would you organise files for a group project?","Write a clear filename for a final science report.","Explain the difference between copy and move.","Why are consistent filenames useful?","Why should a backup be separate from the original?","Describe your weekly file organisation routine."],
+["What is the internet?","What happens when a browser loads a website?","How is a browser different from a search engine?","What job does a router perform?","What information can a URL contain?","How can you check whether an online claim is reliable?","How is the web different from the internet?"],
+["What makes an algorithm clear?","Rewrite one vague instruction precisely.","Why does instruction order matter?","How would you test whether steps are missing?","Break a large task into smaller parts.","Write one short pseudocode algorithm.","What unusual test case could reveal a problem?"],
+["What problem do loops solve?","What is the loop body?","Write a five-repeat example in plain language.","What condition could stop a loop?","What can cause an endless loop?","How could a loop process a list of names?","When would you use a count-controlled loop?"],
+["Give an example of a true/false condition.","What does a comparison do?","When should an if statement run?","What should happen when an if condition is false?","Give an example that needs two conditions.","What does a decision tree help you show?","Why test both true and false outcomes?"],
+["What is HTML used for?","What do opening and closing tags do?","How do headings organise content?","What makes link text descriptive?","Why is alt text useful?","Name two semantic HTML elements.","What sections would your one-page website need?"],
+["What is personal data?","Why should a form collect only necessary information?","When is an app permission justified?","What does informed consent mean?","Give one example of a digital footprint.","Name two ways to protect personal data.","What privacy improvement would you make to a school app?"],
+["What is artificial intelligence?","How can training examples influence an AI system?","Give one useful student application of AI.","Why should AI answers be verified?","What makes a prompt clear?","Name one responsible AI rule.","When should a human check an AI decision?"],
+["What makes a problem worth solving?","Who is your target user?","Write a one-sentence solution statement.","Which three features are essential?","What steps does your user take?","What feedback would help improve your idea?","How will you measure whether your project works?"],
+["What problem does your project address?","What single task will you demonstrate?","Which technologies did you use and why?","How will you measure your project's impact?","What will you ask a tester?","What evidence supports your next improvement?","Which features are complete and which are still planned?"]
+];
+const savedResponses=JSON.parse(localStorage.getItem("techrise-journal-v1")||"{}");
+function saveDailyResponse(idx,value){savedResponses[idx]=value;localStorage.setItem("techrise-journal-v1",JSON.stringify(savedResponses));}
+function renderDay(){
+ const w=curriculum[activeWeek],d=activeDay,idx=activeWeek*7+d,guide=dailyGuides[activeWeek][d],container=document.getElementById("dayContent");
+ const prior=savedResponses[idx]||"";
+ const safePrior=prior.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+ const example=curriculum[activeWeek][4]||"Connect this idea to something you already use in everyday life.";
+ const previousDisabled=idx===0?"disabled":"",nextDisabled=idx===83?"disabled":"";
+ container.innerHTML='<div class="eyebrow">WEEK '+(activeWeek+1)+' • DAY '+(d+1)+' OF 84</div><h2>'+dayTitles[activeWeek][d]+'</h2><p><b>Lesson goal:</b> '+curriculum[activeWeek][1]+'</p><div class="callout"><b>Learn the idea:</b> '+guide[0]+'</div><div class="lesson-example"><b>Everyday example</b><p>'+example+'</p></div><h3>Try it yourself</h3><p>'+guide[1]+'</p><h3>Check your understanding</h3><p>'+dailyPrompts[activeWeek][d]+'</p><p class="notice">Tip: explain the idea in your own words. If it feels difficult, ask the Study Helper for a simpler explanation or another example.</p><textarea id="dailyResponse" rows="4" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit" placeholder="Write what you understood, what you tried, or a question you still have...">'+safePrior+'</textarea><div class="actions"><button class="btn alt" onclick="saveJournal('+idx+')">Save my answer</button><button class="btn" onclick="completeDailyLesson('+idx+')">'+(completedDays.has(idx)?"Update completed lesson":"Mark day complete")+'</button><a class="btn alt" href="#study-helper">Ask the tutor</a></div><div id="journalFeedback" class="notice" aria-live="polite">'+(completedDays.has(idx)?"This day is marked complete on this device.":"Write a short answer and save it before marking the lesson complete.")+'</div><div class="lesson-nav"><button type="button" '+previousDisabled+' onclick="goToLesson('+Math.max(0,idx-1)+')">← Previous lesson</button><button type="button" '+nextDisabled+' onclick="goToLesson('+Math.min(83,idx+1)+')">Next lesson →</button></div><p class="notice">Your reflection and completion status are saved in this browser only. They are not submitted to a teacher or stored in a cloud account.</p>';
+}
+function saveJournal(idx){const value=document.getElementById("dailyResponse").value.trim();if(value.length<15){document.getElementById("journalFeedback").textContent="Please write at least a short sentence (15 characters) before saving.";return;}saveDailyResponse(idx,value);document.getElementById("journalFeedback").textContent="Your reflection has been saved on this device.";}
+function completeDailyLesson(idx){const value=document.getElementById("dailyResponse").value.trim();if(value.length<15){document.getElementById("journalFeedback").textContent="Add a short reflection of at least 15 characters before completing this lesson.";return;}saveDailyResponse(idx,value);completedDays.add(idx);localStorage.setItem("techrise-days",JSON.stringify([...completedDays]));document.getElementById("journalFeedback").textContent="Lesson completed and reflection saved on this device. Great work!";refresh();renderWeek();}
+
+function checkDay(choice){
+ const q=dayChecks[activeWeek],idx=activeWeek*7+activeDay,feedback=document.getElementById("quizFeedback");
+ if(choice===q[5]){completedDays.add(idx);localStorage.setItem("techrise-days",JSON.stringify([...completedDays]));feedback.innerHTML='<div class="quiz-feedback"><b>Well done!</b> You demonstrated the key idea. Day '+(activeDay+1)+' is now complete.</div>';refresh();setTimeout(()=>renderWeek(),450);}
+ else{feedback.innerHTML='<div class="quiz-feedback"><b>Not quite yet.</b> Review the learning guide, ask the tutor for another explanation, and try again.</div>';}
+}
+function appendMessage(message,who){const node=document.createElement("div");node.className="chat-msg "+(who||"");node.textContent=message;const box=document.getElementById("chatMessages");box.appendChild(node);box.scrollTop=box.scrollHeight;}
+const conversationKey="techrise-study-helper-v1";
+let conversations=JSON.parse(localStorage.getItem(conversationKey)||"{}");
+function getConversationKey(){return "week-"+(activeWeek+1)+"-day-"+(activeDay+1);}
+function setTutorStatus(message,isError=false){const s=document.getElementById("tutorStatus");s.textContent=message;s.style.color=isError?"#a33":"";}
+function saveConversation(){localStorage.setItem(conversationKey,JSON.stringify(conversations));}
+function tutorContext(){return {week:activeWeek+1,day:activeDay+1,lessonTitle:dayTitles[activeWeek][activeDay],lessonGoal:curriculum[activeWeek][1],lessonExplanation:dailyGuides[activeWeek][activeDay][0],practicalActivity:dailyGuides[activeWeek][activeDay][1],reflection:dailyPrompts[activeWeek][activeDay]};}
+function renderConversation(){const box=document.getElementById("chatMessages");box.innerHTML="";const history=conversations[getConversationKey()]||[];if(!history.length){appendMessage("Hi! I'm the TechRise Study Helper. I can restate today's lesson, give an example or create a practice question. What would help?","");return;}history.forEach(m=>appendMessage(m.content,m.role==="user"?"user":""));}
+function createStudyReply(message){
+ const q=message.toLowerCase(),ctx=tutorContext(),explanation=ctx.lessonExplanation,activity=ctx.practicalActivity;
+ if(/^(hi|hello|hey)\\b/.test(q))return "Hello! Let's learn together. I can explain today's topic, give you an example, suggest a practice activity or help you plan your next step.";
+ if(/simpl|easier|again|don't understand|dont understand|confus/.test(q))return "Let's make it simpler. "+explanation+" Think of one example from your school, home or community, then explain it in your own words.";
+ if(/example|show me|demonstrat/.test(q))return "Here's a way to connect this lesson to real life: "+explanation+" Try this: "+activity;
+ if(/quiz|question|practice|test me/.test(q))return "Practice question for "+ctx.lessonTitle+": "+ctx.reflection+"\\n\\nWrite your answer in your lesson reflection. Check whether you can explain the reason, not just give a one-word answer.";
+ if(/activity|task|what should i do|next step/.test(q))return "Your activity for today: "+activity+"\\n\\nTake it one step at a time. Write down what you tried and what you learned.";
+ if(/code|html|css|javascript|program/.test(q))return "For coding, start with a small change, run it, and observe what happens. Today's topic is "+ctx.lessonTitle+". "+explanation+" Use the Interactive Learning Lab to experiment safely.";
+ if(/goal|learn|topic|lesson|what is/.test(q))return "You're on Week "+ctx.week+", Day "+ctx.day+": "+ctx.lessonTitle+".\\n\\nToday's goal: "+ctx.lessonGoal+"\\n\\n"+explanation;
+ return "I can help you study Week "+ctx.week+", Day "+ctx.day+" — "+ctx.lessonTitle+".\\n\\nKey idea: "+explanation+"\\n\\nTry asking: “Explain this more simply”, “Give me an example”, or “Give me a practice question”.";
+}
+function sendTutorMessage(message){const key=getConversationKey();conversations[key]=conversations[key]||[];conversations[key].push({role:"user",content:message});const reply=createStudyReply(message);conversations[key].push({role:"assistant",content:reply});saveConversation();appendMessage(message,"user");appendMessage(reply,"");setTutorStatus("Offline Study Helper replied. Your conversation is saved only in this browser.");}
+function askTutorPrompt(prompt){const input=document.getElementById("chatInput");input.value=prompt;document.getElementById("chatForm").requestSubmit();}
+document.getElementById("chatForm").addEventListener("submit",e=>{e.preventDefault();const input=document.getElementById("chatInput"),message=input.value.trim();if(!message)return;input.value="";sendTutorMessage(message);});
+const baseOpenWeek=openWeek;openWeek=function(i){baseOpenWeek(i);renderConversation();};
+const baseOpenDay=openDay;openDay=function(d){baseOpenDay(d);renderConversation();};
+document.getElementById("chatInput").addEventListener("focus",()=>{if(!document.getElementById("dailyPanel").classList.contains("show"))setTutorStatus("Choose a week and day first so the helper can use the correct topic.");});
+refresh();renderConversation();
+
+/* Client-only, sandboxed beginner coding lab */
+(()=>{
+ const starters={
+ profile:{title:"Challenge 1: Create your personal profile card",task:"Change the heading to your name, add one sentence about yourself, and make the card your favourite colour.",html:'<main class="card">\n  <p class="tag">HELLO, WORLD!</p>\n  <h1>My Name</h1>\n  <p>I am learning to build websites with TechRise Academy.</p>\n  <button id="hello">Say hello</button>\n  <p id="message" aria-live="polite"></p>\n</main>',css:'body { font-family: Arial, sans-serif; background: #f1edff; padding: 32px; }\n.card { max-width: 360px; margin: 20px auto; padding: 28px; border-radius: 18px; background: white; box-shadow: 0 8px 24px #2222; }\nh1 { color: #51418d; }\n.tag { color: #9a7627; font-size: 12px; font-weight: bold; letter-spacing: 2px; }\nbutton { background: #51418d; color: white; border: 0; padding: 10px 16px; border-radius: 8px; cursor: pointer; }',js:'document.getElementById("hello").addEventListener("click", () => {\n  document.getElementById("message").textContent = "Great job! You made this work.";\n});'},
+ notice:{title:"Challenge 2: Build a school notice board",task:"Add a useful announcement for students and style the notice so it is easy to read.",html:'<main class="board">\n  <h1>School Notice Board</h1>\n  <article>\n    <h2>Science Club Meeting</h2>\n    <p>Join us on Friday to explore simple experiments.</p>\n    <small>Posted by: Student Team</small>\n  </article>\n</main>',css:'body { font-family: Arial, sans-serif; background: #eef5f1; padding: 24px; }\n.board { max-width: 560px; margin: auto; }\narticle { background: white; padding: 20px; border-left: 6px solid #25845f; border-radius: 12px; }\nh1 { color: #175b42; }\nsmall { color: #52675d; }',js:'console.log("My notice board is ready!");'},
+ quiz:{title:"Challenge 3: Make a mini knowledge quiz",task:"Change the question or answer text. Press the button in your preview to test the interaction.",html:'<main class="quiz">\n  <h1>Quick Tech Quiz</h1>\n  <p>What does HTML help us create?</p>\n  <button id="answer">Show answer</button>\n  <p id="result" aria-live="polite"></p>\n</main>',css:'body { font-family: Arial, sans-serif; background: #fff7e8; padding: 32px; }\n.quiz { max-width: 420px; margin: auto; background: white; padding: 24px; border-radius: 16px; }\nbutton { background: #8b5b16; color: white; border: 0; border-radius: 8px; padding: 10px 14px; cursor: pointer; }',js:'document.getElementById("answer").addEventListener("click", () => {\n  document.getElementById("result").textContent = "HTML structures the content of a web page.";\n});'},
+ focus:{"title":"Challenge 4: Build a study sprint timer","task":"Start a five-minute focus session, pause it and reset it. Explore how JavaScript can update a page over time.","html":"<main class=\"timer\"><p class=\"eyebrow\">FOCUS MODE</p><h1>Study sprint</h1><p id=\"time\" class=\"time\">05:00</p><p id=\"state\" aria-live=\"polite\">Ready when you are.</p><button id=\"start\">Start</button> <button id=\"pause\">Pause</button> <button id=\"reset\">Reset</button></main>","css":"*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#edf2ff;padding:24px}.timer{max-width:420px;margin:20px auto;background:white;border-radius:24px;padding:28px;text-align:center;box-shadow:0 14px 35px #28345b20}.eyebrow{letter-spacing:3px;color:#6a58a6;font-size:12px;font-weight:bold}.time{font-size:64px;font-weight:800;color:#29335f;margin:12px}button{border:0;border-radius:10px;padding:12px 18px;background:#29335f;color:white;font-weight:bold;cursor:pointer}","js":"let remaining=300,interval=null;const display=document.getElementById(\"time\"),state=document.getElementById(\"state\");function render(){display.textContent=String(Math.floor(remaining/60)).padStart(2,\"0\")+\":\"+String(remaining%60).padStart(2,\"0\")}document.getElementById(\"start\").addEventListener(\"click\",()=>{if(interval)return;if(remaining===0)remaining=300;state.textContent=\"You are in a focus sprint.\";interval=setInterval(()=>{remaining--;render();if(remaining<=0){clearInterval(interval);interval=null;state.textContent=\"Sprint complete. Take a short break!\"}},1000)});document.getElementById(\"pause\").addEventListener(\"click\",()=>{clearInterval(interval);interval=null;state.textContent=\"Paused. Resume when ready.\"});document.getElementById(\"reset\").addEventListener(\"click\",()=>{clearInterval(interval);interval=null;remaining=300;render();state.textContent=\"Timer reset.\"});render();"},
+ resource:{"title":"Challenge 5: Create a community resource finder","task":"Search a sample directory of community resources. The entries are fictional examples; replace them with verified local information before publishing.","html":"<main class=\"directory\"><p class=\"eyebrow\">COMMUNITY CONNECTIONS</p><h1>Find local support</h1><label for=\"search\">Search the sample directory</label><input id=\"search\" placeholder=\"Try food, learning or health\"><p id=\"count\" aria-live=\"polite\">3 sample resources</p><div id=\"results\"><article data-tags=\"learning books school\"><h2>Community learning hub</h2><p>Study support and shared learning materials.</p><small>Learning · Example entry</small></article><article data-tags=\"food support meals\"><h2>Neighbourhood food support</h2><p>Information about community meal support.</p><small>Food · Example entry</small></article><article data-tags=\"health wellbeing\"><h2>Wellbeing information point</h2><p>Find trusted wellbeing information.</p><small>Health · Example entry</small></article></div><p class=\"note\">Fictional sample entries. Verify local information before publishing.</p></main>","css":"*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f2f7f4;padding:20px}.directory{max-width:620px;margin:auto;background:white;padding:24px;border-radius:20px}.eyebrow{color:#247452;font-size:12px;letter-spacing:2px;font-weight:bold}input{width:100%;padding:12px;border:1px solid #9db9aa;border-radius:10px;font:inherit;margin-top:8px}article{padding:14px;margin:10px 0;border:1px solid #d7e6dd;border-left:5px solid #247452;border-radius:12px}h2{font-size:18px;margin:0 0 6px}article p{margin:0 0 8px;color:#52675d}small,.note{color:#687b70}.note{font-size:12px}","js":"const search=document.getElementById(\"search\"),cards=[...document.querySelectorAll(\"#results article\")],count=document.getElementById(\"count\");search.addEventListener(\"input\",()=>{const q=search.value.trim().toLowerCase();let shown=0;cards.forEach(card=>{const match=(card.textContent+\" \"+card.dataset.tags).toLowerCase().includes(q);card.hidden=!match;if(match)shown++});count.textContent=shown+\" sample resources found\";if(!shown)count.textContent=\"No sample matches. Try another keyword.\"});"},
+ contrast:{"title":"Challenge 6: Build an accessible colour checker","task":"Choose text and background colours. Calculate their contrast ratio and compare it with common WCAG AA text guidance.","html":"<main class=\"checker\"><p class=\"eyebrow\">DESIGN FOR EVERYONE</p><h1>Colour contrast checker</h1><label for=\"foreground\">Text colour</label><input id=\"foreground\" type=\"color\" value=\"#26315f\"><label for=\"background\">Background colour</label><input id=\"background\" type=\"color\" value=\"#ffffff\"><div id=\"sample\" class=\"sample\">Readable design helps more people.</div><p id=\"ratio\" aria-live=\"polite\"></p><p id=\"result\" aria-live=\"polite\"></p><small>Educational aid only; this is not a full accessibility audit.</small></main>","css":"*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f3f1fb;padding:22px}.checker{max-width:500px;margin:auto;background:white;padding:24px;border-radius:20px;box-shadow:0 12px 30px #29315f18}.eyebrow{font-size:12px;letter-spacing:2px;color:#6756a2;font-weight:bold}label{display:block;margin:14px 0 4px;font-weight:bold}input{width:58px;height:38px}.sample{padding:24px;border-radius:12px;margin:18px 0;font-size:22px;font-weight:bold}small{color:#68708d}","js":"function channel(v){v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}function luminance(hex){const raw=hex.slice(1),rgb=[0,2,4].map(i=>parseInt(raw.slice(i,i+2),16));return .2126*channel(rgb[0])+.7152*channel(rgb[1])+.0722*channel(rgb[2])}function getContrastRatio(a,b){const values=[luminance(a),luminance(b)].sort((x,y)=>y-x);return (values[0]+.05)/(values[1]+.05)}function update(){const fg=document.getElementById(\"foreground\").value,bg=document.getElementById(\"background\").value,ratio=getContrastRatio(fg,bg),sample=document.getElementById(\"sample\");sample.style.color=fg;sample.style.backgroundColor=bg;document.getElementById(\"ratio\").textContent=\"Contrast ratio: \"+ratio.toFixed(2)+\":1\";document.getElementById(\"result\").textContent=ratio>=4.5?\"Meets the common AA threshold for normal text.\":ratio>=3?\"Meets the common AA threshold for large text, not normal text.\":\"Does not meet the common AA contrast threshold. Try another colour.\"}document.getElementById(\"foreground\").addEventListener(\"input\",update);document.getElementById(\"background\").addEventListener(\"input\",update);update();"}
+ };
+ const ids=["html","css","js"],areas=Object.fromEntries(ids.map(k=>[k,document.getElementById("lab"+k.charAt(0).toUpperCase()+k.slice(1))]));
+ const frame=document.getElementById("labFrame"),feedback=document.getElementById("labFeedback"),status=document.getElementById("labRunStatus"),choice=document.getElementById("labChallenge");
+ let current="profile";
+ function load(key,restore=true){current=key;const data=starters[key];document.getElementById("labTaskTitle").textContent=data.title;document.getElementById("labTaskText").textContent=data.task;let saved=null;try{saved=restore?JSON.parse(localStorage.getItem("techrise-lab-"+key)||"null"):null}catch{};ids.forEach(k=>areas[k].value=saved&&typeof saved[k]==="string"?saved[k]:data[k]);run();feedback.textContent="Starter loaded. Make a change, run your code, and see what happens."}
+ function run(){const html=areas.html.value,css=areas.css.value,js=areas.js.value;const safeJs=js.replace(/<\/script/gi,"<\\/script");const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css.replace(/<\/style/gi,"<\\/style")+'</style></head><body>'+html+'<script>'+safeJs+'</scr'+'ipt></body></html>';frame.srcdoc=doc;status.textContent="Preview updated"}
+ document.querySelectorAll("[data-lab-tab]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-lab-tab]").forEach(b=>b.setAttribute("aria-selected",String(b===btn)));ids.forEach(k=>areas[k].classList.toggle("active",k===btn.dataset.labTab));document.querySelector(".lab-editor label").htmlFor="lab"+btn.dataset.labTab.charAt(0).toUpperCase()+btn.dataset.labTab.slice(1)}));
+ choice.addEventListener("change",()=>load(choice.value));
+ document.getElementById("labRun").addEventListener("click",run);
+ document.getElementById("labReset").addEventListener("click",()=>load(current,false));
+ document.getElementById("labSave").addEventListener("click",()=>{try{localStorage.setItem("techrise-lab-"+current,JSON.stringify(Object.fromEntries(ids.map(k=>[k,areas[k].value]))));feedback.textContent="Saved on this device. Your code is not uploaded to a server."}catch{feedback.textContent="This browser could not save your code. You can still download the project."}});
+ document.getElementById("labCheck").addEventListener("click",()=>{const h=areas.html.value.toLowerCase(),c=areas.css.value.toLowerCase();let checks=[];if(current==="profile")checks=[["A heading",/<h1\b/.test(h)],["A paragraph",/<p\b/.test(h)],["A styled card",/\.card\s*\{/.test(c)]];else if(current==="notice")checks=[["A notice heading",/<h1\b/.test(h)],["An announcement section",/<article\b/.test(h)],["A design rule",/\{[^}]+\}/.test(c)]];else checks=[["Project content",h.length>0],["Styling rules",c.includes("{")],["Interactive JavaScript",areas.js.value.length>20]];const passed=checks.filter(x=>x[1]).length;feedback.textContent=passed===checks.length?"Excellent! You passed all "+checks.length+" starter checks. Try changing the design or adding another feature.":"You passed "+passed+" of "+checks.length+" checks. Keep going: "+checks.filter(x=>!x[1]).map(x=>x[0]).join(", ")+" still needs attention. This is a starter checklist, not an automatic code-quality grade.";});
+ document.getElementById("labDownload").addEventListener("click",()=>{const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+areas.css.value+'</style></head><body>'+areas.html.value+'<script>'+areas.js.value.replace(/<\/script/gi,"<\\/script")+'</scr'+'ipt></body></html>';const blob=new Blob([html],{type:"text/html"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="techrise-"+current+".html";a.click();URL.revokeObjectURL(url);feedback.textContent="Your project download has started."});
+ load("profile");
+})();
+
+</script></body></html>

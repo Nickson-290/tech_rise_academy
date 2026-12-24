@@ -49,6 +49,12 @@
 - Current honest limitation: lesson progress and reflections are browser-local, not cloud-synchronised.
 - Next validation: run consent-based beginner sessions, observe task completion, collect feedback and compare practical skills before and after.
 
+## Real learner pilot and evidence
+
+TechRise now has an optional beginner pilot flow: a learner completes one lesson, edits and runs the profile-card starter in the Coding Lab, then submits anonymous feedback. The form records task completion, ease and confidence ratings, recommendation intent and optional improvement comments. Responses are visible only to authorised moderators; separate permission is required before quoting feedback anonymously. No participant names, emails or school identifiers are requested.
+
+**Important:** This is a feedback pilot, not a controlled study or validated learning assessment. Report only the real number of consent-confirmed responses actually received. Do not claim learning gains from ratings alone, and do not quote feedback without the separate permission flag. For participants under 18, obtain parent/guardian agreement before submission.
+
 ## Judging rubric alignment
 
 | Criterion | What to demonstrate | Evidence to prepare |

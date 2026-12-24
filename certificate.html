@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Check your TechRise Academy learning progress and print a certificate of completion.">
+<meta name="theme-color" content="#f5f2ff"><title>My Certificate | TechRise Academy</title>
+<style>
+:root{--bg:#f5f2ff;--ink:#202447;--muted:#68708d;--navy:#27305f;--purple:#6556a8;--gold:#c49a3a;--line:#e5e0f1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1050px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center}.brand{font-weight:900}.brand span{color:var(--purple)}a{color:var(--navy)}.panel{max-width:760px;margin:38px auto;background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 14px 45px #27305f12}.eyebrow{text-transform:uppercase;letter-spacing:.14em;color:#92701f;font-size:.75rem;font-weight:850}h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.1;margin:8px 0}p{color:var(--muted)}.progress{height:12px;background:#e8e3f1;border-radius:99px;overflow:hidden;margin:18px 0}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--gold))}.status{padding:14px;border-radius:12px;background:#f3f0fb;margin:16px 0}.field{display:grid;gap:7px;margin:18px 0}input{font:inherit;padding:13px;border:1px solid #d9d3e8;border-radius:11px;width:100%}.btn{display:inline-block;border:0;border-radius:11px;padding:12px 17px;background:var(--navy);color:white;font:700 1rem inherit;text-decoration:none;cursor:pointer}.btn.alt{background:white;color:var(--navy);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap}.fine{font-size:.83rem}.certificate{display:none;margin:28px auto;background:#fff;padding:26px;border:10px double #c49a3a;outline:1px solid #6556a8;outline-offset:-20px;min-height:560px;max-width:960px;text-align:center;position:relative}.certificate.show{display:flex;flex-direction:column;align-items:center;justify-content:center}.cert-brand{font-size:1rem;font-weight:900;letter-spacing:.15em;color:var(--purple)}.cert-kicker{font-size:.82rem;letter-spacing:.24em;color:#92701f;font-weight:800;margin-top:32px}.certificate h2{font:700 clamp(2.3rem,5vw,4rem)/1.1 Georgia,serif;margin:14px 0;color:#27305f}.cert-name{font:italic 2.4rem Georgia,serif;border-bottom:1px solid #c49a3a;padding:6px 30px 12px;min-width:50%;color:#202447}.cert-copy{max-width:620px;color:#555b76}.cert-course{font-weight:800;font-size:1.2rem;color:#6556a8}.cert-meta{display:flex;justify-content:space-around;gap:20px;width:80%;margin-top:36px;font-size:.82rem;color:#68708d}.cert-meta span{border-top:1px solid #b8b1c8;padding:8px 16px;min-width:180px}.cert-note{font-size:.72rem;color:#7a7890;max-width:700px;margin-top:22px}
+@media(max-width:600px){.wrap{padding:14px}.top{align-items:flex-start;flex-direction:column}.cert-name{font-size:1.7rem;min-width:75%}.cert-meta{width:95%;font-size:.72rem}.certificate{min-height:520px;padding:20px 12px}}
+@media print{@page{size:A4 landscape;margin:10mm}body{background:#fff}.wrap,.top,.panel{display:none!important}.certificate,.certificate.show{display:flex!important;max-width:none;width:100%;height:180mm;min-height:0;margin:0;box-shadow:none;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cert-note{font-size:8pt}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><div class="brand">TECH<span>RISE</span> ACADEMY</div><a href="index.html">← Back to learning</a></header>
+<section class="panel">
+ <div class="eyebrow">Your achievement</div><h1>TechRise completion certificate</h1>
+ <p>Complete all 84 daily sessions in the 12-week learning path to unlock your printable certificate.</p>
+ <div><b id="count">Checking your progress…</b><div class="progress" role="progressbar" aria-label="Course completion" aria-valuemin="0" aria-valuemax="84" aria-valuenow="0"><div id="bar"></div></div></div>
+ <div class="status" id="status" role="status">Reading progress saved in this browser.</div>
+ <div class="field"><label for="learnerName"><b>Name to print on your certificate</b></label><input id="learnerName" maxlength="80" autocomplete="name" placeholder="Enter your name" disabled></div>
+ <div class="actions"><button class="btn" id="generate" type="button" disabled>Generate certificate</button><button class="btn alt" id="refresh" type="button">Refresh progress</button></div>
+ <p class="fine">Important: this version reads the 84-session completion record stored in this browser. It is a self-generated learning certificate, not an independently verified credential, formal examination result or accredited qualification. Clearing browser data or changing devices may remove the progress record.</p>
+</section>
+<section class="certificate" id="certificate" aria-label="Printable TechRise Academy certificate">
+ <div class="cert-brand">TECHRISE ACADEMY</div><div class="cert-kicker">CERTIFICATE OF COMPLETION</div>
+ <h2>This certificate is proudly presented to</h2><div class="cert-name" id="certName">Learner Name</div>
+ <p class="cert-copy">for completing all 84 guided learning sessions in the</p>
+ <div class="cert-course">TechRise Academy · 12-Week Digital Skills Programme</div>
+ <p class="cert-copy">and demonstrating commitment to learning, practising and building foundational digital skills.</p>
+ <div class="cert-meta"><span>Completion date<br><b id="certDate"></b></span><span>Programme<br><b>84 learning sessions</b></span></div>
+ <p class="cert-note">Learning record generated from progress saved in the learner's browser. This certificate is not independently verified and does not represent an accredited qualification.</p>
+</section>
+</div>
+<script>
+const total=84,daysKey="techrise-days";
+const countEl=document.getElementById("count"),bar=document.getElementById("bar"),statusEl=document.getElementById("status"),nameInput=document.getElementById("learnerName"),generate=document.getElementById("generate"),certificateEl=document.getElementById("certificate");
+function readProgress(){
+ let completed=[];
+ try{const raw=JSON.parse(localStorage.getItem(daysKey)||"[]");if(Array.isArray(raw))completed=[...new Set(raw.filter(n=>Number.isInteger(n)&&n>=0&&n<total))];}
+ catch(e){statusEl.textContent="The saved progress record could not be read. Please return to the course and try again.";return;}
+ const count=completed.length;countEl.textContent=count+" of "+total+" sessions completed";bar.style.width=(count/total*100)+"%";bar.parentElement.setAttribute("aria-valuenow",String(count));
+ const eligible=count===total;nameInput.disabled=!eligible;generate.disabled=!eligible;
+ statusEl.textContent=eligible?"Congratulations! All 84 sessions are marked complete on this browser. Enter your name to generate your certificate.":"Complete "+(total-count)+" more session"+(total-count===1?"":"s")+" to unlock the certificate. Your progress is stored in this browser.";
+}
+generate.addEventListener("click",()=>{
+ const name=nameInput.value.trim();if(name.length<2){statusEl.textContent="Please enter the name you want printed on the certificate.";nameInput.focus();return;}
+ let completed=[];try{completed=JSON.parse(localStorage.getItem(daysKey)||"[]");}catch(e){}
+ if(!Array.isArray(completed)||new Set(completed.filter(n=>Number.isInteger(n)&&n>=0&&n<total)).size!==total){readProgress();return;}
+ document.getElementById("certName").textContent=name;
+ document.getElementById("certDate").textContent=new Intl.DateTimeFormat(undefined,{day:"numeric",month:"long",year:"numeric"}).format(new Date());
+ certificateEl.classList.add("show");certificateEl.scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("refresh").addEventListener("click",readProgress);
+readProgress();
+</script>
+</body></html>

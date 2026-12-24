@@ -35,7 +35,7 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
     const url = new URL(request.url);
-    const path = url.pathname.replace(/\\/+$/, "") || "/";
+    const path = url.pathname.replace(/\/+$/, "") || "/";
     const respond = (data, status = 200) => json(data, status, origin);
 
     // Keep a dedicated API route while accepting the old root route during migration.

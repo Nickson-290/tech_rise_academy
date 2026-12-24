@@ -201,7 +201,14 @@ const dayChecks=[
 ["What is a good first step when planning a project?","Add many features","Identify a real problem","Choose colours only","Start coding without a goal",1],
 ["What should a clear project presentation explain?","Only the project name","Problem, solution and how it works","Only the amount of time spent","Unbuilt features as if completed",1]
 ];
-const completedDays=new Set(JSON.parse(localStorage.getItem("techrise-days")||"[]"));
+const masteryKey="techrise-mastery-v1";
+let mastery={passed:[],lastPassedDate:""};
+try{const stored=JSON.parse(localStorage.getItem(masteryKey)||"null");if(stored&&Array.isArray(stored.passed))mastery=stored;}catch{}
+const completedDays=new Set(mastery.passed.filter(n=>Number.isInteger(n)&&n>=0&&n<84));
+function localDateKey(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function nextRequiredIndex(){let n=0;while(n<84&&completedDays.has(n))n++;return n;}
+function saveMastery(){mastery.passed=[...completedDays].sort((a,b)=>a-b);localStorage.setItem(masteryKey,JSON.stringify(mastery));localStorage.setItem("techrise-days",JSON.stringify(mastery.passed));}
+function dailyAccessMessage(){const next=nextRequiredIndex();if(next>=84)return "You have completed all 84 daily lessons. Excellent work!";if(mastery.lastPassedDate===localDateKey())return "Today's lesson is complete. Your next lesson unlocks tomorrow. Come back then to continue.";return "Your current lesson is Week "+(Math.floor(next/7)+1)+", Day "+(next%7+1)+". Pass its understanding check to unlock tomorrow's lesson.";}
 let activeWeek=0,activeDay=0;
 function weekDone(i){return Array.from({length:7},(_,d)=>i*7+d).every(n=>completedDays.has(n));}
 function refresh(){
@@ -210,16 +217,15 @@ function refresh(){
  document.getElementById("progressBar").style.width=(completedDays.size/84*100)+"%";
 }
 function openWeek(i){
- activeWeek=i;activeDay=0;localStorage.setItem("techrise-last-lesson",JSON.stringify({week:i,day:0}));const panel=document.getElementById("dailyPanel");panel.classList.add("show");
+ const next=nextRequiredIndex();if(next>=84){i=11;}else{i=Math.min(Math.max(0,i),Math.floor(next/7));}
+ activeWeek=i;activeDay=next<84&&Math.floor(next/7)===i?next%7:0;localStorage.setItem("techrise-last-lesson",JSON.stringify({week:activeWeek,day:activeDay}));const panel=document.getElementById("dailyPanel");panel.classList.add("show");
  renderWeek();panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 function openLessonResult(week,day){openWeek(week);openDay(day);document.getElementById("dailyPanel").scrollIntoView({behavior:"smooth",block:"start"});}
 function goToLesson(index){const week=Math.floor(index/7),day=index%7;openWeek(week);openDay(day);document.getElementById("dayContent").scrollIntoView({behavior:"smooth",block:"start"});}
 function resumeLearning(){
- let saved=null;try{saved=JSON.parse(localStorage.getItem("techrise-last-lesson")||"null")}catch{}
- if(saved&&Number.isInteger(saved.week)&&Number.isInteger(saved.day)&&saved.week>=0&&saved.week<12&&saved.day>=0&&saved.day<7){openWeek(saved.week);openDay(saved.day);}
- else{let next=0;while(next<84&&completedDays.has(next))next++;if(next>=84)next=83;openWeek(Math.floor(next/7));openDay(next%7);}
+ const next=nextRequiredIndex();if(next>=84){openWeek(11);openDay(6);}else{openWeek(Math.floor(next/7));openDay(next%7);}
  document.getElementById("dailyPanel").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function searchLessons(){
@@ -236,10 +242,10 @@ document.getElementById("lessonSearch").addEventListener("input",searchLessons);
 
 function renderWeek(){
  const w=curriculum[activeWeek],panel=document.getElementById("dailyPanel");
- panel.innerHTML='<div class="eyebrow">WEEK '+(activeWeek+1)+' • SEVEN DAILY LESSONS</div><h2>'+w[0]+'</h2><p>'+w[1]+'</p><div class="day-grid">'+dayTitles[activeWeek].map((t,d)=>'<button class="day-card '+(completedDays.has(activeWeek*7+d)?'done ':'')+(d===activeDay?'active':'')+'" onclick="openDay('+d+')"><small>DAY '+(d+1)+(completedDays.has(activeWeek*7+d)?' • COMPLETE':'')+'</small><b>'+t+'</b><span class="notice">'+(completedDays.has(activeWeek*7+d)?'Reflection saved':'Open daily lesson')+'</span></button>').join("")+'</div><div id="dayContent" class="day-content"></div>';
+ const required=nextRequiredIndex();panel.innerHTML='<div class="eyebrow">WEEK '+(activeWeek+1)+' • SEVEN DAILY LESSONS</div><h2>'+w[0]+'</h2><p>'+w[1]+'</p><p class="callout">'+dailyAccessMessage()+'</p><div class="day-grid">'+dayTitles[activeWeek].map((t,d)=>{const idx=activeWeek*7+d,done=completedDays.has(idx),locked=idx>required||idx<required;return '<button class="day-card '+(done?'done ':'')+(d===activeDay?'active':'')+'" '+(idx!==required?'disabled':'')+' onclick="openDay('+d+')"><small>DAY '+(d+1)+(done?' • MASTERED':locked?' • LOCKED':' • CURRENT')+'</small><b>'+t+'</b><span class="notice">'+(done?'Score passed':idx===required?'Your lesson today':'Complete the previous lesson first')+'</span></button>';}).join("")+'</div><div id="dayContent" class="day-content"></div>';
  renderDay();
 }
-function openDay(d){activeDay=d;localStorage.setItem("techrise-last-lesson",JSON.stringify({week:activeWeek,day:d}));renderWeek();}
+function openDay(d){const next=nextRequiredIndex();if(next>=84){activeWeek=11;activeDay=6;}else{activeWeek=Math.floor(next/7);activeDay=next%7;}localStorage.setItem("techrise-last-lesson",JSON.stringify({week:activeWeek,day:activeDay}));renderWeek();}
 const dailyGuides=[
 [
 ["A computer follows a cycle: input, processing, output and storage.","Draw the cycle for a student typing and saving an assignment."],
@@ -372,15 +378,22 @@ function renderDay(){
  const safePrior=prior.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
  const example=curriculum[activeWeek][4]||"Connect this idea to something you already use in everyday life.";
  const previousDisabled=idx===0?"disabled":"",nextDisabled=idx===83?"disabled":"";
- container.innerHTML='<div class="eyebrow">WEEK '+(activeWeek+1)+' • DAY '+(d+1)+' OF 84</div><h2>'+dayTitles[activeWeek][d]+'</h2><p><b>Lesson goal:</b> '+curriculum[activeWeek][1]+'</p><div class="callout"><b>Learn the idea:</b> '+guide[0]+'</div><div class="lesson-example"><b>Everyday example</b><p>'+example+'</p></div><h3>Try it yourself</h3><p>'+guide[1]+'</p><h3>Check your understanding</h3><p>'+dailyPrompts[activeWeek][d]+'</p><p class="notice">Tip: explain the idea in your own words. If it feels difficult, ask the Study Helper for a simpler explanation or another example.</p><textarea id="dailyResponse" rows="4" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit" placeholder="Write what you understood, what you tried, or a question you still have...">'+safePrior+'</textarea><div class="actions"><button class="btn alt" onclick="saveJournal('+idx+')">Save my answer</button><button class="btn" onclick="completeDailyLesson('+idx+')">'+(completedDays.has(idx)?"Update completed lesson":"Mark day complete")+'</button><a class="btn alt" href="#study-helper">Ask the tutor</a></div><div id="journalFeedback" class="notice" aria-live="polite">'+(completedDays.has(idx)?"This day is marked complete on this device.":"Write a short answer and save it before marking the lesson complete.")+'</div><div class="lesson-nav"><button type="button" '+previousDisabled+' onclick="goToLesson('+Math.max(0,idx-1)+')">← Previous lesson</button><button type="button" '+nextDisabled+' onclick="goToLesson('+Math.min(83,idx+1)+')">Next lesson →</button></div><p class="notice">Your reflection and completion status are saved in this browser only. They are not submitted to a teacher or stored in a cloud account.</p>';
+ const q=dayChecks[activeWeek],done=completedDays.has(idx),isCurrent=idx===nextRequiredIndex();container.innerHTML='<div class="eyebrow">CLASSROOM LESSON · WEEK '+(activeWeek+1)+' • DAY '+(d+1)+' OF 84</div><h2>'+dayTitles[activeWeek][d]+'</h2><p><b>Lesson goal:</b> '+curriculum[activeWeek][1]+'</p><div class="callout"><b>1. Learn with your teacher</b><br>'+guide[0]+'</div><div class="lesson-example"><b>2. See it in everyday life</b><p>'+example+'</p></div><h3>3. Classroom activity</h3><p>'+guide[1]+'</p><h3>4. Explain what you learned</h3><p>'+dailyPrompts[activeWeek][d]+'</p><textarea id="dailyResponse" rows="4" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit" placeholder="Write your answer in your own words...">'+safePrior+'</textarea><div class="actions"><button class="btn alt" onclick="saveJournal('+idx+')">Save my answer</button><a class="btn alt" href="#study-helper">Ask the Study Helper</a></div><h3>5. Teacher understanding check</h3><p>'+q[0]+'</p><div class="quiz-options">'+q.slice(1,5).map((option,n)=>'<button type="button" onclick="checkDay('+n+')">'+option+'</button>').join("")+'</div><div id="quizFeedback" class="quiz-feedback" role="status" aria-live="polite">'+(done?'Mastered. Your score was 100%.':(isCurrent?'Choose an answer. You need 100% to master today\'s lesson.':'This lesson is locked until it becomes your scheduled lesson.'))+'</div><p class="notice">'+(done?'You have already mastered this lesson.':isCurrent?'You can retry if you need more practice. Passing unlocks the next lesson tomorrow, never today.':'Only your current daily lesson can be attempted.')+'</p><div class="lesson-nav"><button type="button" '+(idx===0?'disabled':'')+' onclick="goToLesson('+Math.max(0,idx-1)+')">← Previous lesson</button></div><p class="notice">Progress and scores are saved in this browser on this device. They are not yet connected to a teacher account or cloud learner record.</p>';
 }
 function saveJournal(idx){const value=document.getElementById("dailyResponse").value.trim();if(value.length<15){document.getElementById("journalFeedback").textContent="Please write at least a short sentence (15 characters) before saving.";return;}saveDailyResponse(idx,value);document.getElementById("journalFeedback").textContent="Your reflection has been saved on this device.";}
-function completeDailyLesson(idx){const value=document.getElementById("dailyResponse").value.trim();if(value.length<15){document.getElementById("journalFeedback").textContent="Add a short reflection of at least 15 characters before completing this lesson.";return;}saveDailyResponse(idx,value);completedDays.add(idx);localStorage.setItem("techrise-days",JSON.stringify([...completedDays]));document.getElementById("journalFeedback").textContent="Lesson completed and reflection saved on this device. Great work!";refresh();renderWeek();}
+function completeDailyLesson(idx){const value=document.getElementById("dailyResponse").value.trim();if(value.length<15){document.getElementById("journalFeedback").textContent="Write at least one thoughtful sentence before saving your reflection.";return;}saveDailyResponse(idx,value);document.getElementById("journalFeedback").textContent="Your classroom reflection is saved. Complete the scored understanding check to master the lesson.";}
 
 function checkDay(choice){
  const q=dayChecks[activeWeek],idx=activeWeek*7+activeDay,feedback=document.getElementById("quizFeedback");
- if(choice===q[5]){completedDays.add(idx);localStorage.setItem("techrise-days",JSON.stringify([...completedDays]));feedback.innerHTML='<div class="quiz-feedback"><b>Well done!</b> You demonstrated the key idea. Day '+(activeDay+1)+' is now complete.</div>';refresh();setTimeout(()=>renderWeek(),450);}
- else{feedback.innerHTML='<div class="quiz-feedback"><b>Not quite yet.</b> Review the learning guide, ask the tutor for another explanation, and try again.</div>';}
+ if(idx!==nextRequiredIndex()){feedback.textContent="Only your current scheduled lesson can be assessed.";return;}
+ if(completedDays.has(idx)){feedback.textContent="You have already mastered this lesson. Your next lesson unlocks tomorrow.";return;}
+ if(choice===q[5]){
+  completedDays.add(idx);mastery.lastPassedDate=localDateKey();saveMastery();
+  feedback.innerHTML='<b>Score: 100% · Passed!</b> Excellent work. You have mastered today\'s lesson. Your next lesson unlocks tomorrow.';
+  refresh();renderWeek();
+ }else{
+  feedback.innerHTML='<b>Score: 0% · Not passed yet.</b> That is okay. Re-read the lesson, try the activity, ask the Study Helper, then try the check again. You will stay on this lesson until you pass.';
+ }
 }
 function appendMessage(message,who){const node=document.createElement("div");node.className="chat-msg "+(who||"");node.textContent=message;const box=document.getElementById("chatMessages");box.appendChild(node);box.scrollTop=box.scrollHeight;}
 const conversationKey="techrise-study-helper-v1";

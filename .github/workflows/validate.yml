@@ -73,14 +73,17 @@ jobs:
           node --check /tmp/techrise-showcase.js
           node --check /tmp/techrise-moderator.js
           node --check worker/src/index.js
-      - name: Verify site links and offline Study Helper
+      - name: Verify independent learning spaces
         run: |
           grep -q 'href="community-challenge.html"' index.html
           grep -q 'href="project-showcase.html"' index.html
           grep -q 'href="skills-check.html"' index.html
           grep -q 'href="curriculum.html"' index.html
           grep -q 'href="tutor-v2.html"' index.html
+          grep -q 'href="help.html"' index.html
           test -f curriculum.html
+          test -f tutor-v2.html
+          test -f help.html
           test -f coding-lab.html
           grep -q 'href="coding-lab.html"' index.html
           grep -q 'id="previewFrame"' coding-lab.html
@@ -114,24 +117,23 @@ jobs:
           grep -q 'student_projects' project-showcase.html
           grep -q 'student_project_reports' project-showcase.html
           test -f supabase/migrations/202612230001_student_project_showcase.sql
-          grep -q 'id="learning-lab"' curriculum.html
-          grep -q 'id="labFrame"' curriculum.html
-          grep -q 'id="labCheck"' curriculum.html
-          grep -q 'id="labDownload"' curriculum.html
-          grep -q 'id="study-helper"' curriculum.html
+          ! grep -q 'id="learning-lab"' curriculum.html
+          ! grep -q 'id="study-helper"' curriculum.html
+          grep -q 'id="classroomChatForm"' curriculum.html
+          grep -q 'function sendClassroomResponse' curriculum.html
           grep -q 'id="lessonSearch"' curriculum.html
           grep -q 'function searchLessons' curriculum.html
           grep -q 'function resumeLearning' curriculum.html
           grep -q 'function goToLesson' curriculum.html
-          grep -q 'function askTutorPrompt' curriculum.html
-          grep -q "Offline Study Helper" curriculum.html
-          ! grep -q "techrise-ai-tutor.altigoalt.workers.dev" curriculum.html
+          grep -q 'techrise-ai-tutor.altigoalt.workers.dev/api/tutor' curriculum.html
+          grep -q 'AI Tutor' tutor-v2.html
+          grep -q 'TechRise Help' help.html
           grep -q 'value="timer"' coding-lab.html
           grep -q 'value="finder"' coding-lab.html
           grep -q 'value="contrast"' coding-lab.html
           grep -q 'getContrastRatio' coding-lab.html
           grep -q 'setInterval' coding-lab.html
-          echo "Site links, lesson search/resume/navigation, offline Study Helper and six Interactive Learning Lab starters checks passed."
+          echo "Independent learning spaces, classroom chat, TechRise Help, and Coding Lab checks passed."
 
       - name: Verify Netlify configuration
         run: |

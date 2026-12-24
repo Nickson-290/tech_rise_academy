@@ -98,7 +98,12 @@ jobs:
           grep -q 'id="study-helper"' index.html
           grep -q "Offline Study Helper" index.html
           ! grep -q "techrise-ai-tutor.altigoalt.workers.dev" index.html
-          echo "Site links, offline Study Helper and Interactive Learning Lab checks passed."
+          grep -q 'value="focus"' index.html
+          grep -q 'value="resource"' index.html
+          grep -q 'value="contrast"' index.html
+          grep -q 'getContrastRatio' index.html
+          grep -q 'setInterval' index.html
+          echo "Site links, offline Study Helper and six Interactive Learning Lab starters checks passed."
 
       - name: Verify Netlify configuration
         run: |

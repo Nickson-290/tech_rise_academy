@@ -39,7 +39,7 @@ Before recording, optionally open `skills-check.html` and show the baseline/foll
 
 ### 2:30–2:55 — Technology, honesty and close
 
-“The platform uses HTML, CSS and JavaScript for the learning experience, Supabase for the moderated student project community, and a separate server-side Worker for the optional Gemini AI Tutor. Learning progress and lesson reflections remain in the learner's browser; they are not cloud-synchronised. Email sign-in depends on production SMTP setup, and I will only demonstrate the AI Tutor if the live connection is verified. TechRise is built around one idea: learn something, build something, and use it to help someone. Thank you.”
+“The platform uses HTML, CSS and JavaScript for the learning experience, Supabase for the moderated student project community, and includes a private before-and-after Digital Skills Check. That check is informal and not a validated assessment. Learning progress and lesson reflections remain in the learner's browser; they are not cloud-synchronised. Email sign-in depends on production SMTP setup, and I will only demonstrate the AI Tutor if the live connection is verified. TechRise is built around one idea: learn something, build something, and use it to help someone. Thank you.”
 
 ## Recording run-of-show
 

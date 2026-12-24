@@ -78,17 +78,31 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
 .lesson-visual svg{display:block;width:100%;height:auto;max-height:230px}
 .lesson-visual svg text{font-family:Arial,sans-serif;font-size:13px;fill:#25213b;font-weight:700}
 .teacher-question{background:#fff8e8;border:1px solid #f0dfb5;border-radius:14px;padding:16px}
-.classroom-chat{background:#f8f7ff;border:1px solid #dcd5f1;border-radius:17px}
-.classroom-messages{display:flex;flex-direction:column;gap:10px;max-height:310px;overflow:auto;padding:14px;margin:14px 0;background:#fff;border:1px solid var(--line);border-radius:13px}
-.classroom-message{max-width:90%;padding:11px 13px;border-radius:13px;background:#eee9fb;white-space:pre-wrap;overflow-wrap:anywhere}
-.classroom-message.student{align-self:flex-end;background:#303a72;color:#fff}
-.classroom-message.teacher{align-self:flex-start}
-.classroom-chat-form label{display:block;font-weight:800;margin:8px 0}
-.classroom-chat-form textarea{width:100%;resize:vertical;min-height:82px;padding:12px;border:1px solid #cfc8e2;border-radius:11px;font:inherit}
-.classroom-chat-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.classroom-chat-actions .notice{margin:0}
-.classroom-chat-form button:disabled{opacity:.6;cursor:wait}
-.ready-panel{background:#f0f8f4;border:1px solid #cfe8d8;border-radius:16px;padding:18px;margin-top:16px}
+.classroom-chat{background:#fff;border:1px solid #ded9ef;border-radius:20px;padding:0;overflow:hidden;box-shadow:0 10px 32px rgba(39,48,95,.07)}
+.chat-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:22px 22px 15px;background:linear-gradient(135deg,#f7f4ff,#fff)}
+.chat-heading h3{margin:4px 0 5px;font-size:1.25rem}.chat-heading p{margin:0;color:var(--muted);max-width:60ch}
+.chat-online{white-space:nowrap;font-size:.78rem;font-weight:750;color:#28734e;background:#eaf7ef;border-radius:30px;padding:6px 10px}
+.chat-online i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#27a765;margin-right:5px}
+.chat-context{padding:10px 22px;background:#f8f7fc;border-block:1px solid var(--line);font-size:.86rem;color:var(--muted)}
+.chat-context b{color:var(--ink)}.classroom-messages{display:flex;flex-direction:column;gap:15px;min-height:260px;max-height:470px;overflow-y:auto;padding:22px;background:#fff;scroll-behavior:smooth}
+.classroom-message{max-width:min(88%,680px);padding:13px 16px;border-radius:18px;background:#f1eff8;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+.classroom-message.student{align-self:flex-end;background:#303a72;color:#fff;border-bottom-right-radius:5px}
+.classroom-message.teacher{align-self:flex-start;background:#f2f0f8;color:var(--ink);border-bottom-left-radius:5px}
+.classroom-message strong{font-weight:800}
+.chat-suggestions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 18px 14px}
+.chat-suggestions span{font-size:.8rem;color:var(--muted);font-weight:700}
+.chat-suggestions button{border:1px solid #dcd6ed;background:#fff;color:#494276;border-radius:22px;padding:7px 11px;font:inherit;font-size:.78rem;cursor:pointer}
+.chat-suggestions button:hover{background:#f1edff}
+.classroom-chat-form{margin:0 16px 10px;padding:10px;border:1px solid #d8d3e6;border-radius:17px;background:#fff;box-shadow:0 3px 14px rgba(39,48,95,.05)}
+.classroom-chat-form textarea{display:block;width:100%;resize:vertical;min-height:48px;max-height:150px;padding:8px;border:0;outline:none;font:inherit;background:transparent}
+.classroom-chat-form textarea:focus{outline:none}
+.classroom-chat-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 3px 2px}
+.chat-input-hint{font-size:.75rem;color:var(--muted)}
+.chat-send{border:0;border-radius:12px;background:var(--navy);color:#fff;padding:9px 16px;font:inherit;font-weight:750;cursor:pointer}
+.chat-send:disabled{opacity:.55;cursor:wait}
+.classroom-chat>.notice{padding:0 20px 12px;margin:0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:600px){.chat-heading{padding:17px;flex-direction:column}.classroom-messages{padding:15px;min-height:220px;max-height:400px}.classroom-message{max-width:94%}.chat-context{padding:9px 16px}.chat-suggestions{padding:0 12px 12px}.classroom-chat-form{margin-inline:10px}.chat-input-hint{font-size:.68rem}}.ready-panel{background:#f0f8f4;border:1px solid #cfe8d8;border-radius:16px;padding:18px;margin-top:16px}
 .ready-panel p{line-height:1.65}
 .quiz-start{background:var(--purple);color:#fff;border:0;border-radius:11px;padding:13px 18px;font:inherit;font-weight:800;cursor:pointer}
 .quiz-start:hover{filter:brightness(.94)}
@@ -442,13 +456,18 @@ function renderDay(){
  ${lessonVisual(activeWeek)}
  <section class="lesson-step"><h3>2. Let’s work through an example together</h3><p>${example}</p><p><b>Pause and think:</b> What is happening first? What happens next? Can you explain why?</p></section>
  <section class="lesson-step"><h3>3. Your classroom activity</h3><p>${guide[1]}</p><p>Try the activity yourself. If you get stuck, ask your teacher below for another explanation or example.</p></section>
- <section class="classroom-chat lesson-step"><div class="teacher-label">LIVE CLASSROOM CONVERSATION</div><h3>4. Talk with your teacher</h3>
- <p>Do not wait until the end of the lesson. Answer the teacher’s question, ask something you do not understand, or explain what you have tried. Your AI teacher can respond and guide you.</p>
- <div id="classroomMessages" class="classroom-messages" role="log" aria-live="polite"></div>
- <form id="classroomChatForm" class="classroom-chat-form"><label for="classroomReplyInput">Your message to the teacher</label>
- <textarea id="classroomReplyInput" rows="3" maxlength="2000" placeholder="Type your answer or ask your teacher a question…"></textarea>
- <div class="classroom-chat-actions"><span class="notice">Your lesson conversation is saved in this browser.</span><button class="btn" id="classroomSendButton" type="submit">Send to teacher</button></div>
- <p id="classroomChatStatus" class="notice" role="status" aria-live="polite">Your teacher is ready to hear from you.</p></form></section>
+ <section class="classroom-chat lesson-step">
+ <div class="chat-heading"><div><div class="teacher-label">YOUR PERSONAL AI TEACHER</div><h3>Let’s talk about today’s lesson</h3><p>Ask anything, explain your thinking, or ask for another example. Your teacher knows which day you are studying.</p></div><span class="chat-online"><i></i> Ready to help</span></div>
+ <div class="chat-context"><b>Today’s topic:</b> ${topic} <span>· Week ${activeWeek+1}, Day ${d+1}</span></div>
+ <div id="classroomMessages" class="classroom-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+ <div id="classroomSuggestions" class="chat-suggestions"><span>Try asking:</span><button type="button" data-chat-prompt="Explain today’s lesson in simpler words.">Explain simply</button><button type="button" data-chat-prompt="Give me another real-life example of today’s topic.">Give me an example</button><button type="button" data-chat-prompt="Ask me one practice question about today’s lesson.">Practice with me</button></div>
+ <form id="classroomChatForm" class="classroom-chat-form">
+ <label class="sr-only" for="classroomReplyInput">Message your AI teacher</label>
+ <textarea id="classroomReplyInput" rows="2" maxlength="2000" placeholder="Message your AI teacher…" aria-label="Message your AI teacher"></textarea>
+ <div class="classroom-chat-actions"><span class="chat-input-hint">Enter to send · Shift + Enter for a new line</span><button class="chat-send" id="classroomSendButton" type="submit" aria-label="Send message">Send <span aria-hidden="true">➤</span></button></div>
+ </form>
+ <p id="classroomChatStatus" class="notice" role="status" aria-live="polite">Your conversation is saved on this device for this lesson.</p>
+ </section>
  <section class="teacher-question"><h3>5. Write down what you understood</h3><p>${dailyPrompts[activeWeek][d]}</p>
  <textarea id="dailyResponse" rows="4" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit" placeholder="Summarise what you learned in your own words…">${safePrior}</textarea>
  <div class="actions"><button class="btn alt" onclick="saveJournal(${idx})">Save my learning reflection</button><a class="btn alt" href="#study-helper">Open Study Helper</a></div>
@@ -475,8 +494,9 @@ function addClassroomMessage(message,role){
 }
 function renderClassroomConversation(){
  const key=classroomThreadKey(),history=classroomConversations[key]||[];
- if(!history.length){addClassroomMessage("Hello! I’m your TechRise AI teacher. I’m listening. Tell me what you think about today’s question, or ask me to explain something again.","teacher");return;}
+ if(!history.length){addClassroomMessage("Hi! I’m your AI teacher for today’s lesson. 😊\n\nI’m here with you while you learn. You can ask me anything about “"+dayTitles[activeWeek][activeDay]+"”. If something is confusing, tell me which part and I’ll explain it another way. We can work through examples together, one step at a time.","teacher");return;}
  history.forEach(item=>addClassroomMessage(item.content,item.role==="user"?"student":"teacher"));
+ const suggestions=document.getElementById("classroomSuggestions");if(suggestions)suggestions.hidden=true;
 }
 async function sendClassroomResponse(message){
  const key=classroomThreadKey(),box=document.getElementById("classroomMessages"),status=document.getElementById("classroomChatStatus"),button=document.getElementById("classroomSendButton");
@@ -494,6 +514,14 @@ async function sendClassroomResponse(message){
  }catch(error){pending.remove();addClassroomMessage("I could not connect to the AI teacher just now. Your message is saved. Please try again, or use the Study Helper while the connection is restored.","teacher");status.textContent=error.message;}
  finally{button.disabled=false;button.textContent="Send to teacher";}
 }
+document.addEventListener("click",event=>{
+ const prompt=event.target.closest("[data-chat-prompt]");if(!prompt)return;
+ const input=document.getElementById("classroomReplyInput");if(!input)return;
+ input.value=prompt.getAttribute("data-chat-prompt");input.focus();
+});
+document.addEventListener("keydown",event=>{
+ if(event.target&&event.target.id==="classroomReplyInput"&&event.key==="Enter"&&!event.shiftKey){event.preventDefault();const form=document.getElementById("classroomChatForm");if(form)form.requestSubmit();}
+});
 document.addEventListener("submit",event=>{
  if(event.target&&event.target.id==="classroomChatForm"){
   event.preventDefault();const input=document.getElementById("classroomReplyInput"),message=input.value.trim();

@@ -154,3 +154,7 @@ The final pitch outline, five-slide structure, rubric alignment and likely judge
 ## AI Tutor deployment
 
 The AI Tutor Worker is deployed separately from the website. See [worker/DEPLOY.md](worker/DEPLOY.md) for one-time GitHub Actions secrets, automatic deployment and production verification. Never commit the Gemini API key.
+
+## Completion certificate
+
+Open [certificate.html](certificate.html) from the homepage's Certificates link. The page reads the learner's `techrise-days` completion record from the same browser and unlocks a print-ready A4 landscape certificate after all 84 sessions are marked complete. Learners enter the name to print and use the browser print dialog to print or save as PDF. This is currently a self-generated certificate based on browser-local progress; it is not independently verified, an accredited qualification, or transferable between devices. A verified certificate system would require authenticated learner accounts and server-side completion records plus an authorised issuer review.

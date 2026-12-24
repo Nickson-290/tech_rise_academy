@@ -41,6 +41,10 @@ Before recording, optionally open `skills-check.html` and show the baseline/foll
 
 “The platform uses HTML, CSS and JavaScript for the learning experience, Supabase for the moderated student project community, and includes a private before-and-after Digital Skills Check. That check is informal and not a validated assessment. Learning progress and lesson reflections remain in the learner's browser; they are not cloud-synchronised. Email sign-in depends on production SMTP setup, and I will only demonstrate the AI Tutor if the live connection is verified. TechRise is built around one idea: learn something, build something, and use it to help someone. Thank you.”
 
+## Real beginner testing (before recording)
+
+Invite a small group of genuine beginners to try the public site. For anyone under 18, ask a parent or guardian to review and agree before feedback is submitted. Ask each tester to complete one lesson, edit the Coding Lab profile-card starter and run the preview, then submit the anonymous [Learner Pilot](learner-pilot.html) form if they choose. Do not collect names, school names, emails or phone numbers in the feedback. Do not coach testers toward positive answers. Record only the actual response count and real observations. The moderator dashboard keeps feedback private; quote a comment publicly only when its separate anonymous-quote permission is true. If no one has tested the site yet, say so—never invent participants, quotes or results.
+
 ## Recording run-of-show
 
 - [ ] Record in a quiet, well-lit place; capture the actual browser at readable zoom.

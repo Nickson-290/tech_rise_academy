@@ -62,6 +62,35 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
 .lab-task p{margin:5px 0;color:var(--muted)}
 @media(max-width:760px){.lab-grid{grid-template-columns:1fr}.lab-preview iframe{height:320px}}
 
+
+/* Easier access, lesson search and mobile shortcuts */
+.top{position:sticky;top:0;z-index:40;background:rgba(245,242,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid #e5e0f188}
+.nav{flex-wrap:wrap;align-items:center}
+.learning-tools{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.6fr);gap:14px;margin:20px 0 16px}
+.learning-search,.resume-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.learning-search label{display:block;font-weight:800;margin-bottom:7px}
+.learning-search input{width:100%;min-height:48px;border:1px solid #cfc8e2;border-radius:11px;padding:11px 13px;font:inherit}
+.search-results{display:grid;gap:8px;margin-top:10px}
+.search-result{display:block;width:100%;text-align:left;background:#faf9ff;border:1px solid var(--line);border-radius:11px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
+.search-result:hover,.search-result:focus-visible{border-color:var(--purple);background:#f0ebff}
+.resume-card p{margin:5px 0 12px;color:var(--muted);font-size:.9rem}
+.resume-card strong{display:block}
+.lesson-nav{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+.lesson-nav button,.tutor-prompts button{border:1px solid var(--line);background:#fff;color:var(--navy);padding:10px 13px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.lesson-nav button:disabled{opacity:.45;cursor:not-allowed}
+.lesson-example{background:#f7f5fc;border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.tutor-prompts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mobile-quick{display:none}
+@media(max-width:760px){
+ .top{display:block;padding:12px 0}
+ .nav{display:flex;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:10px 0 5px;scrollbar-width:thin}
+ .learning-tools{grid-template-columns:1fr}
+ .mobile-quick{position:fixed;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;left:10px;right:10px;bottom:10px;z-index:50;padding:8px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px #20244730}
+ .mobile-quick a{display:block;text-align:center;text-decoration:none;background:#f2effb;color:var(--navy);border-radius:10px;padding:10px 4px;font-size:.84rem;font-weight:800}
+ body{padding-bottom:78px}
+}
+@media(prefers-reduced-motion:reduce){.top{backdrop-filter:none}}
+
 </style>
 </head>
 <body><a class="skip-link" href="#home">Skip to main content</a><div class="wrap">
@@ -69,7 +98,20 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
 <main id="home">
 <section class="hero"><div><div class="eyebrow">A launchpad for the next generation of creators</div><h1>Don’t just use technology.<br><span style="color:#6556a8">Rise by building it.</span></h1><p>TechRise Academy turns curious beginners into confident creators. Learn practical digital skills, experiment in a real coding lab, solve problems around you and share projects you can be proud of.</p><div class="actions"><a class="btn" href="#curriculum">Start learning free</a><a class="btn alt" href="#learning-lab">Build in the Coding Lab</a><a class="btn alt" href="project-showcase.html">See student creations</a><a class="btn alt" href="learner-pilot.html">Test TechRise & give feedback</a></div><div class="hero-proof"><span>Beginner-friendly</span><span>84 guided sessions</span><span>Build as you learn</span></div></div><div class="visual" aria-label="The TechRise learning method: learn, build, test and share"><div><div class="visual-kicker">THE TECHRISE METHOD</div><div class="big">Ideas into<br><span>impact.</span></div><p class="visual-copy">A clear path from your first lesson to a project that helps someone.</p></div><div class="visual-steps"><div><b>01</b><span>Learn</span></div><div><b>02</b><span>Build</span></div><div><b>03</b><span>Test</span></div><div><b>04</b><span>Share</span></div></div></div></section>
 <section class="stats"><div class="stat"><b>12</b><span>guided learning weeks</span></div><div class="stat"><b>84</b><span>daily learning sessions</span></div><div class="stat"><b>1 goal</b><span>help you start creating</span></div></section>
-<section class="pathway" aria-labelledby="pathwayTitle"><div class="eyebrow">From first lesson to real-world action</div><h2 id="pathwayTitle">Don't just learn technology. Use it to solve something.</h2><p>TechRise connects beginner-friendly lessons to a practical project journey. Learners practise skills, build a prototype, listen to feedback and explain what changed.</p><div class="pathway-grid"><div class="pathway-step"><b>01 · Learn</b><span>Follow daily lessons and build digital confidence at your own pace.</span></div><div class="pathway-step"><b>02 · Build</b><span>Experiment in the browser-based Coding Lab and make a working prototype.</span></div><div class="pathway-step"><b>03 · Test</b><span>Use the Community Challenge to define a problem and collect honest feedback.</span></div><div class="pathway-step"><b>04 · Share</b><span>Publish a reviewed project story and learn from other student creators.</span></div></div></section><section class="stat" style="margin:22px 0 38px"><b>See your skills grow</b><span>Take a short digital-skills check before and after your learning journey. Compare your scores privately on this device and export an honest learning record.</span><div class="actions"><a class="btn" href="skills-check.html">Take the Skills Check</a></div></section><section id="curriculum"><div class="section-head"><div><div class="eyebrow">Your learning path</div><h2>The 12-week curriculum</h2></div><p>Follow seven guided daily lessons in each week. Write a short reflection to record your progress.</p></div><div id="progressText">0 of 84 days completed</div><div class="progress"><div id="progressBar"></div></div><div class="grid" id="weeks"></div><article class="daily-panel" id="dailyPanel" aria-live="polite"></article></section>
+<section class="pathway" aria-labelledby="pathwayTitle"><div class="eyebrow">From first lesson to real-world action</div><h2 id="pathwayTitle">Don't just learn technology. Use it to solve something.</h2><p>TechRise connects beginner-friendly lessons to a practical project journey. Learners practise skills, build a prototype, listen to feedback and explain what changed.</p><div class="pathway-grid"><div class="pathway-step"><b>01 · Learn</b><span>Follow daily lessons and build digital confidence at your own pace.</span></div><div class="pathway-step"><b>02 · Build</b><span>Experiment in the browser-based Coding Lab and make a working prototype.</span></div><div class="pathway-step"><b>03 · Test</b><span>Use the Community Challenge to define a problem and collect honest feedback.</span></div><div class="pathway-step"><b>04 · Share</b><span>Publish a reviewed project story and learn from other student creators.</span></div></div></section><section class="stat" style="margin:22px 0 38px"><b>See your skills grow</b><span>Take a short digital-skills check before and after your learning journey. Compare your scores privately on this device and export an honest learning record.</span><div class="actions"><a class="btn" href="skills-check.html">Take the Skills Check</a></div></section><section class="learning-tools" aria-label="Find and continue lessons">
+ <div class="learning-search">
+  <label for="lessonSearch">Find a lesson or topic</label>
+  <input id="lessonSearch" type="search" placeholder="Try “passwords”, “HTML” or “AI”..." autocomplete="off" aria-describedby="searchHelp">
+  <div id="searchHelp" class="notice">Search across all 84 daily lessons. Choose a result to open it directly.</div>
+  <div id="lessonSearchResults" class="search-results" aria-live="polite"></div>
+ </div>
+ <div class="resume-card">
+  <strong>Pick up where you left off</strong>
+  <p id="resumeDescription">Your learning progress is saved on this device. Continue your last lesson or start the next unfinished day.</p>
+  <button class="btn" type="button" onclick="resumeLearning()">Continue learning</button>
+ </div>
+</section>
+<section id="curriculum"><div class="section-head"><div><div class="eyebrow">Your learning path</div><h2>The 12-week curriculum</h2></div><p>Follow seven guided daily lessons in each week. Write a short reflection to record your progress.</p></div><div id="progressText">0 of 84 days completed</div><div class="progress"><div id="progressBar"></div></div><div class="grid" id="weeks"></div><article class="daily-panel" id="dailyPanel" aria-live="polite"></article></section>
 <section id="about" style="margin-top:54px"><div class="eyebrow">Why TechRise exists</div><div class="section-head"><h2>Opportunity should have no postcode.</h2><p>We believe where a young person lives should not determine what they can learn, build or become.</p></div><div class="stat"><b>Our mission</b><span>To make technology learning more accessible by giving beginners a clear starting point, a structured path and the confidence to explore the digital world.</span></div></section>
 <section class="stat" style="margin-top:24px"><b>Ready to create something useful?</b><span>Turn what you learn into a real project for your school or community. Plan a problem, build a prototype, test it and prepare a showcase.</span><div class="actions"><a class="btn" href="community-challenge.html">Open the Community Challenge</a></div></section>
 
@@ -95,7 +137,7 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
 <section class="tutor-section" id="study-helper">
  <div class="eyebrow">Your learning companion</div><div class="section-head"><div><h2>TechRise Study Helper</h2><p>Get instant, private study guidance without an account, API key or external AI service.</p></div></div>
  <div class="tutor-shell">
-  <div class="tutor-intro"><h3>Learn at your own pace.</h3><p>The Study Helper works directly in your browser. Ask for a simpler explanation, an example, a practice question or a next step for the lesson you are studying.</p><p><b>Private by design:</b> your question stays on this device. This is an offline study aid, not a generative AI chatbot.</p></div>
+  <div class="tutor-intro"><h3>Learn at your own pace.</h3><p>The Study Helper works directly in your browser. Ask for a simpler explanation, an example, a practice question or a next step for the lesson you are studying.</p><p><b>Private by design:</b> your question stays on this device. This is an offline study aid, not a generative AI chatbot.</p><div class="tutor-prompts" aria-label="Suggested tutor questions"><button type="button" onclick="askTutorPrompt('Explain this lesson more simply')">Explain simply</button><button type="button" onclick="askTutorPrompt('Give me a real-life example')">Give an example</button><button type="button" onclick="askTutorPrompt('Give me a practice question')">Practice question</button></div></div>
   <div class="chat-box"><div class="chat-messages" id="chatMessages" aria-live="polite"><div class="chat-msg">Hello! I'm the TechRise Study Helper. Choose a lesson, then ask me to explain a topic, give an example or create a practice question.</div></div>
    <form class="chat-form" id="chatForm"><input id="chatInput" aria-label="Ask the TechRise Study Helper" placeholder="Ask about your current lesson..." autocomplete="off"><button type="submit">Ask</button></form>
   </div>
@@ -107,6 +149,7 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
  <div class="actions"><a class="btn" href="certificate.html">View certificate eligibility</a></div>
  <p class="notice">Certificates are generated from learning progress saved in this browser and are not independently verified or an accredited qualification.</p>
 </section>
+<nav class="mobile-quick" aria-label="Quick access"><a href="#curriculum">Learn</a><a href="#study-helper">Tutor</a><a href="#learning-lab">Build</a></nav>
 </main>
 <footer class="foot"><b>TechRise Academy</b><br>Learn Technology. Build Your Future.<div class="notice">Learning progress, reflections and Study Helper conversations stay in this browser on this device.</div></footer>
 </div>
@@ -165,15 +208,36 @@ function refresh(){
  document.getElementById("progressBar").style.width=(completedDays.size/84*100)+"%";
 }
 function openWeek(i){
- activeWeek=i;activeDay=0;const panel=document.getElementById("dailyPanel");panel.classList.add("show");
+ activeWeek=i;activeDay=0;localStorage.setItem("techrise-last-lesson",JSON.stringify({week:i,day:0}));const panel=document.getElementById("dailyPanel");panel.classList.add("show");
  renderWeek();panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
+
+function openLessonResult(week,day){openWeek(week);openDay(day);document.getElementById("dailyPanel").scrollIntoView({behavior:"smooth",block:"start"});}
+function goToLesson(index){const week=Math.floor(index/7),day=index%7;openWeek(week);openDay(day);document.getElementById("dayContent").scrollIntoView({behavior:"smooth",block:"start"});}
+function resumeLearning(){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem("techrise-last-lesson")||"null")}catch{}
+ if(saved&&Number.isInteger(saved.week)&&Number.isInteger(saved.day)&&saved.week>=0&&saved.week<12&&saved.day>=0&&saved.day<7){openWeek(saved.week);openDay(saved.day);}
+ else{let next=0;while(next<84&&completedDays.has(next))next++;if(next>=84)next=83;openWeek(Math.floor(next/7));openDay(next%7);}
+ document.getElementById("dailyPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function searchLessons(){
+ const input=document.getElementById("lessonSearch"),results=document.getElementById("lessonSearchResults");
+ const q=input.value.trim().toLowerCase();if(!q){results.innerHTML="";return;}
+ const matches=[];
+ for(let w=0;w<12;w++)for(let d=0;d<7;d++){
+  const text=[curriculum[w][0],curriculum[w][1],dayTitles[w][d],dailyGuides[w][d][0],dailyGuides[w][d][1],dailyPrompts[w][d]].join(" ").toLowerCase();
+  if(text.includes(q))matches.push({w,d,title:dayTitles[w][d]});
+ }
+ results.innerHTML=matches.length?matches.slice(0,8).map(m=>'<button class="search-result" type="button" onclick="openLessonResult('+m.w+','+m.d+')"><b>Week '+(m.w+1)+' · Day '+(m.d+1)+'</b> — '+m.title+'</button>').join(""):'<p class="notice">No matching lesson yet. Try a broader word such as “web”, “safety” or “coding”.</p>';
+}
+document.getElementById("lessonSearch").addEventListener("input",searchLessons);
+
 function renderWeek(){
  const w=curriculum[activeWeek],panel=document.getElementById("dailyPanel");
  panel.innerHTML='<div class="eyebrow">WEEK '+(activeWeek+1)+' • SEVEN DAILY LESSONS</div><h2>'+w[0]+'</h2><p>'+w[1]+'</p><div class="day-grid">'+dayTitles[activeWeek].map((t,d)=>'<button class="day-card '+(completedDays.has(activeWeek*7+d)?'done ':'')+(d===activeDay?'active':'')+'" onclick="openDay('+d+')"><small>DAY '+(d+1)+(completedDays.has(activeWeek*7+d)?' • COMPLETE':'')+'</small><b>'+t+'</b><span class="notice">'+(completedDays.has(activeWeek*7+d)?'Reflection saved':'Open daily lesson')+'</span></button>').join("")+'</div><div id="dayContent" class="day-content"></div>';
  renderDay();
 }
-function openDay(d){activeDay=d;renderWeek();}
+function openDay(d){activeDay=d;localStorage.setItem("techrise-last-lesson",JSON.stringify({week:activeWeek,day:d}));renderWeek();}
 const dailyGuides=[
 [
 ["A computer follows a cycle: input, processing, output and storage.","Draw the cycle for a student typing and saving an assignment."],
@@ -303,7 +367,10 @@ function saveDailyResponse(idx,value){savedResponses[idx]=value;localStorage.set
 function renderDay(){
  const w=curriculum[activeWeek],d=activeDay,idx=activeWeek*7+d,guide=dailyGuides[activeWeek][d],container=document.getElementById("dayContent");
  const prior=savedResponses[idx]||"";
- container.innerHTML='<div class="eyebrow">DAY '+(d+1)+' • LEARNING GUIDE</div><h2>'+dayTitles[activeWeek][d]+'</h2><p><b>Today you will learn:</b> '+guide[0]+'</p><div class="callout"><b>Understand it:</b> '+guide[0]+' Try explaining the idea aloud, then connect it to something you have seen at home, in school or in your community.</div><h3>Put it into practice</h3><p>'+guide[1]+'</p><h3>Show what you understood</h3><p>'+dailyPrompts[activeWeek][d]+'</p><textarea id="dailyResponse" rows="4" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit" placeholder="Write your answer here...">'+prior.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</textarea><div class="actions"><button class="btn alt" onclick="saveJournal('+idx+')">Save my answer</button><button class="btn" onclick="completeDailyLesson('+idx+')">'+(completedDays.has(idx)?"Update completed lesson":"Mark day complete")+'</button></div><div id="journalFeedback" class="notice" aria-live="polite">'+(completedDays.has(idx)?"This day is marked complete on this device.":"Write a short answer and save it before marking the lesson complete.")+'</div><p class="notice">Your written reflection and completion status are saved in this browser only. They are not submitted to a teacher or stored in a cloud account.</p>';
+ const safePrior=prior.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+ const example=curriculum[activeWeek][4]||"Connect this idea to something you already use in everyday life.";
+ const previousDisabled=idx===0?"disabled":"",nextDisabled=idx===83?"disabled":"";
+ container.innerHTML='<div class="eyebrow">WEEK '+(activeWeek+1)+' • DAY '+(d+1)+' OF 84</div><h2>'+dayTitles[activeWeek][d]+'</h2><p><b>Lesson goal:</b> '+curriculum[activeWeek][1]+'</p><div class="callout"><b>Learn the idea:</b> '+guide[0]+'</div><div class="lesson-example"><b>Everyday example</b><p>'+example+'</p></div><h3>Try it yourself</h3><p>'+guide[1]+'</p><h3>Check your understanding</h3><p>'+dailyPrompts[activeWeek][d]+'</p><p class="notice">Tip: explain the idea in your own words. If it feels difficult, ask the Study Helper for a simpler explanation or another example.</p><textarea id="dailyResponse" rows="4" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit" placeholder="Write what you understood, what you tried, or a question you still have...">'+safePrior+'</textarea><div class="actions"><button class="btn alt" onclick="saveJournal('+idx+')">Save my answer</button><button class="btn" onclick="completeDailyLesson('+idx+')">'+(completedDays.has(idx)?"Update completed lesson":"Mark day complete")+'</button><a class="btn alt" href="#study-helper">Ask the tutor</a></div><div id="journalFeedback" class="notice" aria-live="polite">'+(completedDays.has(idx)?"This day is marked complete on this device.":"Write a short answer and save it before marking the lesson complete.")+'</div><div class="lesson-nav"><button type="button" '+previousDisabled+' onclick="goToLesson('+Math.max(0,idx-1)+')">← Previous lesson</button><button type="button" '+nextDisabled+' onclick="goToLesson('+Math.min(83,idx+1)+')">Next lesson →</button></div><p class="notice">Your reflection and completion status are saved in this browser only. They are not submitted to a teacher or stored in a cloud account.</p>';
 }
 function saveJournal(idx){const value=document.getElementById("dailyResponse").value.trim();if(value.length<15){document.getElementById("journalFeedback").textContent="Please write at least a short sentence (15 characters) before saving.";return;}saveDailyResponse(idx,value);document.getElementById("journalFeedback").textContent="Your reflection has been saved on this device.";}
 function completeDailyLesson(idx){const value=document.getElementById("dailyResponse").value.trim();if(value.length<15){document.getElementById("journalFeedback").textContent="Add a short reflection of at least 15 characters before completing this lesson.";return;}saveDailyResponse(idx,value);completedDays.add(idx);localStorage.setItem("techrise-days",JSON.stringify([...completedDays]));document.getElementById("journalFeedback").textContent="Lesson completed and reflection saved on this device. Great work!";refresh();renderWeek();}
@@ -333,6 +400,7 @@ function createStudyReply(message){
  return "I can help you study Week "+ctx.week+", Day "+ctx.day+" — "+ctx.lessonTitle+".\\n\\nKey idea: "+explanation+"\\n\\nTry asking: “Explain this more simply”, “Give me an example”, or “Give me a practice question”.";
 }
 function sendTutorMessage(message){const key=getConversationKey();conversations[key]=conversations[key]||[];conversations[key].push({role:"user",content:message});const reply=createStudyReply(message);conversations[key].push({role:"assistant",content:reply});saveConversation();appendMessage(message,"user");appendMessage(reply,"");setTutorStatus("Offline Study Helper replied. Your conversation is saved only in this browser.");}
+function askTutorPrompt(prompt){const input=document.getElementById("chatInput");input.value=prompt;document.getElementById("chatForm").requestSubmit();}
 document.getElementById("chatForm").addEventListener("submit",e=>{e.preventDefault();const input=document.getElementById("chatInput"),message=input.value.trim();if(!message)return;input.value="";sendTutorMessage(message);});
 const baseOpenWeek=openWeek;openWeek=function(i){baseOpenWeek(i);renderConversation();};
 const baseOpenDay=openDay;openDay=function(d){baseOpenDay(d);renderConversation();};

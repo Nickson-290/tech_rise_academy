@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Try TechRise Academy as a beginner and share optional anonymous feedback."><meta name="theme-color" content="#f5f2ff"><title>Try TechRise | Learner Pilot</title>
+<style>
+:root{--bg:#f5f2ff;--ink:#202447;--muted:#68708d;--navy:#27305f;--purple:#6556a8;--gold:#c49a3a;--line:#e5e0f1;--soft:#eee9fb}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#e8e0ff,transparent 34%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:920px;margin:auto;padding:0 22px}.top{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:20px 0}.brand{font-weight:850;letter-spacing:-.03em}.brand span{color:var(--purple)}a{color:var(--purple);font-weight:700}.top a{text-decoration:none;color:var(--muted)}.hero{padding:34px 0 18px}.eyebrow{color:#92701f;text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:800}.hero h1{font-size:clamp(2.5rem,6vw,4.3rem);line-height:1.04;letter-spacing:-.055em;margin:10px 0}.hero p{color:var(--muted);max-width:68ch}.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,28px);margin:18px 0;box-shadow:0 10px 32px #27305f0a}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.step{background:#f8f6fc;border:1px solid var(--line);border-radius:14px;padding:16px}.step b{display:block;margin-bottom:5px}.step p{margin:0;color:var(--muted);font-size:.92rem}.number{display:inline-grid;place-items:center;width:28px;height:28px;background:var(--soft);border-radius:50%;font-weight:800;color:var(--purple);margin-bottom:8px}.notice{background:#fff9e9;border:1px solid #efdfb8;padding:14px 16px;border-radius:12px;color:#66501d;font-size:.92rem}.muted{color:var(--muted)}label{display:block;font-weight:700;margin:16px 0 7px}input[type=text],textarea,select{width:100%;border:1px solid #d9d4e7;border-radius:11px;padding:12px;font:inherit;color:var(--ink);background:#fff}textarea{min-height:88px;resize:vertical}.rating{display:flex;flex-wrap:wrap;gap:10px}.rating label{display:flex;align-items:center;gap:7px;border:1px solid var(--line);padding:10px 13px;border-radius:11px;margin:4px 0;font-weight:500;cursor:pointer}.rating input,.checkline input{accent-color:var(--purple)}.checkline{display:flex;gap:10px;align-items:flex-start;font-weight:500;line-height:1.5;margin:15px 0}.checkline input{margin-top:5px}.btn{border:0;border-radius:12px;padding:13px 20px;font:inherit;font-weight:750;cursor:pointer;background:var(--navy);color:#fff}.btn:disabled{opacity:.55;cursor:not-allowed}.status{padding:12px 14px;border-radius:12px;background:#f5f2ff;margin-top:14px;min-height:24px}.footer{padding:24px 0 48px;color:var(--muted);font-size:.88rem}@media(max-width:650px){.top{align-items:flex-start;flex-direction:column}.steps{grid-template-columns:1fr}.hero{padding-top:24px}}
+</style></head><body><div class="wrap">
+<header class="top"><div class="brand">TECH<span>RISE</span> ACADEMY</div><nav><a href="./index.html">← Back to TechRise</a></nav></header>
+<main><section class="hero"><div class="eyebrow">Real learners. Honest feedback.</div><h1>Help us make learning <span style="color:#6556a8">better.</span></h1><p>We are inviting beginners to try TechRise Academy, complete a small learning task and tell us what worked or felt confusing. You do not need coding experience. Honest criticism is more useful than praise.</p></section>
+<section class="card"><h2>Try these three things</h2><p class="muted">Allow about 10–15 minutes. You can use a phone or computer.</p><div class="steps">
+<div class="step"><span class="number">1</span><b>Learn one thing</b><p><a href="./index.html#curriculum">Open the lessons</a> and complete one beginner lesson. Notice whether the explanation and activity make sense.</p></div>
+<div class="step"><span class="number">2</span><b>Build something</b><p><a href="./index.html#learning-lab">Open the Coding Lab</a>. Try the profile-card starter, change its heading or colour, then run the preview.</p></div>
+<div class="step"><span class="number">3</span><b>Tell us honestly</b><p>Return here and answer the short feedback questions. You can say something was confusing or did not work.</p></div>
+</div></section>
+<section class="card"><h2>Anonymous learner feedback</h2>
+<div class="notice"><b>Privacy and permission:</b> This form does not ask for your name, email, school, phone number, age or account. Please do not type identifying information into the comments. Feedback is visible only to authorised TechRise moderators. If you are under 18, ask a parent or guardian to read this page and agree before you submit. Anonymous quotes for the presentation require a separate optional permission below.</div>
+<form id="pilotForm">
+<label>Did you complete a TechRise lesson?</label><div class="rating"><label><input type="radio" name="lesson" value="yes" required> Yes</label><label><input type="radio" name="lesson" value="no"> Not yet</label></div>
+<label>Did you use the Coding Lab and run the preview?</label><div class="rating"><label><input type="radio" name="lab" value="yes" required> Yes</label><label><input type="radio" name="lab" value="no"> Not yet</label></div>
+<label>Did you show or test a project with another person?</label><div class="rating"><label><input type="radio" name="tested" value="yes" required> Yes</label><label><input type="radio" name="tested" value="no"> Not yet</label></div>
+<label>How easy was it to use TechRise?</label><p class="muted">1 = Very difficult · 5 = Very easy</p><div class="rating"><label><input type="radio" name="ease" value="1" required> 1</label><label><input type="radio" name="ease" value="2" required> 2</label><label><input type="radio" name="ease" value="3" required> 3</label><label><input type="radio" name="ease" value="4" required> 4</label><label><input type="radio" name="ease" value="5" required> 5</label></div>
+<label>How confident do you feel about trying a small technology project now?</label><p class="muted">1 = Not confident · 5 = Very confident</p><div class="rating"><label><input type="radio" name="confidence" value="1" required> 1</label><label><input type="radio" name="confidence" value="2" required> 2</label><label><input type="radio" name="confidence" value="3" required> 3</label><label><input type="radio" name="confidence" value="4" required> 4</label><label><input type="radio" name="confidence" value="5" required> 5</label></div>
+<label>Would you recommend TechRise to a beginner?</label><div class="rating"><label><input type="radio" name="recommend" value="yes" required> Yes</label><label><input type="radio" name="recommend" value="not_sure"> Not sure</label><label><input type="radio" name="recommend" value="no"> No</label></div>
+<label for="liked">What helped you most? (Optional)</label><textarea id="liked" maxlength="400" placeholder="For example: the lesson explanation, the Coding Lab preview…"></textarea>
+<label for="confusing">What was confusing, difficult or broken? (Optional)</label><textarea id="confusing" maxlength="400" placeholder="Please be specific. Do not include names or contact details."></textarea>
+<label for="improve">What is the one change you would make first? (Optional)</label><textarea id="improve" maxlength="400" placeholder="Tell us what would make the experience better."></textarea>
+<label class="checkline"><input id="consent" type="checkbox" required><span>I am 18 or older, or my parent/guardian has reviewed this activity and agrees that I may submit this anonymous feedback privately to TechRise organisers. I understand I should not include identifying information.</span></label>
+<label class="checkline"><input id="quotePermission" type="checkbox"><span>Optional: TechRise may quote my feedback anonymously in its project presentation or report. This does not allow my identity to be shared.</span></label>
+<button class="btn" id="submitPilot" type="submit">Submit anonymous feedback</button><div class="status" id="pilotStatus" role="status" aria-live="polite">Your feedback is optional. Please answer honestly.</div>
+</form></section></main><footer class="footer">TechRise Academy · We will not invent or alter learner feedback. Thank you for helping us improve.</footer></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+(()=>{"use strict";
+const URL="https://pcwyvxomogqhjlqssaop.supabase.co",KEY="sb_publishable_5PTpCIu5Ys6Ra_mT5SL1lQ__E0YC_7G";
+const db=window.supabase?.createClient(URL,KEY),form=document.getElementById("pilotForm"),status=document.getElementById("pilotStatus"),button=document.getElementById("submitPilot");
+if(!db){status.textContent="The feedback service did not load. Refresh and try again later.";button.disabled=true;return}
+const val=name=>form.querySelector('input[name="'+name+'"]:checked')?.value;
+form.addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(!form.reportValidity())return;
+ if(!document.getElementById("consent").checked){status.textContent="Please confirm the consent statement before submitting.";return}
+ const row={
+  consent_confirmed:true,
+  lesson_completed:val("lesson")==="yes",
+  coding_lab_used:val("lab")==="yes",
+  project_tested_with_someone:val("tested")==="yes",
+  ease_rating:Number(val("ease")),
+  confidence_rating:Number(val("confidence")),
+  would_recommend:val("recommend"),
+  liked_most:document.getElementById("liked").value.trim(),
+  confusing_part:document.getElementById("confusing").value.trim(),
+  improvement_idea:document.getElementById("improve").value.trim(),
+  quote_permission:document.getElementById("quotePermission").checked
+ };
+ button.disabled=true;button.textContent="Submitting privately…";status.textContent="Sending your anonymous feedback securely.";
+ try{
+  const {error}=await db.from("learner_pilot_feedback").insert(row);
+  if(error)throw error;
+  form.reset();status.textContent="Thank you. Your anonymous feedback was submitted. It is not public, and it will not be quoted unless you separately gave permission.";
+  form.querySelectorAll("input,textarea").forEach(el=>el.disabled=true);
+  button.textContent="Feedback submitted";
+ }catch(error){status.textContent="We could not submit your feedback. "+(error.message||"Please try again later.");button.disabled=false;button.textContent="Submit anonymous feedback"}
+});
+})();
+</script></body></html>

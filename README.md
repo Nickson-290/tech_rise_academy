@@ -16,6 +16,10 @@ TechRise Academy is a beginner-focused technology learning website designed to h
 - Local completion tracking, daily written reflections and Community Challenge project plans saved in the visitor's browser.
 - Mobile-friendly layout and accessible navigation.
 
+## Digital Skills Check
+
+Open [skills-check.html](skills-check.html) to take a 10-question baseline check and a follow-up check after learning. It compares scores and exports a JSON learning record. Results are stored only in the current browser; no account or personal information is required. This is an informal, unvalidated activity using the same questions twice—not a formal exam, independent evaluation, or proof that TechRise caused a score change.
+
 ## Curriculum
 
 1. Computer fundamentals

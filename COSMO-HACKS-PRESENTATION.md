@@ -28,6 +28,7 @@
 ### Slide 3 — The solution
 - 84 daily learning guides across 12 beginner topics.
 - Reflection prompts and local progress tracking.
+- A 10-question baseline and follow-up Digital Skills Check, with a private score comparison and exportable learning record.
 - Interactive Learning Lab: edit HTML, CSS and JavaScript; run a sandboxed preview; download a standalone project.
 - Community Challenge: identify a problem, plan a solution, define tests and an impact measure.
 
@@ -39,7 +40,7 @@
 - Moderation queue and safety reporting.
 - Restricted moderator console and optional self-reported learner check-ins.
 
-**Caveat:** Email sign-in depends on SMTP delivery and correct Netlify redirect configuration. Do not claim it works until tested. The gallery must contain genuine approved student projects; never use invented examples as evidence.
+**Measurement caveat:** The Skills Check is informal and unvalidated, repeats the same questions, and stores results locally. It is a learner reflection aid—not independent evidence or proof of causal impact.\n\n**Caveat:** Email sign-in depends on SMTP delivery and correct Netlify redirect configuration. Do not claim it works until tested. The gallery must contain genuine approved student projects; never use invented examples as evidence.
 
 ### Slide 5 — Technology, impact and next step
 - Frontend: HTML, CSS, JavaScript.
@@ -69,7 +70,7 @@ Open daily lessons, complete practical activities, write local reflections, edit
 **What is genuinely innovative?**
 The platform connects a beginner curriculum to immediate coding practice and a structured path for applying skills to local problems, rather than treating learning as passive content consumption.
 
-**What is the strongest proof that it works?**
+**How do you measure learning?**\nThe Skills Check records a baseline and a follow-up score on the same 10 questions. It is an informal self-check, not a validated assessment. A stronger evaluation would require consent-based learner testing with matched practical tasks and documented observations.\n\n**What is the strongest proof that it works?**
 Show a real interaction: edit code and see the preview change, then export a real project plan. Add learner test evidence only after conducting actual sessions.
 
 **What is not finished?**

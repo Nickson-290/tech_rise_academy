@@ -129,7 +129,7 @@ function checkDay(choice){
  else{feedback.innerHTML='<div class="quiz-feedback"><b>Not quite yet.</b> Review the learning guide, ask the tutor for another explanation, and try again.</div>';}
 }
 function appendMessage(message,who){const node=document.createElement("div");node.className="chat-msg "+(who||"");node.textContent=message;const box=document.getElementById("chatMessages");box.appendChild(node);box.scrollTop=box.scrollHeight;}
-const TUTOR_API_URL="https://techrise-ai-tutor.altigoalt.workers.dev";
+const TUTOR_API_URL="https://techrise-ai-tutor.altigoalt.workers.dev/api/tutor";
  const TUTOR_BUILD="2026-12-22-v2";
 const conversationKey="techrise-chat-v1";
 let conversations=JSON.parse(localStorage.getItem(conversationKey)||"{}");

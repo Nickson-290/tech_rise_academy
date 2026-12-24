@@ -40,7 +40,7 @@
 - Moderation queue and safety reporting.
 - Restricted moderator console and optional self-reported learner check-ins.
 
-**Measurement caveat:** The Skills Check is informal and unvalidated, repeats the same questions, and stores results locally. It is a learner reflection aid—not independent evidence or proof of causal impact.\n\n**Caveat:** Email sign-in depends on SMTP delivery and correct Netlify redirect configuration. Do not claim it works until tested. The gallery must contain genuine approved student projects; never use invented examples as evidence.
+**Measurement caveat:** The Skills Check is informal and unvalidated, repeats the same questions, and stores results locally. It is a learner reflection aid—not independent evidence or proof of causal impact.\n\n**Caveat:** Email sign-in depends on SMTP delivery and correct GitHub Pages redirect configuration. Do not claim it works until tested. The gallery must contain genuine approved student projects; never use invented examples as evidence.
 
 ### Slide 5 — Technology, impact and next step
 - Frontend: HTML, CSS, JavaScript.
@@ -84,9 +84,9 @@ Lesson progress is browser-local; email sign-in requires reliable SMTP and redir
 
 ## Presenter checklist
 - [ ] Confirm actual competition division.
-- [ ] Verify Netlify production URL and every page.
+- [ ] Verify GitHub Pages production URL and every page.
 - [ ] Rehearse the demo guide at least twice and time it.
-- [ ] Capture the five slides using real product screenshots from the final deployment.
+- [ ] Capture the five slides using real product screenshots from the final GitHub Pages deployment.
 - [ ] Record a 2–3 minute demo, not a long feature tour.
 - [ ] Include accurate prior-work and AI-use disclosure.
 - [ ] Never invent users, testimonials, results, student projects or workshop attendance.

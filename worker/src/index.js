@@ -34,7 +34,13 @@ function json(data, status = 200, origin = null) {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\\/+$/, "") || "/";
     const respond = (data, status = 200) => json(data, status, origin);
+
+    // Keep a dedicated API route while accepting the old root route during migration.
+    const isTutorRoute = path === "/api/tutor" || path === "/";
+    const isHealthRoute = path === "/api/health" || path === "/";
     if (origin && !isAllowedOrigin(origin)) {
       return new Response(JSON.stringify({ error: "This AI Tutor endpoint only accepts requests from the TechRise Academy website." }), {
         status: 403,
@@ -43,10 +49,11 @@ export default {
     }
 
     if (request.method === "OPTIONS") {
+      if (!isTutorRoute && !isHealthRoute) return respond({ error: "Not found." }, 404);
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
 
-    if (request.method === "GET") {
+    if (request.method === "GET" && isHealthRoute) {
       return respond({
         online: true,
         service: "TechRise AI Tutor",
@@ -56,8 +63,12 @@ export default {
       });
     }
 
+    if (request.method === "GET") return respond({ error: "Not found." }, 404);
+
+    if (!isTutorRoute) return respond({ error: "Not found." }, 404);
+
     if (request.method !== "POST") {
-      return respond({ error: "Method not allowed. Send a POST request." }, 405);
+      return respond({ error: "Method not allowed. Send a POST request to /api/tutor." }, 405);
     }
 
     if (!env.GEMINI_API_KEY) {

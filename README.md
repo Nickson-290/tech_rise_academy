@@ -20,6 +20,10 @@ TechRise Academy is a beginner-focused technology learning website designed to h
 
 Open [skills-check.html](skills-check.html) to take a 10-question baseline check and a follow-up check after learning. It compares scores and exports a JSON learning record. Results are stored only in the current browser; no account or personal information is required. This is an informal, unvalidated activity using the same questions twice—not a formal exam, independent evaluation, or proof that TechRise caused a score change.
 
+## Real learner pilot
+
+Open [learner-pilot.html](learner-pilot.html) to invite beginners to complete one lesson, try the Coding Lab profile-card starter, run the preview and submit anonymous feedback. The form collects no names, email addresses, school names, ages, phone numbers, account IDs or IP fields. It requires a confirmation that the participant is 18+ or has parent/guardian agreement; permission to quote feedback anonymously is separate and optional. Responses are private to authorised TechRise moderators under Supabase RLS and are not automatically published. Do not recruit minors without parent/guardian review and agreement. Do not invent responses, scores, quotes or participant counts.
+
 ## Curriculum
 
 1. Computer fundamentals

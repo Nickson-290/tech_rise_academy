@@ -14,16 +14,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check home page JavaScript syntax
+      - name: Check curriculum workspace JavaScript syntax
         shell: bash
         run: |
           python3 - <<'PY'
           import re
           from pathlib import Path
-          html = Path("index.html").read_text(encoding="utf-8")
+          html = Path("curriculum.html").read_text(encoding="utf-8")
           scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
           if not scripts:
-              raise SystemExit("No inline application script found in index.html")
+              raise SystemExit("No inline application script found in curriculum.html")
           Path("/tmp/techrise-inline.js").write_text("\n".join(scripts), encoding="utf-8")
           showcase = Path("project-showcase.html").read_text(encoding="utf-8")
           showcase_scripts = re.findall(r"<script>(.*?)</script>", showcase, flags=re.S)
@@ -68,6 +68,9 @@ jobs:
           grep -q 'href="community-challenge.html"' index.html
           grep -q 'href="project-showcase.html"' index.html
           grep -q 'href="skills-check.html"' index.html
+          grep -q 'href="curriculum.html"' index.html
+          grep -q 'href="tutor-v2.html"' index.html
+          test -f curriculum.html
           grep -q 'id="submitCheck"' skills-check.html
           grep -q 'id="pilotForm"' learner-pilot.html
           grep -q 'id="consent"' learner-pilot.html
@@ -91,18 +94,18 @@ jobs:
           grep -q 'student_projects' project-showcase.html
           grep -q 'student_project_reports' project-showcase.html
           test -f supabase/migrations/202612230001_student_project_showcase.sql
-          grep -q 'id="learning-lab"' index.html
-          grep -q 'id="labFrame"' index.html
-          grep -q 'id="labCheck"' index.html
-          grep -q 'id="labDownload"' index.html
-          grep -q 'id="study-helper"' index.html
-          grep -q 'id="lessonSearch"' index.html
+          grep -q 'id="learning-lab"' curriculum.html
+          grep -q 'id="labFrame"' curriculum.html
+          grep -q 'id="labCheck"' curriculum.html
+          grep -q 'id="labDownload"' curriculum.html
+          grep -q 'id="study-helper"' curriculum.html
+          grep -q 'id="lessonSearch"' curriculum.html
           grep -q 'function searchLessons' index.html
           grep -q 'function resumeLearning' index.html
           grep -q 'function goToLesson' index.html
           grep -q 'function askTutorPrompt' index.html
-          grep -q "Offline Study Helper" index.html
-          ! grep -q "techrise-ai-tutor.altigoalt.workers.dev" index.html
+          grep -q "Offline Study Helper" curriculum.html
+          ! grep -q "techrise-ai-tutor.altigoalt.workers.dev" curriculum.html
           grep -q 'value="focus"' index.html
           grep -q 'value="resource"' index.html
           grep -q 'value="contrast"' index.html

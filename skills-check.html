@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Take a short TechRise digital skills checkpoint before and after learning. Your anonymous results stay on your device.">
+<meta name="theme-color" content="#f5f2ff"><title>Digital Skills Check | TechRise Academy</title>
+<style>
+:root{--bg:#f5f2ff;--ink:#202447;--muted:#68708d;--navy:#27305f;--purple:#6556a8;--gold:#c49a3a;--line:#e5e0f1;--soft:#eee9fb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#e8e0ff,transparent 34%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit}.wrap{max-width:900px;margin:auto;padding:0 22px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:20px 0}.brand{font-weight:850;letter-spacing:-.03em}.brand span{color:var(--purple)}.top a{text-decoration:none;color:var(--muted)}.hero{padding:38px 0 20px}.eyebrow{color:#92701f;text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:800}.hero h1{font-size:clamp(2.5rem,6vw,4.2rem);line-height:1.04;letter-spacing:-.055em;margin:10px 0}.hero p{color:var(--muted);max-width:68ch}.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,28px);margin:18px 0;box-shadow:0 10px 32px #27305f0a}.notice{background:#fff9e9;border:1px solid #efdfb8;padding:13px 15px;border-radius:12px;color:#66501d;font-size:.9rem}.muted{color:var(--muted)}.btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:750;cursor:pointer;background:var(--navy);color:#fff}.btn.alt{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.progress{height:9px;background:#e5e0f1;border-radius:99px;overflow:hidden;margin:12px 0 20px}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--gold));transition:width .2s}.question{border:1px solid var(--line);border-radius:15px;padding:17px;margin:14px 0}.question legend{font-weight:750;padding:0 5px}.option{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:10px;cursor:pointer}.option:hover{background:#f7f5fc}.option input{margin-top:5px;accent-color:var(--purple)}.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric{background:#f7f5fc;border:1px solid var(--line);border-radius:14px;padding:14px}.metric b{display:block;font-size:1.55rem}.metric span{font-size:.82rem;color:var(--muted)}.result-item{padding:12px 0;border-bottom:1px solid var(--line)}.result-item:last-child{border:0}.correct{color:#216b49}.incorrect{color:#9b3b34}.footer{padding:26px 0 48px;color:var(--muted);font-size:.88rem}
+@media(max-width:600px){.top{align-items:flex-start;flex-direction:column}.result-grid{grid-template-columns:1fr 1fr}.hero{padding-top:24px}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><div class="brand">TECH<span>RISE</span> ACADEMY</div><nav><a href="./index.html">← Back to learning</a></nav></header>
+<main>
+<section class="hero"><div class="eyebrow">Learn • Check • Grow</div><h1>See what you can <span style="color:#6556a8">do now.</span></h1><p>A short digital-skills checkpoint helps you notice what you already understand and what to practise next. Take it before your learning journey and again after you have studied.</p></section>
+<section class="card">
+<div class="notice"><b>Honest measurement:</b> This is an informal, unvalidated learning activity—not a formal exam or proof that TechRise caused a score change. The same questions are used twice, so familiarity can affect the second score. Results stay in this browser; no name, email or answer is uploaded.</div>
+<h2 id="stageTitle">Start with your baseline</h2>
+<p class="muted" id="stageDescription">Answer these 10 questions before you begin. It is okay not to know everything. Your first score will be saved as your starting point.</p>
+<div id="checkpoint"><div id="questionList"></div><div class="progress" aria-label="Checkpoint progress"><span id="progressFill"></span></div><p id="progressText" class="muted" aria-live="polite">10 questions · No timer</p><div class="actions"><button id="submitCheck" class="btn" type="button">Submit baseline check</button></div></div>
+<div id="results" hidden aria-live="polite"></div>
+</section>
+<section class="card"><h2>Your learning evidence</h2><p class="muted">Your comparison is stored only on this device. Export a copy if you want to keep it or include it in a project presentation. Do not present this informal check as independent research.</p><div id="comparison" class="notice">Complete your baseline check to begin.</div><div class="actions"><button id="exportReport" class="btn alt" type="button" disabled>Export my results</button><button id="resetCheck" class="btn alt" type="button">Reset this device's check</button></div></section>
+</main>
+<footer class="footer">TechRise Academy · Learn Technology. Build Your Future.</footer>
+</div>
+<script>
+const questions=[
+ {q:"What does a computer's processor do?",a:["Displays pictures on the screen","Carries out program instructions","Stores every file permanently","Connects a keyboard to Wi-Fi"],c:1,e:"The processor executes instructions. Other components handle display, storage and connections."},
+ {q:"An unexpected message asks for your password to claim a prize. What is the safest response?",a:["Send the password quickly","Forward the message to classmates","Do not reply; verify through an official channel","Share a one-time code instead"],c:2,e:"Unexpected urgent requests for passwords or codes are a warning sign. Verify independently and never share login codes."},
+ {q:"What is the main purpose of a folder?",a:["Group related files","Make the internet faster","Run computer programs","Protect a screen from damage"],c:0,e:"Folders group related files and help people organise and find their work."},
+ {q:"What happens when a browser opens a website?",a:["The browser manufactures a server","The browser requests website files and displays the response","The search engine replaces the internet","The website is automatically saved as a password"],c:1,e:"A browser requests resources from a server and displays the returned page."},
+ {q:"What is an algorithm?",a:["A computer part","A social media profile","A set of steps for completing a task","A type of image file"],c:2,e:"An algorithm is a clear sequence of instructions for solving a problem or completing a task."},
+ {q:"What does a loop do in a program?",a:["Repeats a set of instructions","Deletes all saved files","Changes a password","Turns a website into an image"],c:0,e:"A loop repeats instructions. It needs a suitable stopping condition."},
+ {q:"What is the purpose of an if/else statement?",a:["Store photographs","Make a decision based on a condition","Connect to a printer","Repeat instructions forever"],c:1,e:"An if/else structure chooses between paths depending on whether a condition is true or false."},
+ {q:"What is HTML mainly used for?",a:["Structuring content on a webpage","Measuring internet speed","Protecting a computer from every virus","Editing recorded audio"],c:0,e:"HTML describes the structure and meaning of webpage content."},
+ {q:"An app requests access to your contacts even though it only displays a calculator. What should you do?",a:["Approve every permission","Share your account password","Check whether the permission is necessary and decline if it is not","Give the app your home address"],c:2,e:"Permissions should match a feature the app genuinely needs. Avoid unnecessary data access."},
+ {q:"What is a good first step when planning a technology project?",a:["Add as many features as possible","Identify a real problem and who experiences it","Choose colours before understanding the problem","Start coding without a goal"],c:1,e:"Strong projects begin with a specific problem and intended user, then build the smallest useful solution."}
+];
+const key="techrise-skills-check-v1";
+let saved=loadSaved(),stage=saved.baseline===null?"baseline":saved.post===null?"post":"complete";
+function loadSaved(){try{const x=JSON.parse(localStorage.getItem(key)||"{}");return{baseline:Number.isInteger(x.baseline)?x.baseline:null,post:Number.isInteger(x.post)?x.post:null,baselineAt:x.baselineAt||null,postAt:x.postAt||null};}catch{return{baseline:null,post:null,baselineAt:null,postAt:null};}}
+function persist(){localStorage.setItem(key,JSON.stringify(saved));}
+function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+ const title=document.getElementById("stageTitle"),desc=document.getElementById("stageDescription"),list=document.getElementById("questionList"),submit=document.getElementById("submitCheck"),results=document.getElementById("results");
+ results.hidden=true;
+ if(stage==="complete"){title.textContent="Your checkpoint is complete";desc.textContent="You have completed both checks on this device.";document.getElementById("checkpoint").hidden=true;renderComparison();return;}
+ document.getElementById("checkpoint").hidden=false;
+ title.textContent=stage==="baseline"?"Start with your baseline":"Take your follow-up check";
+ desc.textContent=stage==="baseline"?"Answer these 10 questions before you begin. It is okay not to know everything. Your first score will be saved as your starting point.":"After working through the TechRise lessons, answer the same 10 questions again. Take your time and choose the best answer.";
+ list.innerHTML=questions.map((q,i)=>'<fieldset class="question"><legend>'+(i+1)+'. '+escapeText(q.q)+'</legend>'+q.a.map((a,j)=>'<label class="option"><input type="radio" name="q'+i+'" value="'+j+'"> <span>'+escapeText(a)+'</span></label>').join("")+'</fieldset>').join("");
+ submit.textContent=stage==="baseline"?"Submit baseline check":"Submit follow-up check";
+ document.getElementById("progressFill").style.width="0%";
+ document.getElementById("progressText").textContent="10 questions · No timer";
+ list.addEventListener("change",updateProgress);
+}
+function updateProgress(){const n=questions.filter((q,i)=>document.querySelector('input[name="q'+i+'"]:checked')).length;document.getElementById("progressFill").style.width=(n*10)+"%";document.getElementById("progressText").textContent=n+" of 10 answered";}
+function renderComparison(){
+ const target=document.getElementById("comparison"),exportBtn=document.getElementById("exportReport");
+ if(saved.baseline===null){target.textContent="Complete your baseline check to begin.";exportBtn.disabled=true;return;}
+ const change=saved.post===null?null:saved.post-saved.baseline;
+ target.innerHTML='<div class="result-grid"><div class="metric"><b>'+saved.baseline+'/10</b><span>Baseline score</span></div><div class="metric"><b>'+(saved.post===null?"—":saved.post+"/10")+'</b><span>Follow-up score</span></div><div class="metric"><b>'+(change===null?"—":(change>0?"+":"")+change)+'</b><span>Score difference</span></div></div><p>'+ (saved.post===null?"Your baseline is saved. Complete the learning journey, then return for the follow-up check.":change>0?"Your follow-up score is higher. Review the explanations and keep practising.":change===0?"Your scores are the same. Review the explanations and practise the topics you found difficult.":"Your follow-up score is lower. That is useful information too—review the topics and try more practice.")+'</p><p class="muted">Baseline: '+escapeText(saved.baselineAt||"")+' · Follow-up: '+escapeText(saved.postAt||"Not taken")+'</p>';
+ exportBtn.disabled=false;
+}
+function submit(){
+ const answers=questions.map((q,i)=>document.querySelector('input[name="q'+i+'"]:checked'));
+ if(answers.some(a=>!a)){document.getElementById("progressText").textContent="Please answer all 10 questions before submitting.";return;}
+ const score=answers.reduce((n,a,i)=>n+(Number(a.value)===questions[i].c?1:0),0);
+ if(stage==="baseline"){saved.baseline=score;saved.baselineAt=new Date().toISOString();stage="post";persist();showResult(score,false);}
+ else{saved.post=score;saved.postAt=new Date().toISOString();stage="complete";persist();showResult(score,true);}
+}
+function showResult(score,showAnswers){
+ const results=document.getElementById("results");results.hidden=false;
+ const details=showAnswers?questions.map((q,i)=>{const chosen=Number(document.querySelector('input[name="q'+i+'"]:checked').value);return '<div class="result-item"><b class="'+(chosen===q.c?"correct":"incorrect")+'">'+(i+1)+'. '+(chosen===q.c?"Correct":"Review this one")+'</b><p>'+escapeText(q.e)+'</p></div>';}).join(""):"";
+ results.innerHTML='<h3>Your score: '+score+'/10</h3><p>'+(showAnswers?"Your follow-up score has been saved. Here are the explanations to help guide your next practice.":"Your baseline is saved. No answers were revealed so the follow-up remains a separate check. Continue the TechRise learning journey, then return here for your second attempt.")+'</p>'+details;
+ document.getElementById("checkpoint").hidden=true;renderComparison();
+}
+document.getElementById("submitCheck").addEventListener("click",submit);
+document.getElementById("exportReport").addEventListener("click",()=>{
+ const report={project:"TechRise Academy",assessment:"Informal digital skills checkpoint",baselineScore:saved.baseline,followUpScore:saved.post,scoreDifference:saved.post===null?null:saved.post-saved.baseline,baselineAt:saved.baselineAt,followUpAt:saved.postAt,limitations:["Not a validated assessment","Same questions are used twice","Scores are self-directed and not independently verified","Results are stored only in this browser"]};
+ const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="techrise-learning-check.json";a.click();URL.revokeObjectURL(url);
+});
+document.getElementById("resetCheck").addEventListener("click",()=>{if(!confirm("Delete the baseline and follow-up scores saved in this browser?"))return;localStorage.removeItem(key);saved=loadSaved();stage="baseline";document.getElementById("checkpoint").hidden=false;render();renderComparison();});
+render();renderComparison();
+</script></body></html>

@@ -35,6 +35,11 @@ jobs:
           if not moderator_scripts:
               raise SystemExit("No inline application script found in moderator.html")
           Path("/tmp/techrise-moderator.js").write_text("\n".join(moderator_scripts), encoding="utf-8")
+          skills = Path("skills-check.html").read_text(encoding="utf-8")
+          skills_scripts = re.findall(r"<script>(.*?)</script>", skills, flags=re.S)
+          if not skills_scripts:
+              raise SystemExit("No inline application script found in skills-check.html")
+          Path("/tmp/techrise-skills.js").write_text("\\n".join(skills_scripts), encoding="utf-8")
           challenge = Path("community-challenge.html").read_text(encoding="utf-8")
           challenge_scripts = re.findall(r"<script>(.*?)</script>", challenge, flags=re.S)
           if not challenge_scripts:
@@ -48,6 +53,7 @@ jobs:
           PY
           node --check /tmp/techrise-inline.js
           node --check /tmp/techrise-challenge.js
+          node --check /tmp/techrise-skills.js
           node --check /tmp/techrise-showcase.js
           node --check /tmp/techrise-moderator.js
           node --check worker/src/index.js
@@ -55,6 +61,9 @@ jobs:
         run: |
           grep -q 'href="community-challenge.html"' index.html
           grep -q 'href="project-showcase.html"' index.html
+          grep -q 'href="skills-check.html"' index.html
+          grep -q 'id="submitCheck"' skills-check.html
+          grep -q 'baselineScore' skills-check.html
           test -f project-showcase.html
           grep -q 'id="projectForm"' project-showcase.html
           grep -q 'id="exportAll"' project-showcase.html

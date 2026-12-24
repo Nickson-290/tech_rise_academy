@@ -94,7 +94,7 @@ export default {
       }
 
       const context = body.context && typeof body.context === "object" ? body.context : {};
-      const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
+      const history = Array.isArray(body.history) ? body.history.slice(-4) : [];
       const week = Number(context.week) || 1;
       const day = Number(context.day) || 1;
       const lessonTitle = String(context.lessonTitle || "Technology foundations").slice(0, 160);
@@ -115,7 +115,7 @@ export default {
         contents[contents.length - 1] = { role: "user", parts: [{ text: message }] };
       }
 
-      const model = env.GEMINI_MODEL || "gemini-3.8-flash";
+      const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
       const providerResponse = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
         {
@@ -127,9 +127,9 @@ export default {
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents,
-            generationConfig: { maxOutputTokens: 900 }
+            generationConfig: { maxOutputTokens: 500, temperature: 0.5 }
           }),
-          signal: AbortSignal.timeout(30000)
+          signal: AbortSignal.timeout(20000)
         }
       );
 

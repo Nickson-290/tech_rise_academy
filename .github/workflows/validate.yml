@@ -96,6 +96,11 @@ jobs:
           grep -q 'id="labCheck"' index.html
           grep -q 'id="labDownload"' index.html
           grep -q 'id="study-helper"' index.html
+          grep -q 'id="lessonSearch"' index.html
+          grep -q 'function searchLessons' index.html
+          grep -q 'function resumeLearning' index.html
+          grep -q 'function goToLesson' index.html
+          grep -q 'function askTutorPrompt' index.html
           grep -q "Offline Study Helper" index.html
           ! grep -q "techrise-ai-tutor.altigoalt.workers.dev" index.html
           grep -q 'value="focus"' index.html
@@ -103,7 +108,7 @@ jobs:
           grep -q 'value="contrast"' index.html
           grep -q 'getContrastRatio' index.html
           grep -q 'setInterval' index.html
-          echo "Site links, offline Study Helper and six Interactive Learning Lab starters checks passed."
+          echo "Site links, lesson search/resume/navigation, offline Study Helper and six Interactive Learning Lab starters checks passed."
 
       - name: Verify Netlify configuration
         run: |

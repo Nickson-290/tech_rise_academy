@@ -100,6 +100,14 @@ jobs:
           grep -q 'techrise-lab-project-progress-v1' coding-lab.html
           grep -q 'function updateLabGate' coding-lab.html
           grep -q 'function renderLabProgress' coding-lab.html
+          grep -q 'value="portfolio"' coding-lab.html
+          grep -q 'value="taskboard"' coding-lab.html
+          grep -q 'value="dashboard"' coding-lab.html
+          grep -q 'function runQualityAudit' coding-lab.html
+          grep -q 'function appendConsole' coding-lab.html
+          grep -q 'id="downloadSources"' coding-lab.html
+          grep -q 'data-size="390px"' coding-lab.html
+          grep -q 'draftTimer' coding-lab.html
           grep -q 'Insert into ' coding-lab.html
           grep -q 'id="submitCheck"' skills-check.html
           grep -q 'id="pilotForm"' learner-pilot.html

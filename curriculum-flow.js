@@ -262,13 +262,14 @@ function compressImage(file){
 }
 $("submitActivity")?.addEventListener("click",async()=>{
  if(!record||!record.quiz_passed||!record.feedback_text){setStatus("activityStatus","Pass the quiz and publish class feedback first.");return}
+ const explanation=$("activityExplanation").value.trim();if(explanation.length<20){setStatus("activityStatus","Explain your work in at least 20 characters so the examiner can assess your decisions.");return}
  const file=$("classActivityPhoto").files?.[0];if(!file){setStatus("activityStatus","Take or choose a photo of your completed class activity.");return}
  const btn=$("submitActivity");btn.disabled=true;setStatus("activityStatus","Preparing your photo for the examiner…");
  try{
   const blob=await compressImage(file);if(blob.size>3500*1024)throw new Error("The photo is still too large after compression. Choose a smaller image.");
   const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(blob)});
   setStatus("activityStatus","AI examiner is reviewing the visible evidence…");
-  const res=await fetch(API+"/api/assess-project",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({context:context(),mimeType:"image/jpeg",imageBase64:base64})});
+  const res=await fetch(API+"/api/assess-project",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({context:Object.assign(context(),{learnerExplanation:explanation}),mimeType:"image/jpeg",imageBase64:base64})});
   const assessment=await res.json();if(!res.ok)throw new Error(assessment.error||"The examiner could not assess this photo.");
   const path=user.id+"/"+record.id+"/"+Date.now()+".jpg";
   const {error:uploadError}=await db.storage.from("class-activity-evidence").upload(path,blob,{contentType:"image/jpeg",upsert:false});

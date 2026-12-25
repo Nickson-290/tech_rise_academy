@@ -157,6 +157,25 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
 .mastery-standard ul{margin:8px 0 0;padding-left:20px}
 @media(max-width:650px){.curriculum-command,.learning-standard{grid-template-columns:1fr}}
 
+
+/* Five-stage daily classroom */
+.classroom-workspace{margin:42px 0;background:#fff;border:1px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,28px);box-shadow:0 14px 44px #27305f0c}
+.flow-auth-card{display:grid;grid-template-columns:1fr minmax(220px,.8fr) auto;gap:14px;align-items:center;background:#f8f6ff;border:1px solid var(--line);border-radius:16px;padding:17px;margin:18px 0}
+.flow-auth-card h3{margin:4px 0}.flow-auth-card p{margin:4px 0}.flow-auth-form{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.flow-auth-form label{grid-column:1/-1;font-weight:750}.flow-auth-form input,.flow-form input,.flow-form textarea{width:100%;border:1px solid #d9d3e8;border-radius:11px;padding:12px;font:inherit}.flow-auth-card #classSignOut{grid-column:3;grid-row:1}.flow-auth-card #classAuthStatus{grid-column:1/-1;margin:0}
+.flow-muted{color:var(--muted)}.journey-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:20px 0;padding:7px;background:#f3f0fb;border:1px solid var(--line);border-radius:15px}
+.journey-tab{border:1px solid transparent;background:transparent;color:#4e5275;border-radius:10px;padding:11px 8px;font:inherit;font-size:.86rem;font-weight:800;cursor:pointer}.journey-tab.active{background:#303a72;color:white;box-shadow:0 4px 12px #27305f25}.journey-tab:disabled{opacity:.38;cursor:not-allowed}
+.journey-stage{display:none;min-height:250px;padding:8px 0}.journey-stage.active{display:block}.journey-stage .section-head{margin-top:25px}
+.flow-stage-head{margin:14px 0 20px}.flow-stage-head h2{margin:5px 0;font-size:clamp(1.6rem,4vw,2.2rem)}.flow-stage-head p{color:var(--muted);max-width:70ch}
+.flow-start,.flow-task-card,.flow-result-card{background:#f8f6ff;border:1px solid #ded7f0;border-radius:16px;padding:20px;margin:16px 0}.flow-start h3,.flow-result-card h3{margin:5px 0}.flow-task-card p{font-size:1.04rem;line-height:1.7}
+.flow-form{display:grid;gap:10px;max-width:780px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}.flow-form label{font-weight:800}.flow-form textarea{min-height:120px;resize:vertical}.flow-form .notice{margin:0}
+.flow-feedback-wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.flow-feedback-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;overflow-wrap:anywhere}.flow-feedback-card p{white-space:pre-wrap}.flow-feedback-card small{color:var(--muted)}
+.flow-option{display:flex;align-items:flex-start;gap:9px;background:#faf9ff;border:1px solid var(--line);border-radius:11px;padding:11px;cursor:pointer}.flow-option input{margin-top:6px;accent-color:var(--purple)}
+.activity-preview{display:block;max-width:min(100%,620px);max-height:420px;object-fit:contain;border-radius:14px;border:1px solid var(--line);background:#f7f5fc}
+.flow-review{background:#f6f3ff;border:1px solid #dcd3f2;border-radius:14px;padding:16px;margin-top:16px}.flow-review h3{margin-top:0}
+.flow-score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.flow-score-grid article{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}.flow-score-grid span,.flow-score-grid small{display:block;color:var(--muted)}.flow-score-grid b{display:block;font-size:2rem;letter-spacing:-.04em;margin:6px 0}.flow-lock{padding:24px;background:#fff5f2;border:1px solid #f0cfc6;border-radius:18px}.flow-success{padding:24px;background:#eff8f2;border:1px solid #cce7d4;border-radius:18px}
+@media(max-width:800px){.journey-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.journey-tab:last-child{grid-column:1/-1}.flow-auth-card{grid-template-columns:1fr}.flow-auth-card #classSignOut{grid-column:auto;grid-row:auto}.flow-auth-form{grid-template-columns:1fr}.flow-feedback-wall{grid-template-columns:1fr}}
+@media(max-width:540px){.journey-tabs{grid-template-columns:1fr}.journey-tab:last-child{grid-column:auto}.flow-score-grid{grid-template-columns:1fr}.flow-score-grid b{font-size:1.7rem}}
+
 </style>
 </head>
 <body><a class="skip-link" href="#home">Skip to main content</a><div class="wrap">
@@ -177,7 +196,61 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
   <button class="btn" type="button" onclick="resumeLearning()">Continue learning</button>
  </div>
 </section>
-<section id="curriculum"><div class="curriculum-command" aria-label="How the curriculum works"><article><div class="eyebrow">ACADEMIC STANDARD</div><h3>Learn it. Prove it. Use it.</h3><p>Every lesson must move beyond reading: understand the principle, apply it to a task, inspect the result and explain your decisions.</p></article><article><div class="eyebrow">MASTERY RULE</div><h3>Progress is earned through evidence</h3><p>Complete the daily learning, save a meaningful reflection and achieve at least 80% on the five-part challenge before the next lesson becomes available.</p></article></div><div class="learning-standard" aria-label="Daily learning standards"><div><b>01 · Understand</b><span>Explain the concept accurately in your own words.</span></div><div><b>02 · Apply</b><span>Complete the lesson's practical task and show your work.</span></div><div><b>03 · Evaluate</b><span>Test your result, identify a limitation and justify an improvement.</span></div></div><div class="section-head"><div><div class="eyebrow">Your learning path</div><h2>The 12-week professional learning pathway</h2></div><p>84 sequenced sessions. Each day builds a specific capability and contributes to a practical skill you can demonstrate.</p></div><div id="progressText">0 of 84 days completed</div><div class="progress"><div id="progressBar"></div></div><div class="grid" id="weeks"></div><article class="daily-panel" id="dailyPanel" aria-live="polite"></article></section>
+<section id="curriculum" class="classroom-workspace">
+ <div class="section-head"><div><div class="eyebrow">THE TECHRISE LEARNING SYSTEM</div><h2>Your five-stage classroom</h2></div><p>One lesson at a time. Learn with your AI teacher, prove your understanding, share feedback and submit practical evidence.</p></div>
+ <section class="flow-auth-card" aria-label="Learner account">
+  <div><div class="teacher-label">YOUR LEARNER ACCOUNT</div><h3>Save your progress across devices</h3><p id="classSignedIn" hidden></p><p class="flow-muted">Sign in with your email to save your lesson record, publish feedback and submit your activity photograph.</p></div>
+  <form id="classAuthForm" class="flow-auth-form"><label for="classEmail">Email address</label><input id="classEmail" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required><button class="btn" id="sendClassMagicLink" type="button">Send secure sign-in link</button></form>
+  <button class="btn alt" id="classSignOut" type="button">Sign out</button>
+  <p class="notice" id="classAuthStatus" role="status">Checking learner account…</p>
+ </section>
+ <nav class="journey-tabs" aria-label="Five learning stages" role="tablist">
+  <button class="journey-tab active" type="button" data-stage="1" role="tab" aria-selected="true">1. Daily Curriculum</button>
+  <button class="journey-tab" type="button" data-stage="2" role="tab" aria-selected="false" disabled>2. AI Teacher</button>
+  <button class="journey-tab" type="button" data-stage="3" role="tab" aria-selected="false" disabled>3. Class Feedback</button>
+  <button class="journey-tab" type="button" data-stage="4" role="tab" aria-selected="false" disabled>4. Class Activity</button>
+  <button class="journey-tab" type="button" data-stage="5" role="tab" aria-selected="false">5. Results &amp; Progress</button>
+ </nav>
+ <section class="journey-stage active" id="journey-stage-1" role="tabpanel">
+  <div class="curriculum-command"><article><div class="eyebrow">ACADEMIC STANDARD</div><h3>Learn it. Prove it. Use it.</h3><p>Every daily lesson includes a live teacher conversation, a 10-question examination, a class reflection and practical evidence.</p></article><article><div class="eyebrow">DAILY MASTERY RULE</div><h3>One lesson per day</h3><p>Pass the quiz with at least 8/10, publish your feedback and earn at least 7/10 on your activity. Your next day opens tomorrow.</p></article></div>
+  <div id="progressText">0 of 84 days completed</div><div class="progress"><div id="progressBar"></div></div>
+  <div class="section-head"><div><div class="eyebrow">12 WEEKS · 84 DAILY LESSONS</div><h2>Choose your current week</h2></div><p>Future weeks stay locked until you complete the required lesson in sequence.</p></div>
+  <div class="grid" id="weeks"></div><article class="daily-panel show" id="dailyPanel" aria-live="polite"></article>
+  <p id="stageOneStatus" class="notice" role="status">Sign in to begin your first daily class.</p>
+ </section>
+ <section class="journey-stage" id="journey-stage-2" role="tabpanel">
+  <div id="dayContent" class="day-content"><div class="flow-start"><h3>Your AI classroom is ready.</h3><p>Select your current week to open today's class.</p></div></div>
+ </section>
+ <section class="journey-stage" id="journey-stage-3" role="tabpanel">
+  <div class="flow-stage-head"><div class="eyebrow">STAGE 3 · REFLECT AND SHARE</div><h2>How did today's class go?</h2><p id="feedbackPrompt">After passing your quiz, write a thoughtful reflection. Your public nickname and feedback will appear on the class wall so other learners can learn from your experience.</p></div>
+  <form id="classFeedbackForm" class="flow-form">
+   <label for="classNickname">Public nickname</label><input id="classNickname" maxlength="40" minlength="2" placeholder="Choose a nickname — not your full name" required>
+   <label for="classFeedbackText">Your class feedback</label><textarea id="classFeedbackText" rows="5" maxlength="700" minlength="30" placeholder="What did you understand? What was difficult? How did the AI teacher help? What would you improve?" required></textarea>
+   <p class="notice">Do not include your full name, phone number, email, home address, school timetable or another person's private information. Feedback is public to other TechRise learners.</p>
+   <button class="btn" type="submit">Publish my class feedback</button><p id="feedbackStatus" class="notice" role="status"></p>
+  </form>
+  <div class="section-head"><div><div class="eyebrow">LEARN FROM EACH OTHER</div><h2>Class feedback wall</h2></div><p>Published reflections from TechRise learners.</p></div>
+  <div id="classFeedbackWall" class="flow-feedback-wall"><p class="notice">Loading published reflections…</p></div>
+ </section>
+ <section class="journey-stage" id="journey-stage-4" role="tabpanel">
+  <div class="flow-stage-head"><div class="eyebrow">STAGE 4 · SHOW WHAT YOU BUILT</div><h2 id="activityHeading">Today's class activity</h2><p>Complete the practical task, take a clear photograph of your actual work and submit it for AI examination. Your activity is worth 10 marks.</p></div>
+  <article class="flow-task-card"><div class="teacher-label">TODAY'S PRACTICAL TASK</div><p id="activityTask">Your activity will appear here after you pass the quiz and publish feedback.</p></article>
+  <div class="flow-form">
+   <label for="classActivityPhoto">Photograph of your completed work</label><input id="classActivityPhoto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+   <img id="activityPreview" class="activity-preview" alt="Preview of your class activity photo" hidden>
+   <p class="notice">Upload only a photograph of the work. Avoid faces, identity cards, phone numbers, addresses and other personal information. Image limit: 3.5 MB after compression.</p>
+   <button class="btn" type="button" id="submitActivity">Submit for AI examination · 10 marks</button>
+   <p id="activityStatus" class="notice" role="status"></p>
+   <article id="activityReview" class="flow-review" hidden></article>
+  </div>
+ </section>
+ <section class="journey-stage" id="journey-stage-5" role="tabpanel">
+  <div class="flow-stage-head"><div class="eyebrow">STAGE 5 · YOUR ACADEMIC RECORD</div><h2 id="resultsHeading">Your learning results</h2><p>Your daily result combines the knowledge examination and the practical activity.</p></div>
+  <div class="flow-score-grid"><article><span>Quiz score</span><b id="quizMark">—</b><small>10 marks · pass at 8/10</small></article><article><span>Activity score</span><b id="activityMark">—</b><small>10 marks · pass at 7/10</small></article><article><span>Total score</span><b id="totalMark">—</b><small>20 marks available</small></article></div>
+  <article class="flow-result-card"><h3>Progress decision</h3><p id="resultsMessage">Sign in and start your current lesson to see your results.</p></article>
+  <button class="btn alt" type="button" onclick="switchClassroomStage(1)">Back to Daily Curriculum</button>
+ </section>
+</section>
 <section id="about" style="margin-top:54px"><div class="eyebrow">Why TechRise exists</div><div class="section-head"><h2>Opportunity should have no postcode.</h2><p>We believe where a young person lives should not determine what they can learn, build or become.</p></div><div class="stat"><b>Our mission</b><span>To make technology learning more accessible by giving beginners a clear starting point, a structured path and the confidence to explore the digital world.</span></div></section>
 <section class="stat" style="margin-top:24px"><b>Ready to create something useful?</b><span>Turn what you learn into a real project for your school or community. Plan a problem, build a prototype, test it and prepare a showcase.</span><div class="actions"><a class="btn" href="community-challenge.html">Open the Community Challenge</a></div></section>
 
@@ -604,4 +677,6 @@ dailyAssessmentQuestions = function(week, day){
  ];
 };
 
-</script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="curriculum-flow.js"></script>
+</body></html>

@@ -110,7 +110,7 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
 .quiz-area{border:2px solid #ded5ff;border-radius:16px;padding:18px;margin-top:16px;background:#fff}
 .quiz-area[hidden]{display:none}
 .quiz-area .quiz-options{display:grid;gap:9px}
-.quiz-area .quiz-options button{width:100%;text-align:left}
+.quiz-area .quiz-options button{width:100%;text-align:left}.quiz-area .quiz-options button.selected{border-color:var(--purple);background:#eee9fb;box-shadow:inset 0 0 0 1px var(--purple)}.quiz-area .quiz-options button[aria-pressed=true]::before{content:'✓ ';font-weight:900}.quiz-area button:disabled{opacity:.45;cursor:not-allowed}.assessment-question{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0}.assessment-question legend{padding:0 5px;line-height:1.5}.quiz-review .lesson-example{margin:12px 0}
 @media(max-width:600px){.lesson-step,.teacher-note,.lesson-visual,.ready-panel{padding:14px}.lesson-visual svg{max-height:190px}}
 
 /* Easier access, lesson search and mobile shortcuts */
@@ -411,49 +411,82 @@ function lessonVisual(week){
  ];
  return '<div class="lesson-visual"><h3>Look at the idea</h3>'+diagrams[week]+'<p class="notice">Use this visual as you follow the explanation. Try describing each step aloud.</p></div>';
 }
-function startDailyQuiz(){const idx=activeWeek*7+activeDay;if(idx!==nextRequiredIndex()||completedDays.has(idx))return;dailyQuizStartedFor=idx;renderDay();const quiz=document.getElementById("dailyQuizArea");if(quiz)quiz.scrollIntoView({behavior:"smooth",block:"center"});}
+function escapeLessonText(value){
+ return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+let dailyQuizAnswers={},dailyQuizResult=null;
+const assessmentKey="techrise-daily-assessments-v2";
+let dailyAssessmentRecords={};
+try{dailyAssessmentRecords=JSON.parse(localStorage.getItem(assessmentKey)||"{}");}catch{dailyAssessmentRecords={};}
+function dailyAssessmentQuestions(week,day){
+ const idx=week*7+day,guide=dailyGuides[week][day],weekly=dayChecks[week];
+ const conceptDistractors=dailyGuides[week].filter((_,i)=>i!==day).map(x=>x[0]);
+ const activityDistractors=dailyGuides[week].filter((_,i)=>i!==day).map(x=>x[1]);
+ function choices(correct,distractors,seed){
+  const pool=[{text:correct,correct:true},...distractors.slice(0,3).map(text=>({text,correct:false}))];
+  const shift=seed%pool.length;const rotated=pool.slice(shift).concat(pool.slice(0,shift));
+  return rotated.map(x=>x.text).map((text,i)=>({text,correct:rotated[i].correct}));
+ }
+ const q1=choices(guide[0],conceptDistractors,idx);
+ const q2=choices(guide[1],activityDistractors,idx+1);
+ const q3=choices(weekly[1+weekly[5]],weekly.slice(1,5).filter((_,i)=>i!==weekly[5]),idx+2);
+ const q4=[
+  {text:"Explain the idea in your own words and show how it works in a real situation.",correct:true},
+  {text:"Memorise the heading without being able to explain it.",correct:false},
+  {text:"Copy another learner's answer without checking whether it makes sense.",correct:false},
+  {text:"Skip the practical task and guess what the topic means.",correct:false}
+ ];
+ const rotate=(pool,seed)=>{const shift=seed%pool.length;return pool.slice(shift).concat(pool.slice(0,shift));};
+ return [
+  {question:"Which statement best captures the main idea you learned today?",options:q1,why:"This is the central idea taught in today's lesson."},
+  {question:"Which activity would best help you practise today's specific skill?",options:q2,why:"This activity is designed for today's topic, not just the wider week."},
+  {question:weekly[0],options:rotate(q3,idx+3),why:"This checks how today's learning connects to the key idea for this week."},
+  {question:"Which response is the strongest evidence that you really understand a new technology idea?",options:rotate(q4,idx+1),why:"Real understanding means you can explain an idea and apply it, not only repeat words."}
+ ];
+}
+function renderDailyQuiz(){
+ const area=document.getElementById("dailyQuizArea");if(!area)return;
+ const idx=activeWeek*7+activeDay,questions=dailyAssessmentQuestions(activeWeek,activeDay);
+ if(dailyQuizResult){
+  const score=dailyQuizResult.score,passed=score>=3;
+  area.innerHTML='<div class="teacher-label">YOUR DAILY UNDERSTANDING CHECK</div><h3>Assessment result</h3><p><b>'+score+'/4 correct · '+Math.round(score/4*100)+'%</b></p><p>'+(passed?'You have demonstrated today’s learning. Excellent work!':'You are still learning. Review the feedback, revisit the lesson and try again when ready.')+'</p><div class="quiz-review">'+questions.map((q,i)=>'<article class="lesson-example"><b>Question '+(i+1)+': '+escapeLessonText(q.question)+'</b><p>'+(dailyQuizResult.answers[i]===questions[i].options.findIndex(o=>o.correct)?'Correct.':'Not quite. The strongest answer is: '+escapeLessonText(q.options.find(o=>o.correct).text))+'</p><p class="notice">'+escapeLessonText(q.why)+'</p></article>').join("")+'</div>'+(passed?'<p class="quiz-feedback"><b>Mastery achieved.</b> Your next lesson unlocks tomorrow. Keep practising what you learned today.</p>':'<button class="quiz-start" type="button" onclick="retryDailyQuiz()">Review and try again</button><p class="notice">You need at least 3 out of 4 correct (75%) to demonstrate mastery. You can retry without losing your reflection or conversation.</p>');
+  return;
+ }
+ area.innerHTML='<div class="teacher-label">YOUR DAILY UNDERSTANDING CHECK</div><h3>Show what you can do: '+escapeLessonText(dayTitles[activeWeek][activeDay])+'</h3><p>Answer all four questions. You need at least 3 correct answers (75%) to demonstrate mastery.</p>'+questions.map((q,qi)=>'<fieldset class="assessment-question"><legend><b>'+(qi+1)+'. '+escapeLessonText(q.question)+'</b></legend><div class="quiz-options">'+q.options.map((o,oi)=>'<button type="button" aria-pressed="'+(dailyQuizAnswers[qi]===oi?'true':'false')+'" class="'+(dailyQuizAnswers[qi]===oi?'selected':'')+'" onclick="selectDailyAnswer('+qi+','+oi+')">'+escapeLessonText(o.text)+'</button>').join("")+'</div></fieldset>').join("")+'<button class="quiz-start" type="button" onclick="checkDay()" '+(Object.keys(dailyQuizAnswers).length===4?'':'disabled')+'>Submit my answers</button><p class="notice">Choose one answer for every question. Your score is saved on this device.</p>';
+}
+function selectDailyAnswer(questionIndex,optionIndex){dailyQuizAnswers[questionIndex]=optionIndex;renderDailyQuiz();}
+function retryDailyQuiz(){dailyQuizAnswers={};dailyQuizResult=null;renderDailyQuiz();}
+function startDailyQuiz(){
+ const idx=activeWeek*7+activeDay;
+ if(idx!==nextRequiredIndex()||completedDays.has(idx))return;
+ dailyQuizStartedFor=idx;dailyQuizAnswers={};dailyQuizResult=null;renderDay();
+ const quiz=document.getElementById("dailyQuizArea");if(quiz)quiz.scrollIntoView({behavior:"smooth",block:"center"});
+}
 function renderDay(){
  const w=curriculum[activeWeek],d=activeDay,idx=activeWeek*7+d,guide=dailyGuides[activeWeek][d],container=document.getElementById("dayContent");
- const prior=savedResponses[idx]||"",safePrior=prior.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+ const prior=savedResponses[idx]||"",safePrior=escapeLessonText(prior);
  const example=w[4]||"Connect this idea to something you already use in everyday life.";
- const done=completedDays.has(idx),isCurrent=idx===nextRequiredIndex(),quizStarted=dailyQuizStartedFor===idx,q=dayChecks[activeWeek];
- const topic=dayTitles[activeWeek][d];
- container.innerHTML=`<div class="eyebrow">YOUR TECHRISE CLASSROOM · WEEK ${activeWeek+1} · DAY ${d+1} OF 84</div>
- <h2>${topic}</h2><p><b>Today’s learning goal:</b> ${w[1]}</p>
- <div class="classroom-lesson">
- <section class="teacher-note"><div class="teacher-label">Your teacher is speaking</div><h3>Hello, learner! Welcome to today’s class.</h3>
- <p>Today we are learning <b>${topic.toLowerCase()}</b>. By the end of this lesson, you should be able to explain the idea in your own words and use it in a real situation. There is no need to rush. We will take it one step at a time.</p>
- <p><b>First, think:</b> ${dailyPrompts[activeWeek][d]}</p></section>
- <section class="lesson-step"><h3>1. Let’s understand the idea</h3><p>${guide[0]}</p><p>Your teacher’s tip: do not just memorise the sentence. Ask yourself what it means, why it matters and where you might see it in your life.</p></section>
- ${lessonVisual(activeWeek)}
- <section class="lesson-step"><h3>2. Let’s work through an example together</h3><p>${example}</p><p><b>Pause and think:</b> What is happening first? What happens next? Can you explain why?</p></section>
- <section class="lesson-step"><h3>3. Your classroom activity</h3><p>${guide[1]}</p><p>Try the activity yourself. If you get stuck, ask your teacher below for another explanation or example.</p></section>
- <section class="classroom-chat lesson-step">
- <div class="chat-heading"><div><div class="teacher-label">YOUR PERSONAL AI TEACHER</div><h3>Let’s talk about today’s lesson</h3><p>Ask anything, explain your thinking, or ask for another example. Your teacher knows which day you are studying.</p></div><span class="chat-online"><i></i> Ready to help</span></div>
- <div class="chat-context"><b>Today’s topic:</b> ${topic} <span>· Week ${activeWeek+1}, Day ${d+1}</span></div>
- <div id="classroomMessages" class="classroom-messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
- <div id="classroomSuggestions" class="chat-suggestions"><span>Try asking:</span><button type="button" data-chat-prompt="Explain today’s lesson in simpler words.">Explain simply</button><button type="button" data-chat-prompt="Give me another real-life example of today’s topic.">Give me an example</button><button type="button" data-chat-prompt="Ask me one practice question about today’s lesson.">Practice with me</button></div>
- <form id="classroomChatForm" class="classroom-chat-form">
- <label class="sr-only" for="classroomReplyInput">Message your AI teacher</label>
- <textarea id="classroomReplyInput" rows="2" maxlength="2000" placeholder="Message your AI teacher…" aria-label="Message your AI teacher"></textarea>
- <div class="classroom-chat-actions"><span class="chat-input-hint">Enter to send · Shift + Enter for a new line</span><button class="chat-send" id="classroomSendButton" type="submit" aria-label="Send message">Send <span aria-hidden="true">➤</span></button></div>
- </form>
- <p id="classroomChatStatus" class="notice" role="status" aria-live="polite">Your conversation is saved on this device for this lesson.</p>
- </section>
- <section class="teacher-question"><h3>5. Write down what you understood</h3><p>${dailyPrompts[activeWeek][d]}</p>
- <textarea id="dailyResponse" rows="4" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit" placeholder="Summarise what you learned in your own words…">${safePrior}</textarea>
- <div class="actions"><button class="btn alt" onclick="saveJournal(${idx})">Save my learning reflection</button><a class="btn alt" href="help.html">Get TechRise Help</a></div>
- <p id="journalFeedback" class="notice" aria-live="polite">Your reflection is saved on this device.</p></section>
- <section class="ready-panel"><div class="teacher-label">Before we finish today’s class</div><h3>Are you ready for your quiz?</h3>
- <p>Take a moment. Can you explain today’s main idea? Have you tried the activity? If you are not ready, review the lesson or ask your teacher for help.</p>
- ${done?'<p><b>You have already mastered this lesson.</b> Your next lesson unlocks tomorrow.</p>':(isCurrent?(quizStarted?'<p><b>You are ready.</b> Your quiz is below.</p>':'<button class="quiz-start" type="button" onclick="startDailyQuiz()">Yes, I am ready for my quiz</button><p class="notice">Not ready yet? Keep reviewing. You will not lose progress by taking your time.</p>'):'<p>This lesson is locked until it becomes your scheduled daily lesson.</p>')}
- </section>
- <section id="dailyQuizArea" class="quiz-area" ${quizStarted&&!done?'':'hidden'}><div class="teacher-label">Teacher understanding check</div><h3>Quiz: ${topic}</h3><p>${q[0]}</p>
- <div class="quiz-options">${q.slice(1,5).map((option,n)=>'<button type="button" onclick="checkDay('+n+')">'+option+'</button>').join('')}</div>
- <div id="quizFeedback" class="quiz-feedback" role="status" aria-live="polite">Choose the best answer. You need to demonstrate full understanding to master today’s lesson.</div></section>
- <div class="lesson-nav"><button type="button" ${idx===0?'disabled':''} onclick="goToLesson(${Math.max(0,idx-1)})">← Previous lesson</button></div>
- <p class="notice">Your lesson scores, reflections and conversations are saved in this browser on this device. They are not yet connected to a teacher account or cloud learner record.</p>`;
- renderClassroomConversation();
+ const done=completedDays.has(idx),isCurrent=idx===nextRequiredIndex(),quizStarted=dailyQuizStartedFor===idx;
+ const topic=dayTitles[activeWeek][d],warmup=d===0?"What do you already know about "+w[0].toLowerCase()+"?":dailyPrompts[activeWeek][d-1];
+ const objective="By the end of this lesson, you should be able to explain "+topic.toLowerCase()+" in your own words and use the idea in a practical situation.";
+ container.innerHTML='<div class="eyebrow">TECHRISE CLASSROOM · WEEK '+(activeWeek+1)+' · DAY '+(d+1)+' OF 84 · ESTIMATED 25–35 MINUTES</div>'+
+ '<h2>'+escapeLessonText(topic)+'</h2><p><b>Today’s learning objective:</b> '+escapeLessonText(objective)+'</p>'+
+ '<div class="classroom-lesson">'+
+ '<section class="teacher-note"><div class="teacher-label">WELCOME TO CLASS</div><h3>Hello, learner. Let’s learn this properly.</h3><p>Today we are studying <b>'+escapeLessonText(topic.toLowerCase())+'</b>. I will explain the idea, show you how it works, guide you through practice and give you time to ask questions. You are not expected to understand everything immediately. Good learners ask questions and improve through practice.</p><p><b>Success looks like this:</b> you can explain the idea, recognise it in an example and use it yourself.</p></section>'+
+ '<section class="lesson-step"><div class="teacher-label">1 · STARTER — WAKE UP YOUR THINKING</div><h3>Let’s connect this to what you already know</h3><p>'+escapeLessonText(warmup)+'</p><p class="notice">Think for one minute before reading on. You can share your answer with your teacher in the classroom chat.</p></section>'+
+ '<section class="lesson-step"><div class="teacher-label">2 · TEACHER EXPLANATION</div><h3>Understand the big idea</h3><p>'+escapeLessonText(guide[0])+'</p><p>Do not only memorise this sentence. Break it into parts: what is happening, why does it matter, and when would you use it? If a word is unfamiliar, ask your teacher to explain it in simpler language.</p></section>'+
+ lessonVisual(activeWeek)+
+ '<section class="lesson-step"><div class="teacher-label">3 · WORKED EXAMPLE</div><h3>Watch how the idea works</h3><p>'+escapeLessonText(example)+'</p><p><b>Teacher think-aloud:</b> First, identify the problem or task. Next, connect the details to today’s idea. Finally, explain why the result makes sense. Try to follow that same thinking process when you work independently.</p></section>'+
+ '<section class="lesson-step"><div class="teacher-label">4 · GUIDED PRACTICE</div><h3>Let’s practise together</h3><p>'+escapeLessonText(guide[1])+'</p><p>Work through the activity slowly. Say what you are doing and why. If you make a mistake, treat it as information that helps you improve.</p></section>'+
+ '<section class="lesson-step"><div class="teacher-label">5 · INDEPENDENT CHALLENGE</div><h3>Now try it without copying the example</h3><p>Create your own small example of <b>'+escapeLessonText(topic.toLowerCase())+'</b>. Change at least one detail from the worked example. Explain what you changed and whether the result still works.</p><p><b>Stretch challenge:</b> What could go wrong, and how would you improve your solution?</p></section>'+
+ '<section class="lesson-step"><div class="teacher-label">6 · CHECK YOUR UNDERSTANDING</div><h3>Before the quiz, check these three things</h3><ul><li>I can explain the main idea without copying the lesson.</li><li>I can give a real example or complete the practical activity.</li><li>I can explain one mistake or misunderstanding someone might have.</li></ul><p class="notice">If one of these is difficult, ask your teacher below or revisit the explanation. Taking more time is a strength.</p></section>'+
+ '<section class="classroom-chat lesson-step"><div class="chat-heading"><div><div class="teacher-label">YOUR PERSONAL AI TEACHER</div><h3>Talk through today’s lesson</h3><p>Ask a question, share your attempt, disagree respectfully or ask for another explanation. Your teacher receives the context of this exact lesson.</p></div><span class="chat-online"><i></i> Ready to help</span></div><div class="chat-context"><b>Today’s topic:</b> '+escapeLessonText(topic)+' · Week '+(activeWeek+1)+', Day '+(d+1)+'</div><div id="classroomMessages" class="classroom-messages" role="log" aria-live="polite" aria-relevant="additions text"></div><div id="classroomSuggestions" class="chat-suggestions"><span>Try asking:</span><button type="button" data-chat-prompt="Explain today’s lesson in simpler words and use a new example.">Explain simply</button><button type="button" data-chat-prompt="Here is what I understood. Please check my thinking and correct me: ">Check my thinking</button><button type="button" data-chat-prompt="Give me a small practice task and guide me without giving the answer immediately.">Practise with me</button></div><form id="classroomChatForm" class="classroom-chat-form"><label class="sr-only" for="classroomReplyInput">Message your AI teacher</label><textarea id="classroomReplyInput" rows="2" maxlength="2000" placeholder="Ask your teacher or share your answer…" aria-label="Message your AI teacher"></textarea><div class="classroom-chat-actions"><span class="chat-input-hint">Enter to send · Shift + Enter for a new line</span><button class="chat-send" id="classroomSendButton" type="submit" aria-label="Send message">Send ➤</button></div></form><p id="classroomChatStatus" class="notice" role="status" aria-live="polite">Your conversation is saved on this device for this lesson.</p></section>'+
+ '<section class="teacher-question"><div class="teacher-label">7 · LEARNING JOURNAL</div><h3>Teach the idea back to me</h3><p>'+escapeLessonText(dailyPrompts[activeWeek][d])+'</p><textarea id="dailyResponse" rows="4" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit" placeholder="Explain what you learned in your own words. Include an example…">'+safePrior+'</textarea><div class="actions"><button class="btn alt" onclick="saveJournal('+idx+')">Save my learning reflection</button></div><p id="journalFeedback" class="notice" aria-live="polite">Your reflection is saved on this device.</p></section>'+
+ '<section class="ready-panel"><div class="teacher-label">8 · READY TO SHOW YOUR LEARNING?</div><h3>Are you ready for your quiz?</h3><p>Have you followed the explanation, tried the activity and asked questions about anything unclear? You may continue learning before you begin. The quiz will only appear when you say you are ready.</p>'+
+ (done?'<p><b>You have already mastered this lesson.</b> Your next lesson unlocks tomorrow.</p>':(isCurrent?(quizStarted?'<p><b>You said you are ready.</b> Your four-question understanding check is below.</p>':'<button class="quiz-start" type="button" onclick="startDailyQuiz()">Yes, I am ready for my quiz</button><p class="notice">Not ready? Keep learning, practise again or talk to your teacher. There is no penalty for taking your time.</p>'):'<p>This lesson is locked until it becomes your scheduled daily lesson.</p>'))+'</section>'+
+ '<section id="dailyQuizArea" class="quiz-area" '+(quizStarted&&!done?'':'hidden')+'></section>'+
+ '<p class="notice">Learning reflections, assessment attempts and classroom conversations are saved in this browser on this device. They are not yet connected to a teacher account or cloud learner record.</p></div>';
+ renderClassroomConversation();if(quizStarted&&!done)renderDailyQuiz();
 }
 const classroomConversationKey="techrise-classroom-conversations-v1";
 let classroomConversations={};
@@ -504,19 +537,22 @@ document.addEventListener("submit",event=>{
 function saveJournal(idx){const value=document.getElementById("dailyResponse").value.trim();if(value.length<15){document.getElementById("journalFeedback").textContent="Please write at least a short sentence (15 characters) before saving.";return;}saveDailyResponse(idx,value);document.getElementById("journalFeedback").textContent="Your reflection has been saved on this device.";}
 function completeDailyLesson(idx){const value=document.getElementById("dailyResponse").value.trim();if(value.length<15){document.getElementById("journalFeedback").textContent="Write at least one thoughtful sentence before saving your reflection.";return;}saveDailyResponse(idx,value);document.getElementById("journalFeedback").textContent="Your classroom reflection is saved. Complete the scored understanding check to master the lesson.";}
 
-function checkDay(choice){
- const q=dayChecks[activeWeek],idx=activeWeek*7+activeDay,feedback=document.getElementById("quizFeedback");
- if(idx!==nextRequiredIndex()){feedback.textContent="Only your current scheduled lesson can be assessed.";return;}
- if(completedDays.has(idx)){feedback.textContent="You have already mastered this lesson. Your next lesson unlocks tomorrow.";return;}
- if(choice===q[5]){
+function checkDay(){
+ const idx=activeWeek*7+activeDay,feedback=document.getElementById("quizFeedback");
+ if(idx!==nextRequiredIndex()||completedDays.has(idx))return;
+ const questions=dailyAssessmentQuestions(activeWeek,activeDay);
+ if(Object.keys(dailyQuizAnswers).length!==4){renderDailyQuiz();return;}
+ const score=questions.reduce((total,q,i)=>total+(q.options[dailyQuizAnswers[i]]&&q.options[dailyQuizAnswers[i]].correct?1:0),0);
+ dailyQuizResult={score,answers:{...dailyQuizAnswers}};
+ const prior=dailyAssessmentRecords[idx]||{attempts:0};
+ dailyAssessmentRecords[idx]={attempts:prior.attempts+1,lastScore:score,lastAttemptDate:localDateKey()};
+ try{localStorage.setItem(assessmentKey,JSON.stringify(dailyAssessmentRecords));}catch{}
+ if(score>=3){
   completedDays.add(idx);mastery.lastPassedDate=localDateKey();saveMastery();
-  feedback.innerHTML='<b>Score: 100% · Passed!</b> Excellent work. You have mastered today\'s lesson. Your next lesson unlocks tomorrow.';
+  dailyAssessmentRecords[idx].mastered=true;try{localStorage.setItem(assessmentKey,JSON.stringify(dailyAssessmentRecords));}catch{}
   refresh();renderWeek();
- }else{
-  feedback.innerHTML='<b>Score: 0% · Not passed yet.</b> That is okay. Re-read the lesson, try the activity, ask the Study Helper, then try the check again. You will stay on this lesson until you pass.';
- }
+ }else{renderDailyQuiz();}
 }
-
 
 
 

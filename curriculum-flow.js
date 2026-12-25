@@ -8,7 +8,7 @@ const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
-let user=null,record=null,expectedDay=0,rows=[],quiz=[],quizAnswers={},quizAttempt=1,lessonStarted=false,working=false;
+let user=null,record=null,expectedDay=nextRequiredIndex(),rows=[],quiz=[],quizAnswers={},quizAttempt=1,lessonStarted=false,working=false;
 let thread=[];
 const threadKey=()=> "techrise-flow-thread-"+(record?.id||"none");
 const setStatus=(id,msg)=>{const n=$(id);if(n)n.textContent=msg};
@@ -42,10 +42,10 @@ async function syncAuth(){
  if(error){setStatus("classAuthStatus",error.message);return}
  user=data.session?.user||null;
  updateTabLocks();
- $("classAuthForm").hidden=!!user;$("classSignedIn").hidden=!user;
+ $("classAuthForm").hidden=!!user;$("classSignedIn").hidden=!user;$("classSignOut").hidden=!user;
  if(user){$("classSignedIn").textContent="Signed in. Your class work will be saved to your TechRise account.";await loadProgress();}
  else{setStatus("classAuthStatus","Sign in to save your daily progress, publish feedback and submit activity photos. The community feedback wall remains public.");}
- db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$("classAuthForm").hidden=!!user;$("classSignedIn").hidden=!user;if(user)loadProgress();});
+ db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$("classAuthForm").hidden=!!user;$("classSignedIn").hidden=!user;if(user)loadProgress();else{$("classSignOut").hidden=true;refresh();renderWeek();}});
 }
 function nextDayFromRows(){
  const done=new Set(rows.filter(r=>r.status==="completed").map(r=>Number(r.day_index)));
@@ -310,4 +310,5 @@ function renderWeek(){
 window.renderWeek=renderWeek;
 $("classNickname").value=localStorage.getItem("techrise_class_nickname")||"";
 if(db)syncAuth();else setStatus("classAuthStatus","Could not connect to the learner account service.");
+refresh();renderWeek();
 })();

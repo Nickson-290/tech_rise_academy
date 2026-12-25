@@ -32,7 +32,7 @@ $("sendClassMagicLink")?.addEventListener("click",async()=>{
  const email=$("classEmail").value.trim();
  if(!email){setStatus("classAuthStatus","Enter your email address first.");return}
  setStatus("classAuthStatus","Sending your secure sign-in link…");
- const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.href}});
+ const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
  setStatus("classAuthStatus",error?error.message:"Check your inbox for the secure sign-in link, then return to this curriculum page.");
 });
 $("classSignOut")?.addEventListener("click",async()=>{await db.auth.signOut();location.reload()});

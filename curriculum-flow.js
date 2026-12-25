@@ -113,6 +113,7 @@ window.openWeek=async function(i){
  updateTabLocks();
  if(record.status==="quiz_failed"||record.status==="activity_failed"){showLockedToday(record.status);return}
  if(record.status==="completed"){showCompletedToday();return}
+ if(record.quiz_passed){updateTabLocks();switchStage(record.feedback_text?4:3);if(record.feedback_text)renderActivityStage();return}
  lessonStarted=localStorage.getItem("techrise-flow-started-"+record.id)==="yes";
  thread=loadThread();
  switchStage(2);renderDay();
@@ -152,12 +153,17 @@ async function askTeacher(message,showStudent){
   pending.remove();thread.push({role:"assistant",content:data.reply});saveThread();appendMessage(data.reply,"assistant");
   setStatus("classroomChatStatus","Your AI teacher is here. Ask questions and discuss the lesson freely.");
  }catch(e){pending.remove();setStatus("classroomChatStatus",e.message);appendMessage("I could not connect just now. Your lesson has not been marked complete. Please try again.","assistant")}
- finally{working=false;if(send)send.disabled=false}
+ finally{working=false;if(send)send.disabled=!lessonStarted}
 }
 window.startClassroomLesson=async function(){
  if(!record||record.status!=="in_progress"||working)return;
  lessonStarted=true;localStorage.setItem("techrise-flow-started-"+record.id,"yes");
  $("lessonStartPanel").hidden=true;$("classroomChatPanel").hidden=false;$("readyForQuizPanel").hidden=false;
+ const reply=$("classroomReplyInput"),send=$("classroomSendButton");
+ if(reply)reply.disabled=false;if(send)send.disabled=false;
+ $("classroomChatForm")?.addEventListener("submit",e=>{e.preventDefault();const input=$("classroomReplyInput"),m=input.value.trim();if(m){input.value="";askTeacher(m,true)}});
+ $("classroomReplyInput")?.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("classroomChatForm")?.requestSubmit()}});
+ $("readyForQuizButton")?.addEventListener("click",generateQuiz);
  drawThread();
  await askTeacher("Begin today's full classroom lesson. Teach me step by step using a clear explanation, a new worked example, guided practice, a challenging independent task and checks for understanding. Do not give me the quiz yet. Ask me to respond during the lesson and adapt your teaching to my replies. When I say I am ready, help me prepare for the 10-question assessment.",false);
 };

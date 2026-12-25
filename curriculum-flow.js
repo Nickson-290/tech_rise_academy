@@ -224,7 +224,7 @@ $("classFeedbackForm")?.addEventListener("submit",async e=>{
  const feedback=$("classFeedbackText").value.trim(),nickname=$("classNickname").value.trim();
  if(!$("feedbackConsent").checked){setStatus("feedbackStatus","Confirm that you understand this feedback will be visible to other learners.");return}
  if(feedback.length<30||nickname.length<2){setStatus("feedbackStatus","Use a nickname and write at least 30 characters.");return}
- if(!/^[a-zA-Z0-9 _-]{2,40}$/.test(nickname)||/[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}/i.test(nickname)){setStatus("feedbackStatus","Use a nickname only — no email address, phone number or identifying details.");return}
+ if(!/^[a-zA-Z0-9 _-]{2,40}$/.test(nickname)||/^\\+?\\d[\\d -]{8,}\\d$/.test(nickname)){setStatus("feedbackStatus","Use a nickname only — no email address, phone number or identifying details.");return}
  if(/(\+?\d[\d\s-]{8,}\d)|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(feedback)){setStatus("feedbackStatus","Remove phone numbers and email addresses before publishing.");return}
  setStatus("feedbackStatus","Publishing your class feedback…");
  const {data:updated,error:updateError}=await db.from("student_daily_lessons").update({feedback_text:feedback}).eq("id",record.id).select("*").single();

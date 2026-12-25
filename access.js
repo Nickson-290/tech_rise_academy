@@ -142,6 +142,8 @@
     closeGate(payload.preferred_name,activeUser.email);
   }
   function closeGate(name,email) {
+    const greeting=document.getElementById("home-greeting");
+    if(greeting) greeting.textContent="Hi, "+(name||"there")+"!";
     if(root){root.remove();root=null;}
     if(!chip){
       chip=document.createElement("div");chip.id="tca-account-chip";

@@ -136,9 +136,9 @@ jobs:
           ! grep -q 'id="study-helper"' curriculum.html
           grep -q 'id="classroomChatForm"' curriculum.html
           grep -q 'function sendClassroomResponse' curriculum.html
-          grep -q 'id="lessonSearch"' curriculum.html
-          grep -q 'function searchLessons' curriculum.html
-          grep -q 'function resumeLearning' curriculum.html
+          ! grep -q 'Find a lesson or topic' curriculum.html
+          ! grep -q 'Pick up where you left off' curriculum.html
+          ! grep -q 'Continue learning' curriculum.html
           grep -q 'function goToLesson' curriculum.html
           grep -q 'techrise-ai-tutor.altigoalt.workers.dev/api/tutor' curriculum.html
           grep -q 'AI Tutor' tutor-v2.html

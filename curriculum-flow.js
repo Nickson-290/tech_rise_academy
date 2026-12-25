@@ -45,7 +45,7 @@ async function syncAuth(){
  $("classAuthForm").hidden=!!user;$("classSignedIn").hidden=!user;$("classSignOut").hidden=!user;
  if(user){$("classSignedIn").textContent="Signed in. Your class work will be saved to your TechRise account.";await loadProgress();}
  else{setStatus("classAuthStatus","Sign in to save your daily progress, publish feedback and submit activity photos. The community feedback wall remains public.");}
- db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$("classAuthForm").hidden=!!user;$("classSignedIn").hidden=!user;if(user)loadProgress();else{$("classSignOut").hidden=true;refresh();renderWeek();}});
+ db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$("classAuthForm").hidden=!!user;$("classSignedIn").hidden=!user;$("classSignOut").hidden=!user;updateTabLocks();if(user)loadProgress();else{record=null;rows=[];expectedDay=nextRequiredIndex();refresh();renderWeek();}});
 }
 function nextDayFromRows(){
  const done=new Set(rows.filter(r=>r.status==="completed").map(r=>Number(r.day_index)));

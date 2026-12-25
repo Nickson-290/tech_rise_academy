@@ -19,6 +19,7 @@ function switchStage(n){
  if(n===3)loadFeedbackWall();
  if(n===5)renderResults();
 }
+window.switchClassroomStage=switchStage;
 document.querySelectorAll(".journey-tab").forEach(b=>b.addEventListener("click",()=>{
  const n=Number(b.dataset.stage);
  if(n===2&&!user){setStatus("classAuthStatus","Sign in before entering the AI classroom.");switchStage(1);return}
@@ -27,6 +28,7 @@ document.querySelectorAll(".journey-tab").forEach(b=>b.addEventListener("click",
  switchStage(n);
 }));
 $("sendClassMagicLink")?.addEventListener("click",async()=>{
+ if(!db){setStatus("classAuthStatus","The account service is unavailable.");return}
  const email=$("classEmail").value.trim();
  if(!email){setStatus("classAuthStatus","Enter your email address first.");return}
  setStatus("classAuthStatus","Sending your secure sign-in link…");
@@ -108,11 +110,13 @@ window.openWeek=async function(i){
  if(i!==allowed||expectedDay>=84){setStatus("stageOneStatus","That week is locked. Complete the required day in sequence first.");return}
  activeWeek=Math.floor(expectedDay/7);activeDay=expectedDay%7;
  record=await ensureDailyRecord();if(!record)return;
+ updateTabLocks();
  if(record.status==="quiz_failed"||record.status==="activity_failed"){showLockedToday(record.status);return}
  if(record.status==="completed"){showCompletedToday();return}
  lessonStarted=localStorage.getItem("techrise-flow-started-"+record.id)==="yes";
  thread=loadThread();
  switchStage(2);renderDay();
+ if(!lessonStarted&&!thread.length)await askTeacher("A learner has just entered the classroom for today’s lesson: "+dayTitles[activeWeek][activeDay]+". Welcome them warmly, explain that you are ready to teach, and ask them to click the Start class button when ready. Do not begin the lesson or give the assessment yet.",false);
 };
 window.openDay=function(d){
  const expected=expectedDay%7;
@@ -164,10 +168,10 @@ function renderDay(){
  const topic=dayTitles[activeWeek][activeDay],guide=dailyGuides[activeWeek][activeDay];
  $("dayContent").innerHTML='<div class="eyebrow">AI CLASSROOM · WEEK '+(activeWeek+1)+' · DAY '+(activeDay+1)+'</div><h2>'+escapeHtml(topic)+'</h2><p class="flow-muted">Your AI teacher will prepare a lesson specifically for this topic. You can interrupt, ask questions, challenge an explanation and discuss your work.</p>'+
  '<section class="flow-start" id="lessonStartPanel"><div class="teacher-label">YOUR TEACHER IS READY</div><h3>Welcome to class.</h3><p>Today’s learning focus: <b>'+escapeHtml(topic)+'</b>.</p><p>Your teacher will teach the lesson after you press Start. The class includes explanation, examples, guided practice and a difficult independent task.</p><button class="quiz-start" type="button" onclick="startClassroomLesson()">Start class</button></section>'+
- '<section class="classroom-chat" id="classroomChatPanel" '+(lessonStarted?'':'hidden')+'><div class="chat-heading"><div><div class="teacher-label">LIVE AI TEACHER</div><h3>Ask, answer, challenge and learn</h3><p>Keep the conversation focused on today’s lesson. Your teacher can explain concepts in another way and work through examples with you.</p></div><span class="chat-online"><i></i> AI teacher</span></div><div class="chat-context"><b>Topic:</b> '+escapeHtml(topic)+'</div><div id="classroomMessages" class="classroom-messages" role="log" aria-live="polite"></div><form id="classroomChatForm" class="classroom-chat-form"><textarea id="classroomReplyInput" rows="2" maxlength="2000" placeholder="Ask your teacher or share your thinking…" aria-label="Message your AI teacher"></textarea><div class="classroom-chat-actions"><span class="chat-input-hint">Enter to send · Shift + Enter for a new line</span><button class="chat-send" id="classroomSendButton" type="submit">Send</button></div></form><p id="classroomChatStatus" class="notice" role="status">Your conversation is saved on this device.</p></section>'+
+ '<section class="classroom-chat" id="classroomChatPanel"><div class="chat-heading"><div><div class="teacher-label">LIVE AI TEACHER</div><h3>Ask, answer, challenge and learn</h3><p>Keep the conversation focused on today’s lesson. Your teacher can explain concepts in another way and work through examples with you.</p></div><span class="chat-online"><i></i> AI teacher</span></div><div class="chat-context"><b>Topic:</b> '+escapeHtml(topic)+'</div><div id="classroomMessages" class="classroom-messages" role="log" aria-live="polite"></div><form id="classroomChatForm" class="classroom-chat-form"><textarea id="classroomReplyInput" rows="2" maxlength="2000" placeholder="Ask your teacher or share your thinking…" aria-label="Message your AI teacher" '+(lessonStarted?'':'disabled')+'></textarea><div class="classroom-chat-actions"><span class="chat-input-hint">Enter to send · Shift + Enter for a new line</span><button class="chat-send" id="classroomSendButton" type="submit" '+(lessonStarted?'':'disabled')+'>Send</button></div></form><p id="classroomChatStatus" class="notice" role="status">Your conversation is saved on this device.</p></section>'+
  '<section class="ready-panel" id="readyForQuizPanel" '+(lessonStarted?'':'hidden')+'><h3>Are you ready for the 10-question challenge?</h3><p>Only continue when you can explain the topic and complete the practical task. You get one quiz attempt today. You need at least 8/10 to proceed to feedback.</p><button id="readyForQuizButton" class="quiz-start" type="button">I am ready — generate my challenge</button></section><section id="flowQuizArea" class="quiz-area" hidden></section>';
+ drawThread();
  if(lessonStarted){
-  drawThread();
   $("classroomChatForm")?.addEventListener("submit",e=>{e.preventDefault();const input=$("classroomReplyInput"),m=input.value.trim();if(m){input.value="";askTeacher(m,true)}});
   $("readyForQuizButton")?.addEventListener("click",generateQuiz);
  }
@@ -209,6 +213,7 @@ async function submitQuiz(){
 $("classFeedbackForm")?.addEventListener("submit",async e=>{
  e.preventDefault();if(!record||!record.quiz_passed){setStatus("feedbackStatus","Pass today's quiz before publishing class feedback.");return}
  const feedback=$("classFeedbackText").value.trim(),nickname=$("classNickname").value.trim();
+ if(!$("feedbackConsent").checked){setStatus("feedbackStatus","Confirm that you understand this feedback will be visible to other learners.");return}
  if(feedback.length<30||nickname.length<2){setStatus("feedbackStatus","Use a nickname and write at least 30 characters.");return}
  if(/(\+?\d[\d\s-]{8,}\d)|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i.test(feedback)){setStatus("feedbackStatus","Remove phone numbers and email addresses before publishing.");return}
  setStatus("feedbackStatus","Publishing your class feedback…");

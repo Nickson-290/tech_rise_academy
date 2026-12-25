@@ -11,6 +11,8 @@ const today=()=>new Date().toISOString().slice(0,10);
 let user=null,record=null,expectedDay=nextRequiredIndex(),rows=[],quiz=[],quizAnswers={},quizAttempt=1,lessonStarted=false,working=false;
 let thread=[];
 const threadKey=()=> "techrise-flow-thread-"+(record?.id||"none");
+const quizKey=()=> "techrise-flow-assessment-"+(record?.id||"none");
+const answersKey=()=> "techrise-flow-answers-"+(record?.id||"none");
 const setStatus=(id,msg)=>{const n=$(id);if(n)n.textContent=msg};
 function switchStage(n){
  document.querySelectorAll(".journey-stage").forEach(x=>x.classList.toggle("active",x.id==="journey-stage-"+n));
@@ -186,6 +188,7 @@ function renderDay(){
 window.renderDay=renderDay;
 async function generateQuiz(){
  if(!record||record.status!=="in_progress"||!lessonStarted||working)return;
+ const savedQuiz=localStorage.getItem(quizKey());if(savedQuiz){try{quiz=JSON.parse(savedQuiz);quizAnswers=JSON.parse(localStorage.getItem(answersKey())||"{}");renderQuiz();return}catch{localStorage.removeItem(quizKey())}}
  const button=$("readyForQuizButton");button.disabled=true;button.textContent="Preparing 10 difficult questions…";
  const previous=rows.filter(r=>Number(r.day_index)===expectedDay).length;quizAttempt=previous+1;
  const bankKey="techrise-flow-quiz-bank-day-"+expectedDay;
@@ -193,15 +196,15 @@ async function generateQuiz(){
  try{
   const res=await fetch(API+"/api/assessment",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({context:context(),attemptNumber:quizAttempt,avoidQuestions:avoidQuestions.slice(-30)})});
   const data=await res.json();if(!res.ok)throw new Error(data.error||"Could not generate your quiz.");
-  quiz=data.questions;quizAnswers={};try{localStorage.setItem(bankKey,JSON.stringify(avoidQuestions.concat(quiz.map(q=>q.question)).slice(-30)))}catch{}renderQuiz();
+  quiz=data.questions;quizAnswers={};try{localStorage.setItem(bankKey,JSON.stringify(avoidQuestions.concat(quiz.map(q=>q.question)).slice(-30)));localStorage.setItem(quizKey(),JSON.stringify(quiz));localStorage.setItem(answersKey(),"{}")}catch{}renderQuiz();
  }catch(e){setStatus("classroomChatStatus",e.message);button.disabled=false;button.textContent="Try generating the challenge again"}
 }
 function renderQuiz(){
- const area=$("flowQuizArea");area.hidden=false;
+ const area=$("flowQuizArea");area.hidden=false;$("readyForQuizPanel").hidden=true;
  area.innerHTML='<div class="teacher-label">10-QUESTION MASTERY EXAMINATION</div><h3>'+escapeHtml(dayTitles[activeWeek][activeDay])+'</h3><p>Ten difficult scenario-based questions. Every question is worth one mark. You need at least 8/10. You have one attempt today; if you do not pass, return tomorrow to repeat this topic with a fresh lesson and question set.</p>'+
  quiz.map((q,i)=>'<fieldset class="assessment-question"><legend><b>'+ (i+1)+'. '+escapeHtml(q.question)+'</b></legend><div class="quiz-options">'+q.options.map((o,j)=>'<label class="flow-option"><input type="radio" name="flow-q-'+i+'" value="'+j+'"> '+escapeHtml(o)+'</label>').join("")+'</div></fieldset>').join("")+
  '<button class="quiz-start" type="button" id="submitFlowQuiz">Submit all 10 answers</button><p class="notice">Answer every question before submitting. You cannot retake the quiz today.</p>';
- area.querySelectorAll('input[type="radio"]').forEach(input=>input.addEventListener("change",e=>{quizAnswers[e.target.name]=Number(e.target.value)}));
+ area.querySelectorAll('input[type="radio"]').forEach(input=>input.addEventListener("change",e=>{quizAnswers[e.target.name]=Number(e.target.value);try{localStorage.setItem(answersKey(),JSON.stringify(quizAnswers))}catch{}}));
  $("submitFlowQuiz").addEventListener("click",submitQuiz);
 }
 async function submitQuiz(){
@@ -214,7 +217,7 @@ async function submitQuiz(){
  const {data,error}=await db.from("student_daily_lessons").update({quiz_score:score}).eq("id",record.id).select("*").single();
  working=false;
  if(error){setStatus("classroomChatStatus","Your score could not be saved: "+error.message);return}
- record=data;rows=rows.map(r=>r.id===record.id?record:r);
+ record=data;rows=rows.map(r=>r.id===record.id?record:r);localStorage.removeItem(answersKey());
  $("flowQuizArea").innerHTML='<div class="quiz-review"><h3>Assessment result: '+score+'/10</h3><p><b>'+(passed?"You passed. Continue to Class Feedback.":"You did not reach 8/10 today. Your lesson is locked until tomorrow.")+'</b></p>'+review.map((r,i)=>'<article class="assessment-question"><b>'+(i+1)+'. '+escapeHtml(r.question)+'</b><p>'+(r.correct?"Correct":"Review this concept")+'</p><p>'+escapeHtml(r.explanation)+'</p></article>').join("")+'</div>';
  if(passed){updateTabLocks();switchStage(3);setStatus("feedbackPrompt","You passed "+score+"/10. Write a thoughtful reflection about today's class. Your feedback will appear on the public class wall.");}
  else{switchStage(5);renderResults();setStatus("resultsMessage","You scored "+score+"/10. You need at least 8/10. Return tomorrow to repeat this same topic with a fresh lesson and a different set of questions.");}

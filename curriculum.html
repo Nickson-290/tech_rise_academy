@@ -597,16 +597,6 @@ document.addEventListener("click",event=>{
  const input=document.getElementById("classroomReplyInput");if(!input)return;
  input.value=prompt.getAttribute("data-chat-prompt");input.focus();
 });
-document.addEventListener("keydown",event=>{
- if(event.target&&event.target.id==="classroomReplyInput"&&event.key==="Enter"&&!event.shiftKey){event.preventDefault();const form=document.getElementById("classroomChatForm");if(form)form.requestSubmit();}
-});
-document.addEventListener("submit",event=>{
- if(event.target&&event.target.id==="classroomChatForm"){
-  event.preventDefault();const input=document.getElementById("classroomReplyInput"),message=input.value.trim();
-  if(!message)return;if(message.length>2000){document.getElementById("classroomChatStatus").textContent="Please keep your message under 2,000 characters.";return;}
-  input.value="";sendClassroomResponse(message);
- }
-});
 function saveJournal(idx){const value=document.getElementById("dailyResponse").value.trim();if(value.length<15){document.getElementById("journalFeedback").textContent="Please write at least a short sentence (15 characters) before saving.";return;}saveDailyResponse(idx,value);document.getElementById("journalFeedback").textContent="Your reflection has been saved on this device.";}
 function completeDailyLesson(idx){const value=document.getElementById("dailyResponse").value.trim();if(value.length<15){document.getElementById("journalFeedback").textContent="Write at least one thoughtful sentence before saving your reflection.";return;}saveDailyResponse(idx,value);document.getElementById("journalFeedback").textContent="Your classroom reflection is saved. Complete the scored understanding check to master the lesson.";}
 

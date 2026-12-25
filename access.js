@@ -1,0 +1,188 @@
+/* TechRise Academy compulsory sign-in and learner onboarding gate */
+(function () {
+  "use strict";
+  const SUPABASE_URL = "https://pcwyvxomogqhjlqssaop.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_5PTpCIu5Ys6Ra_mT5SL1lQ__E0YC_7G";
+  const TABLE = "student_onboarding_profiles";
+  const INTERESTS = ["Web development", "Artificial intelligence", "Game development", "Data and analytics", "Cybersecurity", "UI/UX and digital design", "Robotics and hardware"];
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  let db, activeUser, root, chip, busy = false;
+
+  const styles = `
+  #tca-access-root{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 85% 0,#e8e0ff,transparent 38%),#f5f2ff;overflow:auto;color:#202447;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+  #tca-access-root *{box-sizing:border-box}
+  #tca-access-root .tca-shell{width:min(100%,650px);max-height:calc(100dvh - 36px);overflow:auto;background:#fff;border:1px solid #e5e0f1;border-radius:24px;padding:clamp(22px,4vw,38px);box-shadow:0 25px 90px #27305f25}
+  #tca-access-root .tca-brand{font-weight:950;letter-spacing:-.045em;color:#27305f;font-size:1rem}
+  #tca-access-root .tca-brand span{color:#6556a8}
+  #tca-access-root .tca-kicker{margin:20px 0 5px;color:#92701f;font-size:.73rem;letter-spacing:.15em;text-transform:uppercase;font-weight:850}
+  #tca-access-root h1{font-size:clamp(1.8rem,5vw,2.55rem);line-height:1.08;letter-spacing:-.055em;margin:5px 0 12px;color:#202447}
+  #tca-access-root p{color:#68708d;margin:8px 0 18px}
+  #tca-access-root label{display:block;font-size:.9rem;font-weight:750;margin:14px 0 6px}
+  #tca-access-root input[type=email],#tca-access-root input[type=text],#tca-access-root select,#tca-access-root textarea{width:100%;border:1px solid #d9d3e8;border-radius:11px;padding:12px 13px;font:inherit;color:#202447;background:#fff}
+  #tca-access-root textarea{min-height:112px;resize:vertical}
+  #tca-access-root input:focus,#tca-access-root select:focus,#tca-access-root textarea:focus,#tca-access-root button:focus-visible{outline:3px solid #b8a8ee;outline-offset:2px}
+  #tca-access-root .tca-btn{border:0;border-radius:12px;padding:13px 18px;background:#27305f;color:#fff;font:inherit;font-weight:800;cursor:pointer;width:100%;margin-top:17px}
+  #tca-access-root .tca-btn:disabled{opacity:.55;cursor:wait}
+  #tca-access-root .tca-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:8px}
+  #tca-access-root .tca-choice{display:flex;align-items:flex-start;gap:9px;border:1px solid #e5e0f1;border-radius:11px;padding:10px;font-size:.88rem;font-weight:550;cursor:pointer;margin:0}
+  #tca-access-root .tca-choice input{margin-top:4px;accent-color:#6556a8}
+  #tca-access-root .tca-status{border-radius:11px;background:#f5f2ff;padding:12px 14px;color:#51418d;font-size:.9rem;margin-top:14px;overflow-wrap:anywhere}
+  #tca-access-root .tca-error{background:#fff1f0;color:#923d35}
+  #tca-access-root .tca-privacy{font-size:.8rem;color:#68708d;margin-top:13px}
+  #tca-account-chip{position:fixed;right:14px;bottom:14px;z-index:2147482000;background:#27305f;color:#fff;border-radius:999px;padding:7px 10px 7px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 5px 22px #20244730;font:12px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;max-width:calc(100vw - 28px)}
+  #tca-account-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+  #tca-account-chip button{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:999px;padding:6px 9px;font:inherit;font-weight:750;cursor:pointer}
+  @media(max-width:520px){#tca-access-root{padding:10px}#tca-access-root .tca-shell{max-height:calc(100dvh - 20px);border-radius:18px;padding:20px}.tca-options{grid-template-columns:1fr!important}#tca-account-chip{right:8px;bottom:8px}}
+  `;
+  function addStyle() {
+    if (document.getElementById("tca-access-styles")) return;
+    const style = document.createElement("style"); style.id = "tca-access-styles"; style.textContent = styles; document.head.appendChild(style);
+  }
+  function ensureRoot() {
+    if (root) return root;
+    root = document.createElement("div"); root.id = "tca-access-root"; root.setAttribute("role","dialog"); root.setAttribute("aria-modal","true");
+    document.body.appendChild(root);
+    document.documentElement.setAttribute("data-tca-access","ready");
+    return root;
+  }
+  function renderLogin(message, isError) {
+    const node = ensureRoot();
+    node.innerHTML = `<section class="tca-shell" aria-labelledby="tca-title">
+      <div class="tca-brand">TECH<span>RISE</span> ACADEMY</div>
+      <div class="tca-kicker">Your 12-week journey starts here</div>
+      <h1 id="tca-title">Sign in to enter TechRise.</h1>
+      <p>Join the learning community, meet your AI teacher, build projects and track your progress. You must sign in before viewing any part of the academy.</p>
+      <form id="tca-login-form">
+        <label for="tca-email">Email address</label>
+        <input id="tca-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254">
+        <button class="tca-btn" id="tca-login-submit" type="submit">Email me a secure sign-in link</button>
+      </form>
+      <div class="tca-status ${isError?"tca-error":""}" id="tca-login-status" ${message?"":"hidden"}>${escapeHtml(message||"")}</div>
+      <div class="tca-privacy">New to TechRise? Your account will be created automatically the first time you continue. We use a secure email link instead of asking you to create a password. Check your inbox and spam folder.</div>
+    </section>`;
+    node.querySelector("#tca-login-form").addEventListener("submit", sendMagicLink);
+    const email=node.querySelector("#tca-email"); if(email) email.focus();
+  }
+  async function sendMagicLink(event) {
+    event.preventDefault(); if(busy) return;
+    const email=root.querySelector("#tca-email").value.trim();
+    const button=root.querySelector("#tca-login-submit"), status=root.querySelector("#tca-login-status");
+    busy=true;button.disabled=true;button.textContent="Sending secure link…";status.hidden=false;status.className="tca-status";status.textContent="Sending your sign-in link. Please wait.";
+    const redirect=window.location.origin+window.location.pathname+window.location.search;
+    const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:redirect,shouldCreateUser:true}});
+    busy=false;button.disabled=false;button.textContent="Email me a secure sign-in link";
+    status.className="tca-status"+(error?" tca-error":"");
+    status.textContent=error?error.message:"Secure link sent. Open the email on this device, then return to TechRise Academy. You can leave this page open.";
+  }
+  function renderOnboarding(user) {
+    const node=ensureRoot();
+    const options=INTERESTS.map((name,i)=>`<label class="tca-choice"><input type="checkbox" name="interest_areas" value="${escapeHtml(name)}"><span>${escapeHtml(name)}</span></label>`).join("");
+    node.innerHTML=`<section class="tca-shell" aria-labelledby="tca-onboard-title">
+      <div class="tca-brand">TECH<span>RISE</span> ACADEMY</div>
+      <div class="tca-kicker">Learner welcome questionnaire · 12 weeks</div>
+      <h1 id="tca-onboard-title">Let's get to know you.</h1>
+      <p>Before you enter, tell us a little about yourself and what you want to achieve. Your answers help us understand our learners and improve the programme.</p>
+      <form id="tca-onboarding-form">
+        <label for="tca-name">1. What should we call you?</label>
+        <input id="tca-name" name="preferred_name" type="text" maxlength="60" autocomplete="given-name" placeholder="Your preferred name" required>
+        <label for="tca-referral">2. Who told you about TechRise Academy?</label>
+        <select id="tca-referral" name="referral_source" required>
+          <option value="">Choose one</option><option>Friend or family</option><option>School or teacher</option><option>Social media</option><option>Search engine</option><option>Event or competition</option><option>Other</option>
+        </select>
+        <label for="tca-referral-detail">If you chose Other, or want to tell us more (optional)</label>
+        <input id="tca-referral-detail" name="referral_detail" type="text" maxlength="160" placeholder="A name, platform, event or other source">
+        <label for="tca-producer">3. Are you a producer?</label>
+        <select id="tca-producer" name="producer_status" required>
+          <option value="">Choose one</option><option>Yes, I am</option><option>Not yet, but I want to</option><option>No</option><option>Not sure yet</option>
+        </select>
+        <label for="tca-role">4. Which best describes you?</label>
+        <select id="tca-role" name="learner_role" required>
+          <option value="">Choose one</option><option>Student</option><option>Independent learner</option><option>Teacher or educator</option><option>Parent or guardian</option><option>Other</option>
+        </select>
+        <label>5. Which areas are you most interested in? Choose 1–5.</label>
+        <div class="tca-options">${options}</div>
+        <label for="tca-experience">6. How would you describe your current technology experience?</label>
+        <select id="tca-experience" name="experience_level" required>
+          <option value="">Choose one</option><option>Complete beginner</option><option>Know a little</option><option>Have built a few things</option><option>Already build projects</option>
+        </select>
+        <label for="tca-goal">7. What do you aim to achieve by the end of these 12 weeks?</label>
+        <textarea id="tca-goal" name="twelve_week_goal" minlength="20" maxlength="1000" required placeholder="For example: I want to learn web development, build and publish my first working website, and feel confident explaining how it works."></textarea>
+        <button class="tca-btn" id="tca-onboarding-submit" type="submit">Save my answers and enter TechRise</button>
+        <div class="tca-status" id="tca-onboarding-status" hidden></div>
+      </form>
+      <div class="tca-privacy">Your answers are saved to your private TechRise learner profile. They are not displayed on public pages. You can sign out at any time.</div>
+    </section>`;
+    node.querySelector("#tca-onboarding-form").addEventListener("submit", saveOnboarding);
+  }
+  async function saveOnboarding(event) {
+    event.preventDefault(); if(busy||!activeUser) return;
+    const form=event.currentTarget, values=new FormData(form);
+    const interests=values.getAll("interest_areas");
+    const status=root.querySelector("#tca-onboarding-status"), button=root.querySelector("#tca-onboarding-submit");
+    if(interests.length<1||interests.length>5){status.hidden=false;status.className="tca-status tca-error";status.textContent="Choose between one and five interest areas.";return;}
+    const goal=String(values.get("twelve_week_goal")||"").trim();
+    if(goal.length<20){status.hidden=false;status.className="tca-status tca-error";status.textContent="Please write at least 20 characters about your 12-week goal.";return;}
+    const payload={
+      user_id:activeUser.id,
+      preferred_name:String(values.get("preferred_name")||"").trim(),
+      referral_source:String(values.get("referral_source")||""),
+      referral_detail:String(values.get("referral_detail")||"").trim(),
+      producer_status:String(values.get("producer_status")||""),
+      learner_role:String(values.get("learner_role")||""),
+      interest_areas:interests,
+      experience_level:String(values.get("experience_level")||""),
+      twelve_week_goal:goal,
+      updated_at:new Date().toISOString(),
+      onboarding_completed_at:new Date().toISOString()
+    };
+    busy=true;button.disabled=true;button.textContent="Saving your learner profile…";status.hidden=false;status.className="tca-status";status.textContent="Saving your answers securely…";
+    const {error}=await db.from(TABLE).upsert(payload,{onConflict:"user_id"});
+    busy=false;button.disabled=false;button.textContent="Save my answers and enter TechRise";
+    if(error){status.className="tca-status tca-error";status.textContent="We couldn't save your answers: "+error.message+" Please try again.";return;}
+    closeGate(payload.preferred_name,activeUser.email);
+  }
+  function closeGate(name,email) {
+    if(root){root.remove();root=null;}
+    if(!chip){
+      chip=document.createElement("div");chip.id="tca-account-chip";
+      chip.innerHTML='<span id="tca-account-label"></span><button type="button" id="tca-sign-out">Sign out</button>';
+      document.body.appendChild(chip);
+      chip.querySelector("#tca-sign-out").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error)alert("Could not sign out: "+error.message);});
+    }
+    chip.querySelector("#tca-account-label").textContent=(name||email||"TechRise learner")+" · Signed in";
+  }
+  async function handleSession(session) {
+    if(!session?.user){activeUser=null;renderLogin("Sign in to unlock the academy.",false);return;}
+    activeUser=session.user;
+    const node=ensureRoot();
+    node.innerHTML='<section class="tca-shell"><div class="tca-brand">TECH<span>RISE</span> ACADEMY</div><h1>Checking your learner account…</h1><p>One moment while we securely prepare your academy access.</p></section>';
+    const {data,error}=await db.from(TABLE).select("preferred_name").eq("user_id",activeUser.id).maybeSingle();
+    if(error){
+      node.innerHTML='<section class="tca-shell"><div class="tca-brand">TECH<span>RISE</span> ACADEMY</div><h1>We could not verify your learner profile.</h1><p id="tca-profile-error" class="tca-status tca-error"></p><button class="tca-btn" id="tca-retry-profile">Try again</button><button class="tca-btn" id="tca-profile-signout" style="background:#fff;color:#27305f;border:1px solid #e5e0f1">Sign out</button></section>';
+      node.querySelector("#tca-profile-error").textContent=error.message;
+      node.querySelector("#tca-retry-profile").addEventListener("click",()=>handleSession({user:activeUser}));
+      node.querySelector("#tca-profile-signout").addEventListener("click",()=>db.auth.signOut());
+      return;
+    }
+    if(!data){renderOnboarding(activeUser);return;}
+    closeGate(data.preferred_name,activeUser.email);
+  }
+  async function init() {
+    addStyle();
+    if(!window.supabase?.createClient){
+      renderLogin("Loading the secure account service…",false);
+      const existing=document.querySelector('script[data-tca-supabase]');
+      if(!existing){
+        const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";script.dataset.tcaSupabase="true";
+        script.onload=()=>init();script.onerror=()=>renderLogin("The secure account service could not load. Check your connection and refresh.",true);document.head.appendChild(script);
+      }
+      return;
+    }
+    if(!db) db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    const {data,error}=await db.auth.getSession();
+    if(error){renderLogin(error.message,true);return;}
+    await handleSession(data.session);
+    db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>handleSession(session),0);});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();

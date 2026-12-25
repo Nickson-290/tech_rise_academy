@@ -40,6 +40,8 @@ export default {
 
     // Keep a dedicated API route while accepting the old root route during migration.
     const isTutorRoute = path === "/api/tutor" || path === "/";
+    const isAssessmentRoute = path === "/api/assessment";
+    const isProjectReviewRoute = path === "/api/assess-project";
     const isHealthRoute = path === "/api/health" || path === "/";
     if (origin && !isAllowedOrigin(origin)) {
       return new Response(JSON.stringify({ error: "This AI Tutor endpoint only accepts requests from the TechRise Academy website." }), {
@@ -49,7 +51,7 @@ export default {
     }
 
     if (request.method === "OPTIONS") {
-      if (!isTutorRoute && !isHealthRoute) return respond({ error: "Not found." }, 404);
+      if (!isTutorRoute && !isAssessmentRoute && !isProjectReviewRoute && !isHealthRoute) return respond({ error: "Not found." }, 404);
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
 
@@ -64,6 +66,67 @@ export default {
     }
 
     if (request.method === "GET") return respond({ error: "Not found." }, 404);
+
+    if ((isAssessmentRoute || isProjectReviewRoute) && request.method === "POST") {
+      if (!env.GEMINI_API_KEY) return respond({ error: "The assessment service is not configured." }, 503);
+      try {
+        const raw = await request.text();
+        const maxLength = isProjectReviewRoute ? 5200000 : 24000;
+        if (raw.length > maxLength) return respond({ error: "The submission is too large. Use a smaller image and try again." }, 413);
+        const body = JSON.parse(raw);
+        const context = body.context && typeof body.context === "object" ? body.context : {};
+        const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+        let prompt = "";
+        const parts = [];
+        if (isAssessmentRoute) {
+          const topic = String(context.lessonTitle || "Technology foundations").slice(0,160);
+          const week = Number(context.week) || 1, day = Number(context.day) || 1;
+          const attempt = Math.max(1, Math.min(50, Number(body.attemptNumber) || 1));
+          prompt = `Create a fresh, extremely challenging 10-question assessment for a learner aged 13–18 studying Week ${week}, Day ${day}: "${topic}". Lesson explanation: ${String(context.lessonExplanation || "").slice(0,1600)}. Practical task: ${String(context.practicalActivity || "").slice(0,900)}. Attempt number: ${attempt}. Generate scenario-based questions that require reasoning, application, debugging, comparison, edge-case analysis and transfer—not vocabulary recall. Each question must have exactly four plausible options, exactly one correct answer, and a concise explanation. Questions must be distinct from one another and should use different scenarios; do not recycle generic testing questions. Return ONLY valid JSON in this exact shape: {"questions":[{"question":"...","options":["...","...","...","..."],"answer":0,"explanation":"..."}]}. The answer is a zero-based option index. Make the distractors technically plausible and avoid giveaway wording.`;
+          parts.push({text:prompt});
+        } else {
+          const imageBase64 = typeof body.imageBase64 === "string" ? body.imageBase64 : "";
+          const mimeType = String(body.mimeType || "");
+          if (!imageBase64 || imageBase64.length > 4800000 || !["image/jpeg","image/png","image/webp"].includes(mimeType)) {
+            return respond({ error: "Upload a JPG, PNG or WebP image under 4 MB." }, 400);
+          }
+          prompt = `Act as a rigorous but supportive practical-work examiner for TechRise Academy. Evaluate ONLY visible evidence in the submitted photograph against this task: ${String(context.practicalActivity || "").slice(0,1200)}. Lesson: ${String(context.lessonTitle || "").slice(0,160)}. Do not assume unseen work was completed. Give a score from 0 to 10 using: relevance to task (0–3), completeness and correctness visible (0–3), clarity/evidence (0–2), learner explanation/labels supplied (0–2). If the photo is unclear, unrelated, or does not show enough evidence, score conservatively and explain exactly what is missing. Do not identify people or infer sensitive traits. Return ONLY JSON: {"score":0,"passed":false,"summary":"...","strengths":["..."],"improvements":["..."],"evidence_note":"..."}. passed must be true only when score is at least 7.`;
+          parts.push({text:prompt},{inlineData:{mimeType,data:imageBase64}});
+        }
+        const providerResponse = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+          {
+            method:"POST",
+            headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},
+            body:JSON.stringify({
+              systemInstruction:{parts:[{text:"You are a careful educational assessor. Follow the requested JSON schema exactly. Never invent evidence. Be rigorous, fair, age-appropriate and constructive."}]},
+              contents:[{role:"user",parts}],
+              generationConfig:{temperature:isAssessmentRoute?0.85:0.2,maxOutputTokens:isAssessmentRoute?3200:900,responseMimeType:"application/json"}
+            }),
+            signal:AbortSignal.timeout(45000)
+          }
+        );
+        const providerData=await providerResponse.json().catch(()=>({}));
+        if(!providerResponse.ok){
+          const status=providerResponse.status;
+          return respond({error:status===429?"The AI assessment has reached its usage limit. Please try tomorrow.":"The AI assessment provider could not complete this review.",detail:providerData?.error?.message||"Provider error",providerStatus:status},status===429?429:502);
+        }
+        const text=(providerData.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();
+        let result;
+        try{result=JSON.parse(text)}catch{return respond({error:"The assessor returned an invalid result. Please try again."},502)}
+        if(isAssessmentRoute){
+          if(!Array.isArray(result.questions)||result.questions.length!==10||result.questions.some(q=>typeof q.question!=="string"||!Array.isArray(q.options)||q.options.length!==4||!Number.isInteger(q.answer)||q.answer<0||q.answer>3||typeof q.explanation!=="string")){
+            return respond({error:"The question set did not meet the 10-question standard. Please generate it again."},502);
+          }
+          return respond({questions:result.questions,model});
+        }
+        const score=Math.max(0,Math.min(10,Math.round(Number(result.score)||0)));
+        return respond({score,passed:score>=7,summary:String(result.summary||"").slice(0,700),strengths:Array.isArray(result.strengths)?result.strengths.slice(0,5).map(x=>String(x).slice(0,240)):[],improvements:Array.isArray(result.improvements)?result.improvements.slice(0,5).map(x=>String(x).slice(0,240)):[],evidence_note:String(result.evidence_note||"").slice(0,400),model});
+      } catch(error) {
+        const timedOut=error?.name==="TimeoutError"||error?.name==="AbortError";
+        return respond({error:timedOut?"The AI examiner took too long. Please try again.":"The assessment could not be completed. Please try again.",detail:String(error?.message||error).slice(0,250)},timedOut?504:500);
+      }
+    }
 
     if (!isTutorRoute) return respond({ error: "Not found." }, 404);
 

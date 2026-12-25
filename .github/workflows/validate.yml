@@ -93,6 +93,13 @@ jobs:
           grep -q 'function getContrastRatio' coding-lab.html
           grep -q 'id="codeChatForm"' coding-lab.html
           grep -q 'function askCodeTutor' coding-lab.html
+          grep -q 'CODING_LESSON_START=28' coding-lab.html
+          grep -q 'CODING_LESSON_COUNT=28' coding-lab.html
+          grep -q 'id="labGate"' coding-lab.html
+          grep -q 'id="labApp"' coding-lab.html
+          grep -q 'techrise-lab-project-progress-v1' coding-lab.html
+          grep -q 'function updateLabGate' coding-lab.html
+          grep -q 'function renderLabProgress' coding-lab.html
           grep -q 'Insert into ' coding-lab.html
           grep -q 'id="submitCheck"' skills-check.html
           grep -q 'id="pilotForm"' learner-pilot.html

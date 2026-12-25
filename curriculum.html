@@ -167,7 +167,7 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
 .journey-stage{display:none;min-height:250px;padding:8px 0}.journey-stage.active{display:block}.journey-stage .section-head{margin-top:25px}
 .flow-stage-head{margin:14px 0 20px}.flow-stage-head h2{margin:5px 0;font-size:clamp(1.6rem,4vw,2.2rem)}.flow-stage-head p{color:var(--muted);max-width:70ch}
 .flow-start,.flow-task-card,.flow-result-card{background:#f8f6ff;border:1px solid #ded7f0;border-radius:16px;padding:20px;margin:16px 0}.flow-start h3,.flow-result-card h3{margin:5px 0}.flow-task-card p{font-size:1.04rem;line-height:1.7}
-.flow-form{display:grid;gap:10px;max-width:780px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}.flow-form label{font-weight:800}.flow-form textarea{min-height:120px;resize:vertical}.flow-form .notice{margin:0}
+.flow-form{display:grid;gap:10px;max-width:780px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}.flow-form label{font-weight:800}.flow-form textarea{min-height:120px;resize:vertical}.flow-form .notice{margin:0}.flow-consent{display:flex;align-items:flex-start;gap:9px;font-weight:650}.flow-consent input{width:auto;margin-top:6px;accent-color:var(--purple)}
 .flow-feedback-wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.flow-feedback-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;overflow-wrap:anywhere}.flow-feedback-card p{white-space:pre-wrap}.flow-feedback-card small{color:var(--muted)}
 .flow-option{display:flex;align-items:flex-start;gap:9px;background:#faf9ff;border:1px solid var(--line);border-radius:11px;padding:11px;cursor:pointer}.flow-option input{margin-top:6px;accent-color:var(--purple)}
 .activity-preview{display:block;max-width:min(100%,620px);max-height:420px;object-fit:contain;border-radius:14px;border:1px solid var(--line);background:#f7f5fc}
@@ -201,7 +201,7 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
  <section class="flow-auth-card" aria-label="Learner account">
   <div><div class="teacher-label">YOUR LEARNER ACCOUNT</div><h3>Save your progress across devices</h3><p id="classSignedIn" hidden></p><p class="flow-muted">Sign in with your email to save your lesson record, publish feedback and submit your activity photograph.</p></div>
   <form id="classAuthForm" class="flow-auth-form"><label for="classEmail">Email address</label><input id="classEmail" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required><button class="btn" id="sendClassMagicLink" type="button">Send secure sign-in link</button></form>
-  <button class="btn alt" id="classSignOut" type="button">Sign out</button>
+  <button class="btn alt" id="classSignOut" type="button" hidden>Sign out</button>
   <p class="notice" id="classAuthStatus" role="status">Checking learner account…</p>
  </section>
  <nav class="journey-tabs" aria-label="Five learning stages" role="tablist">
@@ -226,7 +226,7 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
   <form id="classFeedbackForm" class="flow-form">
    <label for="classNickname">Public nickname</label><input id="classNickname" maxlength="40" minlength="2" placeholder="Choose a nickname — not your full name" required>
    <label for="classFeedbackText">Your class feedback</label><textarea id="classFeedbackText" rows="5" maxlength="700" minlength="30" placeholder="What did you understand? What was difficult? How did the AI teacher help? What would you improve?" required></textarea>
-   <p class="notice">Do not include your full name, phone number, email, home address, school timetable or another person's private information. Feedback is public to other TechRise learners.</p>
+   <label class="flow-consent"><input id="feedbackConsent" type="checkbox" required> I understand this reflection will be visible to other TechRise learners under my public nickname.</label><p class="notice">Do not include your full name, phone number, email, home address, school timetable or another person's private information. Feedback is public to other TechRise learners.</p>
    <button class="btn" type="submit">Publish my class feedback</button><p id="feedbackStatus" class="notice" role="status"></p>
   </form>
   <div class="section-head"><div><div class="eyebrow">LEARN FROM EACH OTHER</div><h2>Class feedback wall</h2></div><p>Published reflections from TechRise learners.</p></div>

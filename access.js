@@ -68,7 +68,7 @@
     const email=root.querySelector("#tca-email").value.trim();
     const button=root.querySelector("#tca-login-submit"), status=root.querySelector("#tca-login-status");
     busy=true;button.disabled=true;button.textContent="Sending secure link…";status.hidden=false;status.className="tca-status";status.textContent="Sending your sign-in link. Please wait.";
-    const redirect=window.location.origin+window.location.pathname+window.location.search;
+    const redirect=new URL("./",window.location.href).href;
     const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:redirect,shouldCreateUser:true}});
     busy=false;button.disabled=false;button.textContent="Email me a secure sign-in link";
     status.className="tca-status"+(error?" tca-error":"");

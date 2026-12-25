@@ -65,9 +65,9 @@ async function loadProgress(){
  if(record){
    if(record.status==="quiz_failed"||record.status==="activity_failed"){showLockedToday(record.status);}
    else if(record.status==="completed"){showCompletedToday();}
-   else if(record.quiz_passed){switchStage(record.feedback_text?4:3);if(record.feedback_text)renderActivityStage();}
+   else if(record.quiz_passed){updateTabLocks();switchStage(record.feedback_text?4:3);if(record.feedback_text)renderActivityStage();}
    else if(localStorage.getItem("techrise-flow-started-"+record.id)==="yes"){lessonStarted=true;thread=loadThread();switchStage(2);renderDay();if(!thread.length)startClassroomLesson();}
-   else{switchStage(2);renderDay();}
+   else{lessonStarted=false;thread=loadThread();switchStage(2);renderDay();if(!thread.length)await askTeacher("A learner has returned to the classroom for today's lesson: "+dayTitles[activeWeek][activeDay]+". Welcome them warmly and ask them to click Start class when ready. Do not teach yet.",false);}
  } else {switchStage(1);}
 }
 async function ensureDailyRecord(){
@@ -128,7 +128,7 @@ window.openLessonResult=(w,d)=>openWeek(w);
 window.goToLesson=index=>openWeek(Math.floor(index/7));
 function context(){
  const w=activeWeek,d=activeDay;
- return {week:w+1,weekTitle:curriculum[w][0],day:d+1,lessonTitle:dayTitles[w][d],lessonGoal:curriculum[w][1],lessonExplanation:dailyGuides[w][d][0],practicalActivity:dailyGuides[w][d][1],reflection:dailyPrompts[w][d]};
+ return {week:w+1,weekTitle:curriculum[w][0],day:d+1,lessonTitle:dayTitles[w][d],lessonGoal:curriculum[w][1],lessonExplanation:dailyGuides[w][d][0],practicalActivity:dailyGuides[w][d][1],reflection:dailyPrompts[w][d],retryNumber:rows.filter(r=>Number(r.day_index)===expectedDay).length};
 }
 function loadThread(){try{return JSON.parse(localStorage.getItem(threadKey())||"[]")}catch{return[]}}
 function saveThread(){try{localStorage.setItem(threadKey(),JSON.stringify(thread.slice(-40)))}catch{}}
@@ -181,10 +181,12 @@ async function generateQuiz(){
  if(!record||record.status!=="in_progress"||!lessonStarted||working)return;
  const button=$("readyForQuizButton");button.disabled=true;button.textContent="Preparing 10 difficult questions…";
  const previous=rows.filter(r=>Number(r.day_index)===expectedDay).length;quizAttempt=previous+1;
+ const bankKey="techrise-flow-quiz-bank-day-"+expectedDay;
+ let avoidQuestions=[];try{avoidQuestions=JSON.parse(localStorage.getItem(bankKey)||"[]")}catch{}
  try{
-  const res=await fetch(API+"/api/assessment",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({context:context(),attemptNumber:quizAttempt})});
+  const res=await fetch(API+"/api/assessment",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({context:context(),attemptNumber:quizAttempt,avoidQuestions:avoidQuestions.slice(-30)})});
   const data=await res.json();if(!res.ok)throw new Error(data.error||"Could not generate your quiz.");
-  quiz=data.questions;quizAnswers={};renderQuiz();
+  quiz=data.questions;quizAnswers={};try{localStorage.setItem(bankKey,JSON.stringify(avoidQuestions.concat(quiz.map(q=>q.question)).slice(-30)))}catch{}renderQuiz();
  }catch(e){setStatus("classroomChatStatus",e.message);button.disabled=false;button.textContent="Try generating the challenge again"}
 }
 function renderQuiz(){

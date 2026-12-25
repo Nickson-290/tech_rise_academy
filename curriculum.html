@@ -398,37 +398,45 @@ function dailyAssessmentQuestions(week,day){
  const idx=week*7+day,guide=dailyGuides[week][day],weekly=dayChecks[week];
  const conceptDistractors=dailyGuides[week].filter((_,i)=>i!==day).map(x=>x[0]);
  const activityDistractors=dailyGuides[week].filter((_,i)=>i!==day).map(x=>x[1]);
- function choices(correct,distractors,seed){
-  const pool=[{text:correct,correct:true},...distractors.slice(0,3).map(text=>({text,correct:false}))];
-  const shift=seed%pool.length;const rotated=pool.slice(shift).concat(pool.slice(0,shift));
-  return rotated.map(x=>x.text).map((text,i)=>({text,correct:rotated[i].correct}));
+ function makeOptions(correct,distractors,seed){
+  const unique=[...new Set(distractors.filter(x=>x&&x!==correct))].slice(0,3);
+  const pool=[{text:correct,correct:true},...unique.map(text=>({text,correct:false}))];
+  const shift=seed%pool.length,rotated=pool.slice(shift).concat(pool.slice(0,shift));
+  return rotated.map(x=>({text:x.text,correct:x.correct}));
  }
- const q1=choices(guide[0],conceptDistractors,idx);
- const q2=choices(guide[1],activityDistractors,idx+1);
- const q3=choices(weekly[1+weekly[5]],weekly.slice(1,5).filter((_,i)=>i!==weekly[5]),idx+2);
+ const q1=makeOptions(guide[0],conceptDistractors,idx+1);
+ const q2=makeOptions(guide[1],activityDistractors,idx+2);
+ const q3=makeOptions(weekly[1+weekly[5]],weekly.slice(1,5).filter((_,i)=>i!==weekly[5]),idx+3);
  const q4=[
-  {text:"Explain the idea in your own words and show how it works in a real situation.",correct:true},
-  {text:"Memorise the heading without being able to explain it.",correct:false},
-  {text:"Copy another learner's answer without checking whether it makes sense.",correct:false},
-  {text:"Skip the practical task and guess what the topic means.",correct:false}
+  {text:"Change several things at once and decide that the last change must have fixed the problem.",correct:false},
+  {text:"Reproduce the result, state what you expected, isolate one variable and compare evidence before changing the solution.",correct:true},
+  {text:"Ignore unusual results if the first example appears to work.",correct:false},
+  {text:"Replace the whole solution before identifying where the unexpected behaviour begins.",correct:false}
  ];
- const rotate=(pool,seed)=>{const shift=seed%pool.length;return pool.slice(shift).concat(pool.slice(0,shift));};
+ const q5=[
+  {text:"Repeat the lesson definition word for word, even if you cannot use it in a new situation.",correct:false},
+  {text:"Choose the easiest example and avoid explaining why the solution works.",correct:false},
+  {text:"Apply the idea to an unfamiliar but realistic problem, justify each decision and identify a limitation or possible failure.",correct:true},
+  {text:"Copy a working solution and claim that it proves you understand every part.",correct:false}
+ ];
+ function rotate(pool,seed){const shift=seed%pool.length;return pool.slice(shift).concat(pool.slice(0,shift));}
  return [
-  {question:"Which statement best captures the main idea you learned today?",options:q1,why:"This is the central idea taught in today's lesson."},
-  {question:"Which activity would best help you practise today's specific skill?",options:q2,why:"This activity is designed for today's topic, not just the wider week."},
-  {question:weekly[0],options:rotate(q3,idx+3),why:"This checks how today's learning connects to the key idea for this week."},
-  {question:"Which response is the strongest evidence that you really understand a new technology idea?",options:rotate(q4,idx+1),why:"Real understanding means you can explain an idea and apply it, not only repeat words."}
+  {question:"CHALLENGE 1 · CONCEPTUAL PRECISION. A project team is reviewing today's topic. Which explanation is the most accurate and useful when deciding how to solve a real problem?",options:q1,why:"A strong answer explains today's exact concept, not a neighbouring idea from another lesson."},
+  {question:"CHALLENGE 2 · APPLY THE METHOD. The team must demonstrate the skill rather than repeat a definition. Which task would provide the strongest practical evidence?",options:q2,why:"Practical evidence comes from carrying out today's specific activity and explaining the decisions behind it."},
+  {question:"CHALLENGE 3 · CONNECT THE IDEAS. A reviewer asks the team to explain the wider principle behind this week's learning. Which answer is correct?",options:rotate(q3,idx+4),why:"This checks whether you can connect today's work to the key principle taught during the week."},
+  {question:"CHALLENGE 4 · ANALYSE AND DEBUG. Your first attempt produces an unexpected result. Which response gives you the most reliable evidence about the cause?",options:rotate(q4,idx+1),why:"Changing one variable at a time and comparing expected with actual results helps isolate causes instead of guessing."},
+  {question:"CHALLENGE 5 · TRANSFER AND EVALUATE. You are given a new problem you have never seen before. Which approach best demonstrates mastery rather than memorisation?",options:rotate(q5,idx+2),why:"True mastery means transferring knowledge, justifying decisions and recognising limitations in a new context."}
  ];
 }
 function renderDailyQuiz(){
  const area=document.getElementById("dailyQuizArea");if(!area)return;
  const idx=activeWeek*7+activeDay,questions=dailyAssessmentQuestions(activeWeek,activeDay);
  if(dailyQuizResult){
-  const score=dailyQuizResult.score,passed=score>=3;
-  area.innerHTML='<div class="teacher-label">YOUR DAILY UNDERSTANDING CHECK</div><h3>Assessment result</h3><p><b>'+score+'/4 correct · '+Math.round(score/4*100)+'%</b></p><p>'+(passed?'You have demonstrated today’s learning. Excellent work!':'You are still learning. Review the feedback, revisit the lesson and try again when ready.')+'</p><div class="quiz-review">'+questions.map((q,i)=>'<article class="lesson-example"><b>Question '+(i+1)+': '+escapeLessonText(q.question)+'</b><p>'+(dailyQuizResult.answers[i]===questions[i].options.findIndex(o=>o.correct)?'Correct.':'Not quite. The strongest answer is: '+escapeLessonText(q.options.find(o=>o.correct).text))+'</p><p class="notice">'+escapeLessonText(q.why)+'</p></article>').join("")+'</div>'+(passed?'<p class="quiz-feedback"><b>Mastery achieved.</b> Your next lesson unlocks tomorrow. Keep practising what you learned today.</p>':'<button class="quiz-start" type="button" onclick="retryDailyQuiz()">Review and try again</button><p class="notice">You need at least 3 out of 4 correct (75%) to demonstrate mastery. You can retry without losing your reflection or conversation.</p>');
+  const score=dailyQuizResult.score,passed=score>=4;
+  area.innerHTML='<div class="teacher-label">YOUR DAILY UNDERSTANDING CHECK</div><h3>Assessment result</h3><p><b>'+score+'/4 correct · '+Math.round(score/4*100)+'%</b></p><p>'+(passed?'You have demonstrated today’s learning. Excellent work!':'You are still learning. Review the feedback, revisit the lesson and try again when ready.')+'</p><div class="quiz-review">'+questions.map((q,i)=>'<article class="lesson-example"><b>Question '+(i+1)+': '+escapeLessonText(q.question)+'</b><p>'+(dailyQuizResult.answers[i]===questions[i].options.findIndex(o=>o.correct)?'Correct.':'Not quite. The strongest answer is: '+escapeLessonText(q.options.find(o=>o.correct).text))+'</p><p class="notice">'+escapeLessonText(q.why)+'</p></article>').join("")+'</div>'+(passed?'<p class="quiz-feedback"><b>Mastery achieved.</b> Your next lesson unlocks tomorrow. Keep practising what you learned today.</p>':'<button class="quiz-start" type="button" onclick="retryDailyQuiz()">Review and try again</button><p class="notice">You need at least 4 out of 5 correct (80%) to demonstrate mastery. You can retry without losing your reflection or conversation.</p>');
   return;
  }
- area.innerHTML='<div class="teacher-label">YOUR DAILY UNDERSTANDING CHECK</div><h3>Show what you can do: '+escapeLessonText(dayTitles[activeWeek][activeDay])+'</h3><p>Answer all four questions. You need at least 3 correct answers (75%) to demonstrate mastery.</p>'+questions.map((q,qi)=>'<fieldset class="assessment-question"><legend><b>'+(qi+1)+'. '+escapeLessonText(q.question)+'</b></legend><div class="quiz-options">'+q.options.map((o,oi)=>'<button type="button" aria-pressed="'+(dailyQuizAnswers[qi]===oi?'true':'false')+'" class="'+(dailyQuizAnswers[qi]===oi?'selected':'')+'" onclick="selectDailyAnswer('+qi+','+oi+')">'+escapeLessonText(o.text)+'</button>').join("")+'</div></fieldset>').join("")+'<button class="quiz-start" type="button" onclick="checkDay()" '+(Object.keys(dailyQuizAnswers).length===4?'':'disabled')+'>Submit my answers</button><p class="notice">Choose one answer for every question. Your score is saved on this device.</p>';
+ area.innerHTML='<div class="teacher-label">YOUR DAILY UNDERSTANDING CHECK</div><h3>Show what you can do: '+escapeLessonText(dayTitles[activeWeek][activeDay])+'</h3><p>Answer all five challenge questions. You need at least 4 correct answers (80%) to demonstrate mastery.</p>'+questions.map((q,qi)=>'<fieldset class="assessment-question"><legend><b>'+(qi+1)+'. '+escapeLessonText(q.question)+'</b></legend><div class="quiz-options">'+q.options.map((o,oi)=>'<button type="button" aria-pressed="'+(dailyQuizAnswers[qi]===oi?'true':'false')+'" class="'+(dailyQuizAnswers[qi]===oi?'selected':'')+'" onclick="selectDailyAnswer('+qi+','+oi+')">'+escapeLessonText(o.text)+'</button>').join("")+'</div></fieldset>').join("")+'<button class="quiz-start" type="button" onclick="checkDay()" '+(Object.keys(dailyQuizAnswers).length===5?'':'disabled')+'>Submit my answers</button><p class="notice">Choose one answer for every question. Your score is saved on this device.</p>';
 }
 function selectDailyAnswer(questionIndex,optionIndex){dailyQuizAnswers[questionIndex]=optionIndex;renderDailyQuiz();}
 function retryDailyQuiz(){dailyQuizAnswers={};dailyQuizResult=null;renderDailyQuiz();}
@@ -517,13 +525,13 @@ function checkDay(){
  const idx=activeWeek*7+activeDay,feedback=document.getElementById("quizFeedback");
  if(idx!==nextRequiredIndex()||completedDays.has(idx))return;
  const questions=dailyAssessmentQuestions(activeWeek,activeDay);
- if(Object.keys(dailyQuizAnswers).length!==4){renderDailyQuiz();return;}
+ if(Object.keys(dailyQuizAnswers).length!==5){renderDailyQuiz();return;}
  const score=questions.reduce((total,q,i)=>total+(q.options[dailyQuizAnswers[i]]&&q.options[dailyQuizAnswers[i]].correct?1:0),0);
  dailyQuizResult={score,answers:{...dailyQuizAnswers}};
  const prior=dailyAssessmentRecords[idx]||{attempts:0};
  dailyAssessmentRecords[idx]={attempts:prior.attempts+1,lastScore:score,lastAttemptDate:localDateKey()};
  try{localStorage.setItem(assessmentKey,JSON.stringify(dailyAssessmentRecords));}catch{}
- if(score>=3){
+ if(score>=4){
   completedDays.add(idx);mastery.lastPassedDate=localDateKey();saveMastery();
   dailyAssessmentRecords[idx].mastered=true;try{localStorage.setItem(assessmentKey,JSON.stringify(dailyAssessmentRecords));}catch{}
   refresh();renderWeek();

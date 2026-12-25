@@ -72,9 +72,15 @@ jobs:
           node --check /tmp/techrise-pilot.js
           node --check /tmp/techrise-showcase.js
           node --check /tmp/techrise-moderator.js
+          node --check access.js
           node --check worker/src/index.js
       - name: Verify independent learning spaces
         run: |
+          test -f access.js
+          test -f supabase/migrations/20261225235900_student_onboarding_profiles.sql
+          for page in index.html curriculum.html coding-lab.html tutor-v2.html help.html skills-check.html community-challenge.html project-showcase.html certificate.html learner-pilot.html moderator.html; do grep -q 'src="access.js' "$page"; done
+          grep -q 'student_onboarding_profiles' access.js
+          grep -q 'twelve_week_goal' access.js
           grep -q 'href="community-challenge.html"' index.html
           grep -q 'href="project-showcase.html"' index.html
           grep -q 'href="skills-check.html"' index.html

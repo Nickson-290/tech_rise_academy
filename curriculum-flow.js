@@ -96,7 +96,8 @@ function showCompletedToday(){updateTabLocks();
 function refresh(){
  weeks.innerHTML=curriculum.map((w,i)=>{
    const count=Array.from({length:7},(_,d)=>completedDays.has(i*7+d)).filter(Boolean).length;
-   const allowed=i===Math.floor(expectedDay/7)&&expectedDay<84;
+   const dailyBlocked=record&&record.lesson_date===today()&&["quiz_failed","activity_failed","completed"].includes(record.status);
+   const allowed=i===Math.floor(expectedDay/7)&&expectedDay<84&&!dailyBlocked;
    return '<article class="week '+(count===7?'done':'')+'"><small>WEEK '+String(i+1).padStart(2,"0")+(count===7?'<span class="pill">Completed</span>':'')+'</small><h3>'+escapeHtml(w[0])+'</h3><p>'+escapeHtml(w[1])+'</p><p><b>'+count+'/7 days mastered</b></p><button class="btn '+(allowed?'':'alt')+'" type="button" '+(allowed?'':'disabled')+' onclick="openWeek('+i+')">'+(allowed?"Enter this week":"Locked")+'</button></article>';
  }).join("");
  $("progressText").textContent=completedDays.size+" of 84 days completed";
@@ -277,13 +278,13 @@ $("submitActivity")?.addEventListener("click",async()=>{
   record=data;rows=rows.map(r=>r.id===record.id?record:r);
   $("activityReview").hidden=false;
   $("activityReview").innerHTML='<h3>AI activity mark: '+assessment.score+'/10</h3><p>'+escapeHtml(assessment.summary)+'</p><h4>What you did well</h4><ul>'+(assessment.strengths||[]).map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul><h4>What to improve</h4><ul>'+(assessment.improvements||[]).map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul><p class="notice">AI photo assessment is an initial visual review, not a substitute for a human teacher checking the original work.</p>';
-  if(assessment.score>=7){completedDays.add(Number(record.day_index));saveMastery();expectedDay=nextDayFromRows();setStatus("resultsMessage","You passed both assessments and completed today's class. Your next daily lesson unlocks tomorrow.");}
+  if(assessment.score>=7){completedDays.add(Number(record.day_index));saveMastery();expectedDay=nextDayFromRows();refresh();renderWeek();setStatus("resultsMessage","You passed both assessments and completed today's class. Your next daily lesson unlocks tomorrow.");}
   else{setStatus("resultsMessage","Your activity scored "+assessment.score+"/10. You need at least 7/10. Return tomorrow to repeat the same topic and submit improved evidence.");}
   updateTabLocks();switchStage(5);renderResults();
  }catch(e){setStatus("activityStatus",e.message)}
  finally{btn.disabled=false}
 });
-function updateTabLocks(){document.querySelectorAll(".journey-tab").forEach(b=>{const n=Number(b.dataset.stage);b.disabled=(n===2&&!user)||(n===3&&!record?.quiz_passed)||(n===4&&!record?.feedback_text);});}
+function updateTabLocks(){document.querySelectorAll(".journey-tab").forEach(b=>{const n=Number(b.dataset.stage);b.disabled=(n===2&&(!user||!record||(["quiz_failed","activity_failed","completed"].includes(record.status))))||(n===3&&!record?.quiz_passed)||(n===4&&!record?.feedback_text);});}
 function renderResults(){
  const q=record?.quiz_score, a=record?.activity_score;
  $("resultsHeading").textContent=record?"Week "+(Math.floor(record.day_index/7)+1)+" · Day "+(record.day_index%7+1)+" results":"Your learning results";

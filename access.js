@@ -6,7 +6,7 @@
   const TABLE = "student_onboarding_profiles";
   const INTERESTS = ["Web development", "Artificial intelligence", "Game development", "Data and analytics", "Cybersecurity", "UI/UX and digital design", "Robotics and hardware"];
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  let db, activeUser, root, chip, busy = false, forcePasswordChange = false;
+  let db, activeUser, root, chip, busy = false, forcePasswordChange = false, recoveryFlowActive = false;
   const PRODUCTION_REDIRECT = "https://nickson-290.github.io/tech_rise_academy/";
 
   const styles = `
@@ -101,7 +101,7 @@
     if(!email){status.hidden=false;status.className="tca-status tca-error";status.textContent="Enter your account email first.";return;}
     busy=true;status.hidden=false;status.className="tca-status";status.textContent="Requesting a password reset email…";
     try {
-      const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:PRODUCTION_REDIRECT});
+      const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:PRODUCTION_REDIRECT+"?auth=reset"});
       busy=false;
       status.className="tca-status"+(error?" tca-error":"");
       status.textContent=error?"Password reset email could not be sent: "+error.message:"If an account exists for that address, a password reset email has been requested. Delivery depends on the configured email provider.";
@@ -284,6 +284,8 @@
         if(error){status.className="tca-status tca-error";status.textContent="Could not update password: "+error.message;return;}
         forcePasswordChange=false;
         status.textContent="Password saved. You can now use email and password to sign in.";
+        recoveryFlowActive=false;
+        try{window.history.replaceState({},document.title,window.location.pathname);}catch{}
         setTimeout(()=>handleSession({user:activeUser}),700);
       }catch(err){busy=false;button.disabled=false;button.textContent="Save password";status.className="tca-status tca-error";status.textContent="Could not update password: "+(err?.message||"");}
     });
@@ -333,10 +335,29 @@
         body:JSON.stringify(body)
       });
     };
+    // Register the listener BEFORE getSession() so Supabase cannot emit
+    // PASSWORD_RECOVERY before the UI is ready to receive it.
+    db.auth.onAuthStateChange((event,session)=>{
+      if(event==="PASSWORD_RECOVERY"){
+        recoveryFlowActive=true;
+        setTimeout(()=>renderPasswordEditor("Reset your password","Choose a new password for your TechRise account."),0);
+        return;
+      }
+      if(recoveryFlowActive)return;
+      setTimeout(()=>handleSession(session),0);
+    });
+    const recoveryUrl = new URL(window.location.href);
+    const recoveryMarker = recoveryUrl.searchParams.get("auth")==="reset"
+      || recoveryUrl.searchParams.get("type")==="recovery"
+      || new URLSearchParams(recoveryUrl.hash.replace(/^#/,"")).get("type")==="recovery";
     const {data,error}=await db.auth.getSession();
     if(error){renderLogin(error.message,true);return;}
+    if(recoveryMarker && data.session){
+      recoveryFlowActive=true;
+      renderPasswordEditor("Reset your password","Choose a new password for your TechRise account.");
+      return;
+    }
     await handleSession(data.session);
-    db.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{if(event==="PASSWORD_RECOVERY")renderPasswordEditor("Reset your password","Choose a new password for your TechRise account.");else handleSession(session);},0);});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();

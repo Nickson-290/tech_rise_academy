@@ -41,6 +41,7 @@ The repository contains the SMTP setup guide and branded templates. Public email
 
 ## Capacity and performance
 
+- Staging-only k6 starter scripts are in `load-tests/`; they refuse the current production hosts/project. They cover static homepage/Worker health and an authenticated RLS-scoped progress read, not AI inference or production capacity.
 - No concurrent-user capacity or AI latency target is certified by these checks. Establish a baseline with a named test window, representative data, test-account pool, request mix and explicit rate limits before any load test.
 - Do not run load tests against production without a controlled plan and explicit provider quota/budget approval. Start against a staging project and separate Worker secrets.
 - Track p50/p95/p99 page load, database query latency, Edge Function duration, Worker response time, error rate, rate-limit responses and active sessions. Set alert thresholds only after a measured baseline.

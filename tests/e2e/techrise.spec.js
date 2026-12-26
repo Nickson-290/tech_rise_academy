@@ -22,6 +22,8 @@ for (const [path, label] of pages) {
     await expect(page.locator("html")).toHaveAttribute("lang", /.+/);
     await expect(page.locator('meta[name="viewport"]')).toHaveCount(1);
     await expect(page.locator('link[href*="ux-hardening.css"]')).toHaveCount(1);
+    await expect(page.locator('script[src*="tca-runtime.js"]')).toHaveCount(1);
+    await expect.poll(() => page.evaluate(() => Boolean(window.TCARuntime))).toBe(true);
     await expect(page.locator("#tca-access-root")).toHaveCount(1);
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,

@@ -301,3 +301,80 @@ body{
 }
 /* Keep the lighter red background and existing sky-blue interactive controls. */
 html,body{background-color:#8f2638 !important}
+
+
+/* SITE-WIDE WHITE-TO-BLACK SURFACE OVERRIDE — all 11 TechRise pages. */
+:where(
+  .panel,.status,.btn.alt,.certificate,
+  .toolbar select,.toolbar button,.action,.editor,.preview,.tabs,.tabs button,
+  .preview-head,.lab-roadmap div,.lab-progress,.gate-weeks li,
+  .code-chat,.code-chat-messages,.code-chat-msg,.insert-code,.mini,
+  .quiz,.timer,.directory,.checker,.app,.dashboard,
+  .card,.output,.search,.faq details,.feature-band,.help-panel,.help-links a,
+  .stat,.week.done,.pill,.lesson,.visual-steps div,.hero-proof span,
+  .daily-panel,.day-card,.day-content,.quiz-options button,.tutor-section,
+  .chat-messages,.lab,.lab-toolbar,.lab-toolbar select,.lab-toolbar button,
+  .lab-tabs,.lab-tabs button,.lab-task,.teacher-note,.lesson-step,.lesson-visual,
+  .teacher-question,.classroom-chat,.chat-context,.classroom-messages,
+  .classroom-message,.classroom-message.teacher,.chat-suggestions button,
+  .classroom-chat-form,.ready-panel,.quiz-area,.learning-search,.resume-card,
+  .search-result,.lesson-nav button,.tutor-prompts button,.lesson-example,
+  .mobile-quick,.mobile-quick a,.curriculum-command article,
+  .step,.notice,.project,.metric,.warning,.option,
+  .skip-link,.home-greeting
+){
+  background-color:#000000 !important;
+  background-image:none !important;
+  color:#ffffff !important;
+  border-color:#000000 !important;
+}
+:where(
+  .panel,.status,.btn.alt,.certificate,
+  .toolbar select,.toolbar button,.action,.editor,.preview,.tabs,.tabs button,
+  .preview-head,.lab-roadmap div,.lab-progress,.gate-weeks li,
+  .code-chat,.code-chat-messages,.code-chat-msg,.insert-code,.mini,
+  .quiz,.timer,.directory,.checker,.app,.dashboard,
+  .card,.output,.search,.faq details,.feature-band,.help-panel,.help-links a,
+  .stat,.week.done,.pill,.lesson,.visual-steps div,.hero-proof span,
+  .daily-panel,.day-card,.day-content,.quiz-options button,.tutor-section,
+  .chat-messages,.lab,.lab-toolbar,.lab-tabs,.lab-tabs button,.lab-task,
+  .teacher-note,.lesson-step,.lesson-visual,.teacher-question,.classroom-chat,
+  .chat-context,.classroom-messages,.classroom-message,.classroom-message.teacher,
+  .chat-suggestions button,.classroom-chat-form,.ready-panel,.quiz-area,
+  .learning-search,.resume-card,.search-result,.lesson-nav button,
+  .tutor-prompts button,.lesson-example,.mobile-quick,.mobile-quick a,
+  .curriculum-command article,.step,.notice,.project,.metric,.warning,.option,
+  .skip-link,.home-greeting
+) :where(h1,h2,h3,h4,h5,h6,p,span,div,strong,b,em,small,label,a,li,legend,summary){
+  color:#ffffff !important;
+}
+/* Also convert white backgrounds set directly on elements in page markup. */
+[style*="background-color: white" i],
+[style*="background: white" i],
+[style*="background-color:#fff" i],
+[style*="background:#fff" i],
+[style*="background-color: #fff" i],
+[style*="background: #fff" i],
+[style*="background-color:rgb(255,255,255)" i],
+[style*="background:rgb(255,255,255)" i]{
+  background:#000000 !important;
+  background-image:none !important;
+  color:#ffffff !important;
+}
+[style*="background-color: white" i] *,
+[style*="background: white" i] *,
+[style*="background-color:#fff" i] *,
+[style*="background:#fff" i] *,
+[style*="background-color: #fff" i] *,
+[style*="background: #fff" i] *,
+[style*="background-color:rgb(255,255,255)" i] *,
+[style*="background:rgb(255,255,255)" i] *{
+  color:#ffffff !important;
+}
+/* Preserve the red page background and sky-blue primary controls. */
+html,body{background-color:#8f2638 !important}
+:where(button,.btn,.action,[role="button"],input[type="submit"],.tab,.tab-button,.nav-link,.chip,.badge):not(.btn.alt){
+  background-color:#87ceeb !important;
+  color:#000000 !important;
+  border-color:#87ceeb !important;
+}

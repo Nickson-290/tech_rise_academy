@@ -6,7 +6,7 @@
   const TABLE = "student_onboarding_profiles";
   const INTERESTS = ["Web development", "Artificial intelligence", "Game development", "Data and analytics", "Cybersecurity", "UI/UX and digital design", "Robotics and hardware"];
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  let db, activeUser, root, chip, busy = false;
+  let db, activeUser, root, chip, busy = false, forcePasswordChange = false;
   const PRODUCTION_REDIRECT = "https://nickson-290.github.io/tech_rise_academy/";
 
   const styles = `
@@ -76,11 +76,19 @@
     const email=root.querySelector("#tca-email").value.trim();
     const password=root.querySelector("#tca-password").value;
     const button=root.querySelector("#tca-login-submit"),status=root.querySelector("#tca-login-status");
-    setLoginBusy(button,status,"Signing in…");
+    setLoginBusy(button,status,"Checking password safety…");
     try {
+      try {
+        const compromised = await isPwnedPassword(password);
+        forcePasswordChange = compromised || password.length < 12;
+      } catch {
+        forcePasswordChange = password.length < 12;
+      }
+      button.textContent="Signing in…";
       const {error}=await db.auth.signInWithPassword({email,password});
       busy=false;button.disabled=false;button.textContent="Sign in";
-      if(error){status.className="tca-status tca-error";status.textContent=/invalid login credentials/i.test(error.message||"")?"Email or password is incorrect. Check your details and try again.":error.message;return;}
+      if(error){forcePasswordChange=false;status.className="tca-status tca-error";status.textContent=/invalid login credentials/i.test(error.message||"")?"Email or password is incorrect. Check your details and try again.":error.message;return;}
+      if(forcePasswordChange){renderPasswordEditor("Update your password","For stronger account protection, choose a unique password of at least 12 characters that has not appeared in known data breaches.");return;}
       status.textContent="Signed in. Preparing your learner account…";
     } catch(err) {
       busy=false;button.disabled=false;button.textContent="Sign in";status.className="tca-status tca-error";status.textContent="Sign-in failed. Check your connection and try again. "+(err?.message||"");
@@ -259,13 +267,13 @@
   }
   function renderPasswordEditor(title,message) {
     const node=ensureRoot();
-    node.innerHTML=`<section class="tca-shell"><div class="tca-brand">TECH<span>RISE</span> ACADEMY</div><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p><form id="tca-password-update"><label for="tca-new-password">New password</label><input id="tca-new-password" type="password" minlength="8" autocomplete="new-password" required><label for="tca-confirm-password">Confirm new password</label><input id="tca-confirm-password" type="password" minlength="8" autocomplete="new-password" required><button class="tca-btn" type="submit">Save password</button></form><div class="tca-status" id="tca-password-status" hidden></div></section>`;
+    node.innerHTML=`<section class="tca-shell"><div class="tca-brand">TECH<span>RISE</span> ACADEMY</div><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p><form id="tca-password-update"><label for="tca-new-password">New password</label><input id="tca-new-password" type="password" minlength="12" autocomplete="new-password" required><label for="tca-confirm-password">Confirm new password</label><input id="tca-confirm-password" type="password" minlength="8" autocomplete="new-password" required><button class="tca-btn" type="submit">Save password</button></form><div class="tca-status" id="tca-password-status" hidden></div></section>`;
     node.querySelector("#tca-password-update").addEventListener("submit",async event=>{
       event.preventDefault();if(busy)return;
       const password=node.querySelector("#tca-new-password").value;
       const confirm=node.querySelector("#tca-confirm-password").value;
       const status=node.querySelector("#tca-password-status"),button=event.currentTarget.querySelector("button");
-      if(password.length<8||password!==confirm){status.hidden=false;status.className="tca-status tca-error";status.textContent="Passwords must match and contain at least 8 characters.";return;}
+      if(password.length<12||password!==confirm){status.hidden=false;status.className="tca-status tca-error";status.textContent="Passwords must match and contain at least 12 characters.";return;}
       busy=true;button.disabled=true;button.textContent="Checking password…";status.hidden=false;status.className="tca-status";status.textContent="Checking this password against known breach data. Your password itself is never sent…";
       try{
         const compromised=await isPwnedPassword(password);
@@ -274,6 +282,7 @@
         const {error}=await db.auth.updateUser({password});
         busy=false;button.disabled=false;button.textContent="Save password";
         if(error){status.className="tca-status tca-error";status.textContent="Could not update password: "+error.message;return;}
+        forcePasswordChange=false;
         status.textContent="Password saved. You can now use email and password to sign in.";
         setTimeout(()=>handleSession({user:activeUser}),700);
       }catch(err){busy=false;button.disabled=false;button.textContent="Save password";status.className="tca-status tca-error";status.textContent="Could not update password: "+(err?.message||"");}
@@ -282,6 +291,7 @@
   async function handleSession(session) {
     if(!session?.user){activeUser=null;renderLogin("Sign in to unlock the academy.",false);return;}
     activeUser=session.user;
+    if(forcePasswordChange){renderPasswordEditor("Update your password","Your current password needs an update before you can continue. Choose a unique password of at least 12 characters that has not appeared in known data breaches.");return;}
     if(activeUser.app_metadata?.techrise_role==="moderator"){
       ensureRoot();
       closeGate("TechRise Moderator",activeUser.email);

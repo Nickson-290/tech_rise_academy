@@ -70,5 +70,14 @@ test("optional authenticated learner journey", async ({ page }) => {
   await page.goto("/curriculum.html");
   await expect(page.locator("body")).toContainText(/lesson|classroom|week/i);
   await page.goto("/coding-lab.html");
-  await expect(page.locator("#htmlCode")).toBeVisible();
+  if (await page.locator("#labGate").isVisible()) {
+    test.skip(true, "The dedicated E2E learner must have completed the 28 prerequisite coding lessons.");
+  }
+  const html = "<main><h1>Browser regression</h1><p>Saved draft test.</p></main>";
+  await page.locator("#htmlCode").fill(html);
+  await page.locator("#run").click();
+  await expect(page.frameLocator("#previewFrame").locator("h1")).toHaveText("Browser regression");
+  await page.locator("#save").click();
+  await page.reload();
+  await expect(page.locator("#htmlCode")).toHaveValue(html);
 });

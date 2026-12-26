@@ -1,5 +1,6 @@
-/* Shared, privacy-preserving diagnostics foundation for TechRise pages.
-   Events stay in this browser session; no learner data is sent to a third party. */
+/* Shared diagnostics for TechRise pages.
+   Local diagnostics are redacted and kept in memory. Optional Sentry reporting
+   activates only after a public browser DSN is configured in tca-config.js. */
 (function (window, document) {
   "use strict";
   if (window.TCARuntime) return;
@@ -35,14 +36,69 @@
       transferBytes: Number(entry.transferSize || 0)
     };
   }
+  function initSentry() {
+    const dsn = String(window.TCA_CONFIG?.sentryDsn || "").trim();
+    if (!dsn) return;
+    if (!/^https:\/\/[^@\s]+@[^/\s]+\/\d+$/.test(dsn)) {
+      report("monitoring.config", "Invalid Sentry DSN format.");
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://browser.sentry-cdn.com/11.29.0/bundle.min.js";
+    script.integrity = "sha384-frLXAvCvwNIL0frtKTpL0aS6sK+t3J613xMrP+e7Az1+QpnjZBuwHwxYmB+lIpfu";
+    script.crossOrigin = "anonymous";
+    script.onload = () => {
+      if (!window.Sentry) {
+        report("monitoring.load", "Sentry SDK did not initialize.");
+        return;
+      }
+      window.Sentry.init({
+        dsn,
+        environment: "production",
+        sendDefaultPii: false,
+        sampleRate: 0.25,
+        tracesSampleRate: 0,
+        beforeSend(event) {
+          if (event.message) event.message = redact(event.message);
+          if (event.logentry?.message) event.logentry.message = redact(event.logentry.message);
+          if (event.exception?.values) {
+            event.exception.values.forEach(value => {
+              if (value.value) value.value = redact(value.value);
+            });
+          }
+          if (event.request) {
+            try {
+              const url = new URL(event.request.url || window.location.href);
+              event.request.url = url.origin + url.pathname;
+            } catch (_) {
+              event.request.url = window.location.origin + window.location.pathname;
+            }
+            delete event.request.headers;
+            delete event.request.cookies;
+            delete event.request.data;
+            delete event.request.query_string;
+          }
+          delete event.user;
+          delete event.breadcrumbs;
+          delete event.extra;
+          delete event.contexts;
+          return event;
+        }
+      });
+      window.__TCA_SENTRY_READY__ = true;
+    };
+    script.onerror = () => report("monitoring.load", "Sentry SDK could not be loaded.");
+    document.head.appendChild(script);
+  }
   window.addEventListener("error", event => report("window.error", event.message || event.error));
   window.addEventListener("unhandledrejection", event => report("unhandledrejection", event.reason));
   window.TCARuntime = Object.freeze({
-    version: "1.0.0",
+    version: "1.1.0",
     report,
     recent: () => recent.slice(),
     navigationMetrics
   });
+  initSentry();
   window.addEventListener("load", () => {
     const metrics = navigationMetrics();
     if (metrics) {

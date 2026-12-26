@@ -142,7 +142,7 @@
     await syncFeatureProgress();
     closeGate(payload.preferred_name,activeUser.email);
   }
-  const featureForKey = key => key.startsWith("techrise-lab-") ? "coding-lab-projects" : key === "techrise-skills-check-v1" ? "skills-check" : key === "techrise-community-project-v1" ? "community-challenge" : null;
+  const featureForKey = key => key.startsWith("techrise-lab-") ? "coding-lab-projects" : key === "techrise-skills-check-v1" ? "skills-check" : key === "techrise-community-project-v1" ? "community-challenge" : (key === "techrise-days" || key === "techrise-completed") ? "ai-tutor-progress" : null;
   let progressCache = {}, progressUserId = null, progressSaveTimer = null, storagePatched = false;
   function localFeaturePayload(feature) {
     const payload = {};
@@ -181,7 +181,7 @@
     if(error){console.warn("TechRise account progress could not be loaded:",error.message);installProgressSync();return;}
     const remote={};(data||[]).forEach(row=>{remote[row.feature_key]=row.payload&&typeof row.payload==="object"&&!Array.isArray(row.payload)?row.payload:{};});
     progressUserId=activeUser.id;
-    const features=["coding-lab-projects","skills-check","community-challenge"];
+    const features=["coding-lab-projects","skills-check","community-challenge","ai-tutor-progress"];
     let remoteChanged=false;
     progressCache={};
     for(const feature of features){

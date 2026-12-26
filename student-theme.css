@@ -1,24 +1,26 @@
-/* TechRise Academy — blue surfaces, white text. */
+/* TechRise Academy — focused navy, electric cyan, and warm orange theme. */
 :root{
   color-scheme:dark;
-  --bg:#1976d2;
-  --ink:#fff;
-  --muted:#fff;
-  --navy:#1976d2;
-  --purple:#1976d2;
-  --gold:#1976d2;
-  --card:#1976d2;
-  --line:#fff;
-  --soft:#1976d2;
+  --bg:#101C3A;
+  --ink:#FFFFFF;
+  --muted:#DCE7F5;
+  --navy:#101C3A;
+  --purple:#00CFFF;
+  --gold:#FF9F1C;
+  --card:#17264A;
+  --line:#385078;
+  --soft:#1C315B;
+  --tca-cyan:#00CFFF;
+  --tca-orange:#FF9F1C;
 }
 html,body{
-  background:#1976d2 !important;
-  background-color:#1976d2 !important;
+  background:#101C3A !important;
+  background-color:#101C3A !important;
   background-image:none !important;
-  color:#fff !important;
+  color:#FFFFFF !important;
 }
 body,body *:not(img):not(video):not(canvas){
-  color:#fff !important;
+  color:#FFFFFF !important;
   box-shadow:none !important;
 }
 body :where(
@@ -37,48 +39,57 @@ body :where(
   .toolbar,.toolbar select,.toolbar button,.lab-toolbar,.lab-tabs,
   .lab-task,.teacher-note,.ready-panel,.chat-context,.classroom-message
 ){
-  background:#1976d2 !important;
-  background-color:#1976d2 !important;
+  background:#17264A !important;
+  background-color:#17264A !important;
   background-image:none !important;
-  color:#fff !important;
-  border-color:#fff !important;
+  color:#FFFFFF !important;
+  border-color:#385078 !important;
 }
 body :where(button,.btn,.action,[role="button"],input[type="submit"],
   .tab,.tab-button,.nav-link,.chip,.badge,.pill,
   .toolbar button,.tabs button,.lab-tabs button,.lesson-nav button,
   .quiz-options button,.chat-suggestions button,.tutor-prompts button){
-  background:#1976d2 !important;
-  background-color:#1976d2 !important;
+  background:#1C315B !important;
+  background-color:#1C315B !important;
   background-image:none !important;
-  color:#fff !important;
-  border:1px solid #fff !important;
+  color:#FFFFFF !important;
+  border:1px solid #00CFFF !important;
 }
-body :where(a,a:hover,a:visited,nav a,.top a){color:#fff !important}
+body :where(a,a:visited,nav a,.top a){color:#00CFFF !important}
+body :where(a:hover,nav a:hover,.top a:hover){color:#FFFFFF !important}
 body :where(input,textarea,select){
-  background:#1976d2 !important;
-  background-color:#1976d2 !important;
-  color:#fff !important;
-  border:1px solid #fff !important;
+  background:#17264A !important;
+  background-color:#17264A !important;
+  color:#FFFFFF !important;
+  border:1px solid #547099 !important;
 }
-body :where(input,textarea)::placeholder{color:#fff !important;opacity:.75}
-body :where(hr,.divider,.separator){border-color:#fff !important}
-body :where(svg){color:#fff !important}
-body :where(svg [stroke]:not([stroke="none"])){stroke:#fff !important}
-body :where(svg [fill]:not([fill="none"])){fill:#fff !important}
+body :where(input,textarea)::placeholder{color:#DCE7F5 !important;opacity:.8}
+body :where(hr,.divider,.separator){border-color:#385078 !important}
+body :where(svg){color:#00CFFF !important}
+body :where(svg [stroke]:not([stroke="none"])){stroke:currentColor !important}
 body :where(button,.btn,.action,[role="button"],a,input,textarea,select):focus-visible{
-  outline:2px solid #fff !important;
+  outline:2px solid #FF9F1C !important;
   outline-offset:3px;
 }
-/* Sign-in, registration, onboarding and account controls follow the same red/white theme. */
+/* Orange is reserved for the highest-priority action buttons. */
+body :where(button.primary,.btn-primary,.action-primary,.cta,
+  a.primary,[data-variant="primary"],input[type="submit"]){
+  background:#FF9F1C !important;
+  background-color:#FF9F1C !important;
+  color:#101C3A !important;
+  border:1px solid #FF9F1C !important;
+  font-weight:800 !important;
+}
+/* Sign-in, onboarding and account controls share the same accessible palette. */
 #tca-access-root{
-  background:#1976d2 !important;
-  background-color:#1976d2 !important;
-  color:#fff !important;
+  background:#101C3A !important;
+  background-color:#101C3A !important;
+  color:#FFFFFF !important;
 }
 #tca-access-root .tca-shell{
-  background:#1976d2 !important;
-  color:#fff !important;
-  border:1px solid #fff !important;
+  background:#17264A !important;
+  color:#FFFFFF !important;
+  border:1px solid #385078 !important;
   box-shadow:none !important;
 }
 #tca-access-root .tca-brand,
@@ -87,34 +98,41 @@ body :where(button,.btn,.action,[role="button"],a,input,textarea,select):focus-v
 #tca-access-root p,
 #tca-access-root label,
 #tca-access-root .tca-kicker,
-#tca-access-root .tca-privacy{color:#fff !important}
+#tca-access-root .tca-privacy{color:#FFFFFF !important}
 #tca-access-root input,
 #tca-access-root select,
 #tca-access-root textarea{
-  background:#1976d2 !important;
-  color:#fff !important;
-  border:1px solid #fff !important;
+  background:#17264A !important;
+  color:#FFFFFF !important;
+  border:1px solid #547099 !important;
 }
 #tca-access-root input::placeholder,
-#tca-access-root textarea::placeholder{color:#fff !important;opacity:.75}
+#tca-access-root textarea::placeholder{color:#DCE7F5 !important;opacity:.8}
 #tca-access-root .tca-btn,
 #tca-access-root button{
-  background:#1976d2 !important;
-  color:#fff !important;
-  border:1px solid #fff !important;
+  background:#1C315B !important;
+  color:#FFFFFF !important;
+  border:1px solid #00CFFF !important;
+}
+#tca-access-root .tca-btn.primary,
+#tca-access-root .tca-btn-primary,
+#tca-access-root button[type="submit"]{
+  background:#FF9F1C !important;
+  color:#101C3A !important;
+  border-color:#FF9F1C !important;
 }
 #tca-access-root .tca-choice,
 #tca-access-root .tca-status,
 #tca-access-root .tca-error{
-  background:#1976d2 !important;
-  color:#fff !important;
-  border:1px solid #fff !important;
+  background:#1C315B !important;
+  color:#FFFFFF !important;
+  border:1px solid #385078 !important;
 }
 #tca-account-chip,
 #tca-account-chip button{
-  background:#1976d2 !important;
-  color:#fff !important;
-  border:1px solid #fff !important;
+  background:#17264A !important;
+  color:#FFFFFF !important;
+  border:1px solid #00CFFF !important;
   box-shadow:none !important;
 }
 img,video,canvas{background:transparent}

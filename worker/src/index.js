@@ -17,7 +17,7 @@ function corsHeaders(origin) {
     Object.assign(headers, {
       "Access-Control-Allow-Origin": origin,
       "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Access-Control-Max-Age": "86400"
     });
   }
@@ -39,7 +39,7 @@ export default {
     const respond = (data, status = 200) => json(data, status, origin);
 
     // Keep a dedicated API route while accepting the old root route during migration.
-    const isTutorRoute = path === "/api/tutor" || path === "/";
+    const isTutorRoute = path === "/api/tutor";
     const isAssessmentRoute = path === "/api/assessment";
     const isProjectReviewRoute = path === "/api/assess-project";
     const isHealthRoute = path === "/api/health" || path === "/";
@@ -66,6 +66,36 @@ export default {
     }
 
     if (request.method === "GET") return respond({ error: "Not found." }, 404);
+
+    const isProtectedApiPost = request.method === "POST" && (isTutorRoute || isAssessmentRoute || isProjectReviewRoute);
+    if (isProtectedApiPost) {
+      if (!origin || !isAllowedOrigin(origin)) return respond({ error: "This service only accepts authenticated requests from TechRise Academy." }, 403);
+      const authorization = request.headers.get("Authorization") || "";
+      const tokenMatch = authorization.match(/^Bearer\\s+(.+)$/i);
+      if (!tokenMatch || !env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) {
+        return respond({ error: "Sign in to TechRise Academy before using its AI services." }, 401);
+      }
+      let learner;
+      try {
+        const authResponse = await fetch(env.SUPABASE_URL.replace(/\\/$/, "") + "/auth/v1/user", {
+          headers: { "apikey": env.SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + tokenMatch[1] },
+          cache: "no-store",
+          signal: AbortSignal.timeout(8000)
+        });
+        if (authResponse.ok) learner = await authResponse.json();
+      } catch {
+        return respond({ error: "The account verification service is temporarily unavailable. Please try again." }, 503);
+      }
+      if (!learner?.id) return respond({ error: "Your sign-in session is invalid or expired. Sign in again." }, 401);
+      if (!env.USER_RATE_LIMITER) return respond({ error: "AI protection is not configured. Please contact TechRise support." }, 503);
+      try {
+        const delta = isProjectReviewRoute ? 5 : isAssessmentRoute ? 3 : 1;
+        const limit = await env.USER_RATE_LIMITER.limit({ key: learner.id, delta });
+        if (!limit.success) return respond({ error: "You are using the AI service too quickly. Please wait a minute and try again." }, 429);
+      } catch {
+        return respond({ error: "The AI protection service is temporarily unavailable. Please try again." }, 503);
+      }
+    }
 
     if ((isAssessmentRoute || isProjectReviewRoute) && request.method === "POST") {
       if (!env.GEMINI_API_KEY) return respond({ error: "The assessment service is not configured." }, 503);

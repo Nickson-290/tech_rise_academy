@@ -38,7 +38,7 @@ async function syncAuth(){
   if(profile?.public_nickname){$("classNickname").value=profile.public_nickname;localStorage.setItem("techrise_class_nickname",profile.public_nickname);}
  }
  updateTabLocks();
- if(user){$("classAccountHeading").textContent="Your TechRise account is connected";$("classSignedIn").textContent="Your learner identity, classroom results and progress are linked to the account you used before entering the homepage.";await loadProgress();}
+ if(user){$("classAccountHeading").textContent="Your TechRise account is connected";$("classSignedIn").textContent="Your learner identity, classroom results and progress are linked to the account you used before entering the homepage.";await loadProgress();if(location.hash==="#classFeedbackWall")switchStage(3);}
  else{$("classAccountHeading").textContent="Your account needs attention";setStatus("classAuthStatus","Return to the homepage and complete the single TechRise sign-in to access your student account.");}
  db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;updateTabLocks();if(user){$("classAccountHeading").textContent="Your TechRise account is connected";loadProgress();}else{record=null;rows=[];completedDays.clear();expectedDay=0;refresh();renderWeek();switchStage(1);setStatus("classAuthStatus","Your TechRise sign-in has ended. Return to the homepage to sign in again.");}});
 }
@@ -311,7 +311,7 @@ function renderResults(){
  $("progressBar").style.width=(completedDays.size/84*100)+"%";
 }
 async function loadFeedbackWall(){
- const root=$("classFeedbackWall");if(!root)return;root.innerHTML='<p class="notice">Loading published class reflections…</p>';
+ const root=$("classFeedbackWall");if(!root)return;if(!db){root.textContent="The feedback wall is temporarily unavailable. Refresh and try again.";return}root.innerHTML='<p class="notice">Loading published class reflections…</p>';
  const {data,error}=await db.from("student_class_feedback").select("day_index,public_nickname,feedback,created_at").eq("status","published").order("created_at",{ascending:false}).limit(40);
  if(error){root.innerHTML='<p class="notice">The class wall is temporarily unavailable: '+escapeHtml(error.message)+'</p>';return}
  if(!data?.length){root.innerHTML='<p class="notice">No class reflections have been published yet. Be the first learner to share thoughtful feedback after passing a class.</p>';return}

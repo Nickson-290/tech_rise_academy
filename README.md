@@ -190,3 +190,5 @@ The interactive Coding Lab has its own page at `coding-lab.html`, linked directl
 - [Live security audit](SECURITY-AUDIT.md)
 - [Production operations runbook](OPERATIONS.md)
 - Desktop and mobile Playwright browser checks run in GitHub Actions. Authenticated end-to-end checks require a dedicated test learner account stored as repository Actions secrets; they are skipped until those secrets are configured.
+
+- [Staging-only capacity test scripts](load-tests/README.md)

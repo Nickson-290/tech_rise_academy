@@ -91,7 +91,7 @@ jobs:
               "guide stays outside academic teaching": "does not teach academic subjects" in files["techrise-guide.js"],
               "student notices are supported": "techrise_student_notices" in files["techrise-guide.js"],
               "moderator notice publishing": "Publish an official student notice" in files["moderator.html"],
-              "feature progress sync": "student_feature_progress" in files["access.js"] and "syncFeatureProgress" in files["access.js"],
+              "feature progress sync": "student_feature_progress" in files["access.js"] and "syncFeatureProgress" in files["access.js"] and "daily-classroom-support" in files["access.js"] and "project-showcase-drafts" in files["access.js"],
               "classroom uses the single sign-in": "classAuthForm" not in files["curriculum.html"] and "signInWithOtp" not in files["curriculum-flow.js"],
               "showcase uses the single sign-in": "sendMagicLink" not in files["project-showcase.html"] and "signInWithOtp" not in files["project-showcase.html"],
               "moderator uses the single sign-in": "Moderator sign-in" not in files["moderator.html"] and "sendLink" not in files["moderator.html"],
@@ -106,6 +106,7 @@ jobs:
               "student feature progress migration": Path("supabase/migrations/20261226103000_student_feature_progress_cloud_sync.sql").exists(),
               "student nickname migration": Path("supabase/migrations/20261226103100_student_public_nickname_profile.sql").exists(),
               "AI Tutor progress migration": Path("supabase/migrations/20261226103200_include_ai_tutor_progress.sql").exists(),
+              "expanded student progress migration": Path("supabase/migrations/20261226103300_expand_student_progress_sync.sql").exists(),
               "student notices migration": Path("supabase/migrations/20261226100000_techrise_student_guide_notices.sql").exists(),
           }
           for name, ok in checks.items():

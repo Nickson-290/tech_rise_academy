@@ -1,458 +1,75 @@
-/* TechRise Academy — dark-red, white-text and black-design identity */
-:root{
-  color-scheme:dark;
-  --bg:#3b080f;
-  --ink:#ffffff;
-  --muted:#f1dfe2;
-  --navy:#000000;
-  --purple:#000000;
-  --gold:#000000;
-  --card:#5a101b;
-  --line:rgba(0,0,0,.72);
-  --soft:#711b29;
-}
-html,body{
-  background:#3b080f !important;
-  color:#ffffff !important;
-}
-body{
-  background:
-    radial-gradient(ellipse at 10% 0%,rgba(164,42,61,.48),transparent 38%),
-    radial-gradient(ellipse at 92% 12%,rgba(113,27,41,.58),transparent 36%),
-    radial-gradient(ellipse at 55% 100%,rgba(91,12,25,.62),transparent 42%),
-    linear-gradient(145deg,#2b060b 0%,#4b0b16 48%,#35070e 100%) !important;
-  background-attachment:fixed !important;
-}
-body :where(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,legend,summary,dt,dd,figcaption){
-  color:#ffffff;
-}
-a{color:#ffffff}
-a:hover,nav a:hover,.top a:hover{color:#ffe7eb !important}
-.top,header,nav[aria-label]{
-  background:rgba(43,6,11,.9) !important;
-  color:#ffffff !important;
-  border-color:rgba(0,0,0,.72) !important;
-  backdrop-filter:blur(16px);
-}
-.card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,
-section,.feature-card,.info-card,.tool-card{
-  border-color:rgba(0,0,0,.72);
-}
-.card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,
-.feature-card,.info-card,.tool-card{
-  background:linear-gradient(145deg,rgba(112,25,42,.96),rgba(65,9,19,.98)) !important;
-  color:#ffffff !important;
-  box-shadow:0 14px 38px rgba(0,0,0,.24);
-}
-.home-greeting{
-  background:linear-gradient(110deg,#000000 0%,#171717 100%) !important;
-  border-color:#000000 !important;
-  color:#ffffff !important;
-}
-.home-greeting *{color:#ffffff !important}
-button,.btn,.action,[role="button"],input[type="submit"]{
-  border-color:#000000 !important;
-  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
-}
-button:hover,.btn:hover,.action:hover,[role="button"]:hover{
-  filter:brightness(1.12);
-}
-:focus-visible{outline:2px solid #000000 !important;outline-offset:3px}
-input:not([type="checkbox"]):not([type="radio"]),textarea,select{
-  background:#000000 !important;
-  color:#ffffff !important;
-  border:1px solid rgba(0,0,0,.9) !important;
-}
-input::placeholder,textarea::placeholder{color:#c9c9c9 !important}
-input:focus,textarea:focus,select:focus{
-  border-color:#000000 !important;
-  box-shadow:0 0 0 3px rgba(0,0,0,.3) !important;
-}
-/* Keep the coding workspace readable and preserve its editor/preview surfaces. */
-pre,code,.CodeMirror,.monaco-editor,.editor,.code-editor,
-iframe[title*="preview"],iframe[title*="Preview"]{
-  color:inherit;
-}
-@media(prefers-reduced-motion:reduce){
-  button,.btn,.action,[role="button"]{transition:none}
-}
-
-
-/* Updated TechRise palette: burgundy background, sky-blue surfaces and black text. */
-:root{
-  --ink:#000000;
-  --muted:#000000;
-  --navy:#87ceeb;
-  --purple:#87ceeb;
-  --gold:#87ceeb;
-  --line:rgba(135,206,235,.95);
-}
-html,body,
-body :where(*):not(pre):not(code):not(.CodeMirror):not(.monaco-editor):not(iframe){
-  color:#000000 !important;
-}
-body :where(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,legend,summary,dt,dd,figcaption),
-a,a:hover,nav a,.top a{
-  color:#000000 !important;
-}
-/* Replace former white visual treatments with sky blue while retaining burgundy page backgrounds. */
-.card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,
-.feature-card,.info-card,.tool-card,.home-greeting{
-  border-color:#87ceeb !important;
-}
-button,.btn,.action,[role="button"],input[type="submit"],
-.tab,.tab-button,.nav-link,.chip,.badge{
-  background-color:#87ceeb !important;
-  color:#000000 !important;
-  border-color:#87ceeb !important;
-}
-button *, .btn *, .action *, [role="button"] *{color:#000000 !important}
-:focus-visible{outline:2px solid #87ceeb !important;outline-offset:3px}
-input:not([type="checkbox"]):not([type="radio"]),textarea,select,
-input[type="search"],.search input,.search-bar input,.search-box input,
-.chat-input,.message-input,.chat-composer,.message-composer,
-.chat-box input,.chat-box textarea,.chat-panel input,.chat-panel textarea{
-  background:#87ceeb !important;
-  color:#000000 !important;
-  border:1px solid #87ceeb !important;
-}
-input::placeholder,textarea::placeholder{color:#263238 !important;opacity:1}
-input:focus,textarea:focus,select:focus{
-  border-color:#87ceeb !important;
-  box-shadow:0 0 0 3px rgba(135,206,235,.35) !important;
-}
-/* Any remaining white UI fills, outlines or decorative accents become sky blue. */
-[style*="background-color: white" i],
-[style*="background: white" i],
-[style*="background-color:#fff" i],
-[style*="background:#fff" i]{
-  background:#87ceeb !important;
-  color:#000000 !important;
-}
-hr, .divider, .separator{border-color:#87ceeb !important}
-
-
-/* Text contrast correction: white text everywhere except on genuinely white bars. */
-html,body,
-body :where(*):not(pre):not(code):not(.CodeMirror):not(.monaco-editor):not(iframe){
-  color:#ffffff !important;
-}
-body :where(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,legend,summary,dt,dd,figcaption),
-a,a:hover,nav a,.top a{
-  color:#ffffff !important;
-}
-/* White bars keep dark text for readable contrast. */
-[style*="background-color: white" i],
-[style*="background: white" i],
-[style*="background-color:#fff" i],
-[style*="background:#fff" i],
-[style*="background-color: #fff" i],
-[style*="background: #fff" i],
-.white-bar,.bg-white,.background-white,.white-background{
-  color:#000000 !important;
-}
-[style*="background-color: white" i] *,
-[style*="background: white" i] *,
-[style*="background-color:#fff" i] *,
-[style*="background:#fff" i] *,
-[style*="background-color: #fff" i] *,
-[style*="background: #fff" i] *,
-.white-bar *, .bg-white *, .background-white *, .white-background *{
-  color:#000000 !important;
-}
-/* Sky-blue controls and chat/search bars use white text, not black. */
-button,.btn,.action,[role="button"],input[type="submit"],
-.tab,.tab-button,.nav-link,.chip,.badge,
-input:not([type="checkbox"]):not([type="radio"]),textarea,select,
-input[type="search"],.search input,.search-bar input,.search-box input,
-.chat-input,.message-input,.chat-composer,.message-composer,
-.chat-box input,.chat-box textarea,.chat-panel input,.chat-panel textarea{
-  color:#ffffff !important;
-}
-input::placeholder,textarea::placeholder{color:#ffffff !important;opacity:.85}
-
-
-/* High-contrast text on white surfaces across every TechRise page.
-   Scope the correction to white panels/cards so the burgundy page theme
-   and sky-blue controls retain their existing white text. */
-:where(
-  .white-bar,.bg-white,.background-white,.white-background,
-  .stat,.lesson,.daily-panel,.day-card,.tutor-section,.lab,
-  .lesson-step,.classroom-chat,.classroom-messages,.quiz-area,
-  .learning-search,.resume-card,.mobile-quick,
-  .curriculum-command article,.assessment-question,
-  .classroom-workspace,.flow-form,.flow-feedback-card,
-  .flow-score-grid,.flow-score-grid article,.flow-lock,.flow-success
-){
-  color:#000000 !important;
-}
-:where(
-  .white-bar,.bg-white,.background-white,.white-background,
-  .stat,.lesson,.daily-panel,.day-card,.tutor-section,.lab,
-  .lesson-step,.classroom-chat,.classroom-messages,.quiz-area,
-  .learning-search,.resume-card,.mobile-quick,
-  .curriculum-command article,.assessment-question,
-  .classroom-workspace,.flow-form,.flow-feedback-card,
-  .flow-score-grid,.flow-score-grid article,.flow-lock,.flow-success
-) :where(
-  h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,em,i,
-  span:not(.sr-only),legend,summary,dt,dd,figcaption,
-  a:not(.btn):not([role="button"])
-){
-  color:#000000 !important;
-}
-/* Keep sky-blue interactive controls legible inside white panels. */
-:where(
-  .white-bar,.bg-white,.background-white,.white-background,
-  .stat,.lesson,.daily-panel,.day-card,.tutor-section,.lab,
-  .lesson-step,.classroom-chat,.classroom-messages,.quiz-area,
-  .learning-search,.resume-card,.mobile-quick,
-  .curriculum-command article,.assessment-question,
-  .classroom-workspace,.flow-form,.flow-feedback-card,
-  .flow-score-grid,.flow-score-grid article,.flow-lock,.flow-success
-) :where(button,.btn,.action,[role="button"],input[type="submit"]){
-  color:#ffffff !important;
-}
-
-
-/* Lighter red theme requested across all TechRise pages. */
-:root{
-  --bg:#8f2638;
-  --card:#a93649;
-  --soft:#b94759;
-}
-html,body{
-  background-color:#8f2638 !important;
-}
-body{
-  background:
-    radial-gradient(ellipse at 10% 0%,rgba(255,125,139,.34),transparent 38%),
-    radial-gradient(ellipse at 92% 12%,rgba(201,69,89,.42),transparent 36%),
-    radial-gradient(ellipse at 55% 100%,rgba(143,38,56,.32),transparent 42%),
-    linear-gradient(145deg,#7d1d30 0%,#a93649 48%,#8f2638 100%) !important;
-  background-attachment:fixed !important;
-}
-.top,header,nav[aria-label]{
-  background:rgba(125,29,48,.94) !important;
-}
-.card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,
-.feature-card,.info-card,.tool-card{
-  background:linear-gradient(145deg,rgba(169,54,73,.97),rgba(125,29,48,.98)) !important;
-}
-
-
-/* Homepage mission section is a white panel: use black text throughout. */
-.feature-band,#about{
-  color:#000000 !important;
-}
-.feature-band :where(h1,h2,h3,h4,h5,h6,p,span,div,strong,b,em,small,label,a:not(.btn)){
-  color:#000000 !important;
-}
-.feature-band .btn,#about .btn,
-.feature-band a.btn,#about a.btn{
-  color:#ffffff !important;
-}
-
-
-/* The homepage "About the Academy / Our mission" learning-space card. */
-.mission-card,
-.mission-card :where(h1,h2,h3,h4,h5,h6,p,span,div,strong,b,em,small,label,a){
-  color:#000000 !important;
-}
-
-
-/* Convert white UI surfaces to black while preserving the red page background. */
-:where(
-  .white-bar,.bg-white,.background-white,.white-background,
-  .feature-band,#about,.mission-card,
-  .white-panel,.white-card,.light-panel,.light-card,
-  .surface-white,.bg-light,.panel-light
-){
-  background:#000000 !important;
-  background-image:none !important;
-  color:#ffffff !important;
-  border-color:#000000 !important;
-}
-:where(
-  .white-bar,.bg-white,.background-white,.white-background,
-  .feature-band,#about,.mission-card,
-  .white-panel,.white-card,.light-panel,.light-card,
-  .surface-white,.bg-light,.panel-light
-) :where(h1,h2,h3,h4,h5,h6,p,span,div,strong,b,em,small,label,a,li){
-  color:#ffffff !important;
-}
-[style*="background-color: white" i],
-[style*="background: white" i],
-[style*="background-color:#fff" i],
-[style*="background:#fff" i],
-[style*="background-color: #fff" i],
-[style*="background: #fff" i]{
-  background:#000000 !important;
-  background-image:none !important;
-  color:#ffffff !important;
-}
-[style*="background-color: white" i] *,
-[style*="background: white" i] *,
-[style*="background-color:#fff" i] *,
-[style*="background:#fff" i] *,
-[style*="background-color: #fff" i] *,
-[style*="background: #fff" i] *{
-  color:#ffffff !important;
-}
-/* Keep the lighter red background and existing sky-blue interactive controls. */
-html,body{background-color:#8f2638 !important}
-
-
-/* SITE-WIDE WHITE-TO-BLACK SURFACE OVERRIDE — all 11 TechRise pages. */
-:where(
-  .panel,.status,.btn.alt,.certificate,
-  .toolbar select,.toolbar button,.action,.editor,.preview,.tabs,.tabs button,
-  .preview-head,.lab-roadmap div,.lab-progress,.gate-weeks li,
-  .code-chat,.code-chat-messages,.code-chat-msg,.insert-code,.mini,
-  .quiz,.timer,.directory,.checker,.app,.dashboard,
-  .card,.output,.search,.faq details,.feature-band,.help-panel,.help-links a,
-  .stat,.week.done,.pill,.lesson,.visual-steps div,.hero-proof span,
-  .daily-panel,.day-card,.day-content,.quiz-options button,.tutor-section,
-  .chat-messages,.lab,.lab-toolbar,.lab-toolbar select,.lab-toolbar button,
-  .lab-tabs,.lab-tabs button,.lab-task,.teacher-note,.lesson-step,.lesson-visual,
-  .teacher-question,.classroom-chat,.chat-context,.classroom-messages,
-  .classroom-message,.classroom-message.teacher,.chat-suggestions button,
-  .classroom-chat-form,.ready-panel,.quiz-area,.learning-search,.resume-card,
-  .search-result,.lesson-nav button,.tutor-prompts button,.lesson-example,
-  .mobile-quick,.mobile-quick a,.curriculum-command article,
-  .step,.notice,.project,.metric,.warning,.option,
-  .skip-link,.home-greeting
-){
-  background-color:#000000 !important;
-  background-image:none !important;
-  color:#ffffff !important;
-  border-color:#000000 !important;
-}
-:where(
-  .panel,.status,.btn.alt,.certificate,
-  .toolbar select,.toolbar button,.action,.editor,.preview,.tabs,.tabs button,
-  .preview-head,.lab-roadmap div,.lab-progress,.gate-weeks li,
-  .code-chat,.code-chat-messages,.code-chat-msg,.insert-code,.mini,
-  .quiz,.timer,.directory,.checker,.app,.dashboard,
-  .card,.output,.search,.faq details,.feature-band,.help-panel,.help-links a,
-  .stat,.week.done,.pill,.lesson,.visual-steps div,.hero-proof span,
-  .daily-panel,.day-card,.day-content,.quiz-options button,.tutor-section,
-  .chat-messages,.lab,.lab-toolbar,.lab-tabs,.lab-tabs button,.lab-task,
-  .teacher-note,.lesson-step,.lesson-visual,.teacher-question,.classroom-chat,
-  .chat-context,.classroom-messages,.classroom-message,.classroom-message.teacher,
-  .chat-suggestions button,.classroom-chat-form,.ready-panel,.quiz-area,
-  .learning-search,.resume-card,.search-result,.lesson-nav button,
-  .tutor-prompts button,.lesson-example,.mobile-quick,.mobile-quick a,
-  .curriculum-command article,.step,.notice,.project,.metric,.warning,.option,
-  .skip-link,.home-greeting
-) :where(h1,h2,h3,h4,h5,h6,p,span,div,strong,b,em,small,label,a,li,legend,summary){
-  color:#ffffff !important;
-}
-/* Also convert white backgrounds set directly on elements in page markup. */
-[style*="background-color: white" i],
-[style*="background: white" i],
-[style*="background-color:#fff" i],
-[style*="background:#fff" i],
-[style*="background-color: #fff" i],
-[style*="background: #fff" i],
-[style*="background-color:rgb(255,255,255)" i],
-[style*="background:rgb(255,255,255)" i]{
-  background:#000000 !important;
-  background-image:none !important;
-  color:#ffffff !important;
-}
-[style*="background-color: white" i] *,
-[style*="background: white" i] *,
-[style*="background-color:#fff" i] *,
-[style*="background:#fff" i] *,
-[style*="background-color: #fff" i] *,
-[style*="background: #fff" i] *,
-[style*="background-color:rgb(255,255,255)" i] *,
-[style*="background:rgb(255,255,255)" i] *{
-  color:#ffffff !important;
-}
-/* Preserve the red page background and sky-blue primary controls. */
-html,body{background-color:#8f2638 !important}
-:where(button,.btn,.action,[role="button"],input[type="submit"],.tab,.tab-button,.nav-link,.chip,.badge):not(.btn.alt){
-  background-color:#87ceeb !important;
-  color:#000000 !important;
-  border-color:#87ceeb !important;
-}
-
-
-/* Restore a clean white-and-black theme across all TechRise Academy pages. */
+/* TechRise Academy — strict white surfaces, black text, no red accents. */
 :root{
   color-scheme:light;
-  --bg:#ffffff;
-  --ink:#000000;
-  --muted:#000000;
-  --card:#ffffff;
-  --line:#000000;
-  --soft:#ffffff;
+  --bg:#fff;
+  --ink:#000;
+  --muted:#000;
+  --navy:#fff;
+  --purple:#fff;
+  --gold:#fff;
+  --card:#fff;
+  --line:#000;
+  --soft:#fff;
 }
 html,body{
-  background:#ffffff !important;
+  background:#fff !important;
   background-image:none !important;
-  color:#000000 !important;
+  color:#000 !important;
 }
-body{
-  background:#ffffff !important;
-  background-image:none !important;
-  color:#000000 !important;
+body,body *:not(img):not(video):not(canvas):not(svg):not(path){
+  color:#000 !important;
+  box-shadow:none !important;
 }
-body :where(*):not(pre):not(code):not(.CodeMirror):not(.monaco-editor):not(iframe){
-  color:#000000 !important;
-}
-:where(
-  .top,header,nav[aria-label],.card,.panel,.metric,.step,.notice-card,
-  .lesson-card,.workspace-card,.feature-card,.info-card,.tool-card,
-  .white-bar,.bg-white,.background-white,.white-background,
-  .daily-panel,.day-card,.tutor-section,.lab,.lesson-step,.classroom-chat,
-  .classroom-messages,.quiz-area,.learning-search,.resume-card,.mobile-quick,
+body :where(
+  header,nav,nav[aria-label],.top,footer,main,section,article,aside,
+  .card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,
+  .feature-card,.info-card,.tool-card,.white-bar,.bg-white,
+  .background-white,.white-background,.daily-panel,.day-card,
+  .tutor-section,.lab,.lesson-step,.classroom-chat,.classroom-messages,
+  .quiz-area,.learning-search,.resume-card,.mobile-quick,
   .curriculum-command article,.assessment-question,.classroom-workspace,
   .flow-form,.flow-feedback-card,.flow-score-grid,.flow-lock,.flow-success,
   .feature-band,#about,.mission-card,.help-panel,.help-links a,
   .editor,.preview,.tabs,.preview-head,.lab-roadmap div,.lab-progress,
   .code-chat,.code-chat-messages,.code-chat-msg,.output,.search,
-  .faq details,.project,.warning,.notice,.status,.certificate,.stat,.lesson
+  .faq details,.project,.warning,.notice,.status,.certificate,.stat,.lesson,
+  .toolbar,.toolbar select,.toolbar button,.lab-toolbar,.lab-tabs,
+  .lab-task,.teacher-note,.ready-panel,.chat-context,.classroom-message
 ){
-  background:#ffffff !important;
+  background:#fff !important;
+  background-color:#fff !important;
   background-image:none !important;
-  color:#000000 !important;
-  border-color:#000000 !important;
+  color:#000 !important;
+  border-color:#000 !important;
 }
-:where(
-  .top,header,nav[aria-label],.card,.panel,.metric,.step,.notice-card,
-  .lesson-card,.workspace-card,.feature-card,.info-card,.tool-card,
-  .white-bar,.bg-white,.background-white,.white-background,
-  .daily-panel,.day-card,.tutor-section,.lab,.lesson-step,.classroom-chat,
-  .classroom-messages,.quiz-area,.learning-search,.resume-card,.mobile-quick,
-  .curriculum-command article,.assessment-question,.classroom-workspace,
-  .flow-form,.flow-feedback-card,.flow-score-grid,.flow-lock,.flow-success,
-  .feature-band,#about,.mission-card,.help-panel,.help-links a,
-  .editor,.preview,.tabs,.preview-head,.lab-roadmap div,.lab-progress,
-  .code-chat,.code-chat-messages,.code-chat-msg,.output,.search,
-  .faq details,.project,.warning,.notice,.status,.certificate,.stat,.lesson
-) :where(h1,h2,h3,h4,h5,h6,p,span,div,strong,b,em,small,label,a,li,legend,summary){
-  color:#000000 !important;
+body :where(button,.btn,.action,[role="button"],input[type="submit"],
+  .tab,.tab-button,.nav-link,.chip,.badge,.pill,
+  .toolbar button,.tabs button,.lab-tabs button,.lesson-nav button,
+  .quiz-options button,.chat-suggestions button,.tutor-prompts button){
+  background:#fff !important;
+  background-color:#fff !important;
+  background-image:none !important;
+  color:#000 !important;
+  border:1px solid #000 !important;
 }
-a,a:hover,nav a,.top a{color:#000000 !important}
-button,.btn,.action,[role="button"],input[type="submit"],
-.tab,.tab-button,.nav-link,.chip,.badge{
-  background:#ffffff !important;
-  color:#000000 !important;
-  border:1px solid #000000 !important;
+body :where(a,a:hover,a:visited,nav a,.top a){color:#000 !important}
+body :where(input,textarea,select){
+  background:#fff !important;
+  background-color:#fff !important;
+  color:#000 !important;
+  border:1px solid #000 !important;
 }
-button *, .btn *, .action *, [role="button"] *{color:#000000 !important}
-input:not([type="checkbox"]):not([type="radio"]),textarea,select,
-input[type="search"],.search input,.search-bar input,.search-box input,
-.chat-input,.message-input,.chat-composer,.message-composer,
-.chat-box input,.chat-box textarea,.chat-panel input,.chat-panel textarea{
-  background:#ffffff !important;
-  color:#000000 !important;
-  border:1px solid #000000 !important;
+body :where(input,textarea)::placeholder{color:#000 !important;opacity:.65}
+body :where(hr,.divider,.separator){border-color:#000 !important}
+body :where(svg){color:#000 !important}
+body :where(svg [stroke]:not([stroke="none"])){stroke:#000 !important}
+body :where(svg [fill]:not([fill="none"])){fill:#000 !important}
+body :where(button,.btn,.action,[role="button"],a,input,textarea,select):focus-visible{
+  outline:2px solid #000 !important;
+  outline-offset:3px;
 }
-input::placeholder,textarea::placeholder{color:#000000 !important;opacity:.7}
-.home-greeting{background:#ffffff !important;color:#000000 !important;border-color:#000000 !important}
-.home-greeting *{color:#000000 !important}
-:focus-visible{outline:2px solid #000000 !important;outline-offset:3px}
+/* Keep photographic and video content intact; all surrounding interface stays white. */
+img,video,canvas{background:transparent}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important}
+}

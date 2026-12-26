@@ -6,10 +6,8 @@
   const TABLE = "student_onboarding_profiles";
   const INTERESTS = ["Web development", "Artificial intelligence", "Game development", "Data and analytics", "Cybersecurity", "UI/UX and digital design", "Robotics and hardware"];
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  let db, activeUser, root, chip, busy = false, emailCooldownTimer = null;
+  let db, activeUser, root, chip, busy = false;
   const PRODUCTION_REDIRECT = "https://nickson-290.github.io/tech_rise_academy/";
-  const EMAIL_COOLDOWN_SECONDS = 60;
-  const EMAIL_COOLDOWN_KEY = "tca-email-link-cooldown-until";
 
   const styles = `
   #tca-access-root{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 85% 0,#e8e0ff,transparent 38%),#f5f2ff;overflow:auto;color:#202447;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -48,28 +46,13 @@
     document.documentElement.setAttribute("data-tca-access","ready");
     return root;
   }
-  function startEmailCooldown(seconds) {
-    const until=Date.now()+Math.max(1,seconds)*1000;
-    sessionStorage.setItem(EMAIL_COOLDOWN_KEY,String(until));
-    if(emailCooldownTimer) clearInterval(emailCooldownTimer);
-    const button=root?.querySelector("#tca-magic-link");
-    const status=root?.querySelector("#tca-login-status");
-    const tick=()=>{
-      const remaining=Math.max(0,Math.ceil((Number(sessionStorage.getItem(EMAIL_COOLDOWN_KEY)||0)-Date.now())/1000));
-      if(button){button.disabled=remaining>0||busy;button.textContent=remaining>0?"Email link available in "+remaining+"s":"Use email sign-in link instead";}
-      if(status&&remaining>0&&!status.textContent.includes("Too many sign-in emails")) status.textContent="Email sign-in link sent. You can request another in "+remaining+" seconds.";
-      if(remaining<=0){clearInterval(emailCooldownTimer);emailCooldownTimer=null;if(status&&status.textContent.includes("Too many sign-in emails"))status.textContent="You can try requesting another sign-in email now.";}
-    };
-    tick();
-    emailCooldownTimer=setInterval(tick,1000);
-  }
   function renderLogin(message, isError) {
     const node = ensureRoot();
     node.innerHTML = `<section class="tca-shell" aria-labelledby="tca-title">
       <div class="tca-brand">TECH<span>RISE</span> ACADEMY</div>
       <div class="tca-kicker">Your 12-week journey starts here</div>
       <h1 id="tca-title">Sign in to enter TechRise.</h1>
-      <p>Create your learner account once, then return with your email and password. Password sign-in does not send an email each time.</p>
+      <p>Sign in or create your learner account using your email and password, or continue securely with Google.</p>
       <form id="tca-login-form">
         <label for="tca-email">Email address</label>
         <input id="tca-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254">
@@ -77,19 +60,17 @@
         <input id="tca-password" name="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" minlength="8" required>
         <button class="tca-btn" id="tca-login-submit" type="submit">Sign in with password</button>
       </form>
-      <button class="tca-btn" id="tca-create-account" type="button" style="background:#fff;color:#202447;border:1px solid #202447">Create a new learner account</button>
-      <button class="tca-btn" id="tca-magic-link" type="button" style="background:#fff;color:#202447;border:1px solid #202447">Use email sign-in link instead</button>
+      <button class="tca-btn" id="tca-create-account" type="button" style="background:#fff;color:#202447;border:1px solid #202447">Create account with email</button>
+      <button class="tca-btn" id="tca-google-signin" type="button" style="background:#fff;color:#202447;border:1px solid #202447">Continue with Google</button>
       <button id="tca-forgot-password" type="button" style="display:block;margin:12px auto 0;border:0;background:transparent;color:#202447;text-decoration:underline;cursor:pointer">Forgot password?</button>
       <div class="tca-status ${isError?"tca-error":""}" id="tca-login-status" ${message?"":"hidden"}>${escapeHtml(message||"")}</div>
-      <div class="tca-privacy">Password sign-in avoids email sending limits on normal visits. For instant first-time account creation, the Supabase project must have email confirmation disabled. This means email addresses are not verified at signup; use a strong, unique password. Password recovery still depends on email delivery.</div>
+      <div class="tca-privacy">Use a strong, unique password. Google sign-in requires the Google provider to be enabled in the TechRise Supabase authentication settings.</div>
     </section>`;
     node.querySelector("#tca-login-form").addEventListener("submit", signInWithPassword);
     node.querySelector("#tca-create-account").addEventListener("click", createPasswordAccount);
-    node.querySelector("#tca-magic-link").addEventListener("click", sendMagicLink);
+    node.querySelector("#tca-google-signin").addEventListener("click", signInWithGoogle);
     node.querySelector("#tca-forgot-password").addEventListener("click", sendPasswordReset);
     const email=node.querySelector("#tca-email"); if(email) email.focus();
-    const until=Number(sessionStorage.getItem(EMAIL_COOLDOWN_KEY)||0);
-    if(until>Date.now()) startEmailCooldown(Math.ceil((until-Date.now())/1000));
   }
   function setLoginBusy(button,status,label) {
     busy=true;button.disabled=true;button.textContent=label;status.hidden=false;status.className="tca-status";status.textContent="Please wait while we securely process your request.";
@@ -122,9 +103,22 @@
       if(error){status.className="tca-status tca-error";status.textContent=error.message;return;}
       if(data.session){status.textContent="Account created. Opening your learner questionnaire…";return;}
       status.className="tca-status tca-error";
-      status.textContent="Supabase is still requiring email confirmation, so it has not opened your account yet. To enable instant signup, the project owner must turn OFF Confirm email in Supabase Dashboard → Authentication → Sign In / Providers → Email. This does not configure email delivery or verify the address.";
+      status.textContent="Your account was created. Check your email to confirm it, then return here to sign in. Email confirmation is controlled by the TechRise authentication settings.";
     } catch(err) {
       busy=false;button.disabled=false;button.textContent="Create a new learner account";status.className="tca-status tca-error";status.textContent="Account creation failed. "+(err?.message||"Check your connection and try again.");
+    }
+  }
+  async function signInWithGoogle() {
+    if(busy) return;
+    const button=root.querySelector("#tca-google-signin"),status=root.querySelector("#tca-login-status");
+    setLoginBusy(button,status,"Connecting to Google…");
+    try {
+      const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:PRODUCTION_REDIRECT}});
+      if(error) throw error;
+    } catch(err) {
+      busy=false;button.disabled=false;button.textContent="Continue with Google";
+      status.className="tca-status tca-error";
+      status.textContent="Google sign-in could not start. The Google provider may not yet be configured for TechRise. "+(err?.message||"Please try again.");
     }
   }
   async function sendPasswordReset() {
@@ -139,29 +133,6 @@
       status.className="tca-status"+(error?" tca-error":"");
       status.textContent=error?"Password reset email could not be sent: "+error.message:"If an account exists for that address, a password reset email has been requested. Delivery depends on the configured email provider.";
     } catch(err){busy=false;status.className="tca-status tca-error";status.textContent="Password reset failed: "+(err?.message||"");}
-  }
-  async function sendMagicLink() {
-    if(busy) return;
-    const email=root.querySelector("#tca-email").value.trim();
-    const button=root.querySelector("#tca-magic-link"),status=root.querySelector("#tca-login-status");
-    if(!email){status.hidden=false;status.className="tca-status tca-error";status.textContent="Enter your email address first.";return;}
-    busy=true;button.disabled=true;button.textContent="Sending secure link…";status.hidden=false;status.className="tca-status";status.textContent="Sending your sign-in link.";
-    try {
-      const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:PRODUCTION_REDIRECT,shouldCreateUser:true}});
-      busy=false;button.disabled=false;button.textContent="Use email sign-in link instead";
-      if(error){
-        const message=String(error.message||"");const code=String(error.code||"");
-        const projectLimit=/over_email_send_rate_limit|email rate limit exceeded/i.test(code+" "+message);
-        const shortLimit=/rate.?limit|too many requests/i.test(code+" "+message);
-        status.className="tca-status tca-error";
-        if(projectLimit){status.textContent="The email provider sending limit has been reached. Use password sign-in if you already created a password account.";startEmailCooldown(3600);}
-        else if(shortLimit){status.textContent="Too many email links were requested. Use password sign-in or wait before retrying.";startEmailCooldown(EMAIL_COOLDOWN_SECONDS);}
-        else if(/email_address_not_authorized/i.test(code+" "+message)){status.textContent="The current email provider only delivers to authorised addresses. Use password sign-in if available.";}
-        else status.textContent=message+" Check that the production redirect URL is allowed in Supabase Auth.";
-        return;
-      }
-      status.textContent="Secure link requested. Check your inbox and spam folder.";startEmailCooldown(EMAIL_COOLDOWN_SECONDS);
-    } catch(err){busy=false;button.disabled=false;button.textContent="Use email sign-in link instead";status.className="tca-status tca-error";status.textContent="We couldn't send the sign-in email. "+(err?.message||"");}
   }
   function renderOnboarding(user) {
     const node=ensureRoot();

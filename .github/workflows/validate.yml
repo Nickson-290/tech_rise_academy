@@ -76,6 +76,9 @@ jobs:
           node --check curriculum-flow.js
           node --check techrise-guide.js
           node --check worker/src/index.js
+          node --check tca-runtime.js
+          node --check tca-config.js
+          node --check tests/e2e/techrise.spec.js
       - name: Verify independent learning spaces
         run: |
           python3 - <<'PY'

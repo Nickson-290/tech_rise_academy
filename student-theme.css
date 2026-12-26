@@ -73,3 +73,19 @@ img,video,canvas{background:transparent}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none !important;animation:none !important}
 }
+
+/* Blue information panels retain readable white text, while the rest of the interface stays monochrome. */
+body :where(
+  .blue-panel,.blue-card,.blue-box,.blue-banner,.info-blue,.notice-blue,
+  .callout-blue,.panel-blue,.card-blue,.tca-blue-panel,
+  [class*="blue-panel"],[class*="blue-card"],[class*="blue-box"],
+  [data-panel-tone="blue"],[data-theme="blue"]
+),
+body :where(
+  .blue-panel,.blue-card,.blue-box,.blue-banner,.info-blue,.notice-blue,
+  .callout-blue,.panel-blue,.card-blue,.tca-blue-panel,
+  [class*="blue-panel"],[class*="blue-card"],[class*="blue-box"],
+  [data-panel-tone="blue"],[data-theme="blue"]
+) * {
+  color:#fff !important;
+}

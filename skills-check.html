@@ -50,7 +50,7 @@ function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 function render(){
  const title=document.getElementById("stageTitle"),desc=document.getElementById("stageDescription"),list=document.getElementById("questionList"),submit=document.getElementById("submitCheck"),results=document.getElementById("results");
  results.hidden=true;
- if(stage==="complete"){title.textContent="Your checkpoint is complete";desc.textContent="You have completed both checks on this device.";document.getElementById("checkpoint").hidden=true;renderComparison();return;}
+ if(stage==="complete"){title.textContent="Your checkpoint is complete";desc.textContent="You have completed both checks using your TechRise account.";document.getElementById("checkpoint").hidden=true;renderComparison();return;}
  document.getElementById("checkpoint").hidden=false;
  title.textContent=stage==="baseline"?"Start with your baseline":"Take your follow-up check";
  desc.textContent=stage==="baseline"?"Answer these 10 questions before you begin. It is okay not to know everything. Your first score will be saved as your starting point.":"After working through the TechRise lessons, answer the same 10 questions again. Take your time and choose the best answer.";

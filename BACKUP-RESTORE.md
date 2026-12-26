@@ -3,7 +3,7 @@
 ## What this automation does
 
 - Runs once daily at 03:15 UTC and can be started manually.
-- Uses the Supabase CLI's supported logical-dump commands for custom roles, application schema, migration history and application data.
+- Uses Supabase CLI v3.5.0's supported logical-dump commands for custom roles, application schema, migration history and application data.
 - Encrypts the archive with GPG AES-256 before it is uploaded to GitHub Actions artifact storage.
 - Retains the encrypted artifact for 90 days.
 - Provides a separate manual restore drill that refuses the production project reference.

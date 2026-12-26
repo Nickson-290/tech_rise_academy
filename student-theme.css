@@ -182,3 +182,98 @@ body :where(.tca-status.tca-error,#tca-access-root .tca-error){
 body :where(.muted,.eyebrow,.notice,.help-text,.hint,.caption,small){
   color:#DCE7F5 !important;
 }
+
+
+/* FINAL READABILITY OVERRIDE — prevent white/pale surfaces behind white text.
+   Page-specific legacy styles are intentionally neutralised below. */
+html,body{
+  background:#081329 !important;
+  background-color:#081329 !important;
+  color:#FFFFFF !important;
+  color-scheme:dark !important;
+}
+body *:not(img):not(video):not(canvas):not(svg):not(path):not(circle):not(line):not(rect):not(polyline):not(polygon){
+  color:#FFFFFF !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  text-shadow:none !important;
+}
+body :where(
+  header,nav,main,section,article,aside,footer,form,fieldset,
+  details,summary,dialog,table,thead,tbody,tfoot,tr,th,td,
+  .card,.panel,.box,.tile,.metric,.step,.notice-card,.lesson-card,
+  .workspace-card,.feature-card,.info-card,.tool-card,.daily-panel,
+  .day-card,.tutor-section,.lab,.lesson-step,.classroom-chat,
+  .classroom-messages,.quiz-area,.learning-search,.resume-card,
+  .curriculum-command article,.assessment-question,.classroom-workspace,
+  .flow-form,.flow-feedback-card,.flow-score-grid,.flow-lock,.flow-success,
+  .feature-band,.mission-card,.help-panel,.editor,.preview,.tabs,
+  .preview-head,.lab-progress,.code-chat,.code-chat-messages,
+  .code-chat-msg,.output,.search,.project,.warning,.notice,.status,
+  .certificate,.stat,.lesson,.toolbar,.lab-toolbar,.lab-tabs,
+  .lab-task,.teacher-note,.ready-panel,.chat-context,.classroom-message,
+  .lesson-visual,.teacher-question,.chat-heading,.chat-msg,.chat-box,
+  .chat-messages,.chat-online,.lesson-example,.quiz-feedback,
+  .search-result,.pathway-step,.tutor-intro,.lab-hint,.lab-feedback
+){
+  background:#142544 !important;
+  background-color:#142544 !important;
+  background-image:none !important;
+  color:#FFFFFF !important;
+  border-color:#49658E !important;
+}
+body :where(button,.btn,.action,[role="button"],input[type="submit"],
+  input[type="button"],.tab,.tab-button,.nav-link,.chip,.badge,.pill,
+  .toolbar button,.tabs button,.lab-tabs button,.lesson-nav button,
+  .quiz-options button,.chat-suggestions button,.tutor-prompts button){
+  background:#203B63 !important;
+  background-color:#203B63 !important;
+  color:#FFFFFF !important;
+  border:1px solid #53DFFF !important;
+  opacity:1 !important;
+}
+body :where(button.primary,.btn-primary,.action-primary,.cta,
+  a.primary,[data-variant="primary"],input[type="submit"]){
+  background:#FFB020 !important;
+  background-color:#FFB020 !important;
+  color:#101C3A !important;
+  border:1px solid #FFB020 !important;
+  font-weight:800 !important;
+}
+body :where(input,textarea,select,option){
+  background:#10203D !important;
+  background-color:#10203D !important;
+  color:#FFFFFF !important;
+  border:1px solid #7794BC !important;
+  opacity:1 !important;
+}
+body :where(input,textarea,select)::placeholder{
+  color:#DCEBFF !important;opacity:1 !important;
+}
+body :where(a,a:visited){color:#55DFFF !important;text-decoration:underline}
+body :where(a:hover){color:#FFFFFF !important}
+body :where(p,li,label,td,th,dd,dt,span,strong,em,small,small *,label *){
+  color:#FFFFFF !important;
+}
+body :where(small,.muted,.eyebrow,.hint,.caption,.help-text,.subtle,.secondary-text){
+  color:#DCEBFF !important;
+}
+body :where(:disabled,[aria-disabled="true"]){
+  color:#DCEBFF !important;opacity:1 !important;
+}
+#tca-access-root,#tca-access-root *{
+  color:#FFFFFF !important;
+}
+#tca-access-root .tca-shell,
+#tca-account-chip{
+  background:#142544 !important;
+  background-color:#142544 !important;
+}
+#tca-access-root input,#tca-access-root select,#tca-access-root textarea{
+  background:#10203D !important;background-color:#10203D !important;
+}
+#tca-access-root .tca-btn.primary,
+#tca-access-root .tca-btn-primary,
+#tca-access-root button[type="submit"]{
+  background:#FFB020 !important;background-color:#FFB020 !important;color:#101C3A !important;
+}

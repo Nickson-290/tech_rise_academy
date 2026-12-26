@@ -20,12 +20,12 @@ Last reviewed: 2026-12-27
 
 ## Email delivery
 
-The repository contains the SMTP setup guide and branded templates. Public email delivery is not production-ready until a sending domain is owned and verified, SPF/DKIM (and preferably DMARC) are published, a transactional SMTP provider is configured in Supabase Auth, redirect URLs are allowlisted, and delivery is tested to multiple mailbox providers. The shared Supabase sender is rate-limited. Do not promise instant or unlimited email. Do not put SMTP passwords in GitHub source or frontend environment variables.
+The repository contains the SMTP setup guide and branded templates. Public email delivery is not production-ready until a sending domain is owned and verified, SPF/DKIM (and preferably DMARC) are published, a transactional SMTP provider is configured in Supabase Auth, redirect URLs are allowlisted, and delivery is tested to multiple mailbox providers. The shared Supabase sender is rate-limited. See `EMAIL-DELIVERY.md`. Custom SMTP is not configured until a verified sender domain and provider credentials are supplied. Do not promise instant or unlimited email. Do not put SMTP passwords in GitHub source or frontend environment variables.
 
 ## Monitoring and incident response
 
 - The scheduled GitHub Actions workflow checks the public homepage and Worker health endpoint every six hours. A failed run is an availability signal, not full synthetic monitoring.
-- Every app page loads `tca-runtime.js`, which keeps a short, redacted in-memory browser diagnostic buffer and records basic navigation timings. It does not transmit learner data or errors to an external vendor; centralized external error reporting still requires an approved provider and endpoint.
+- Every app page loads `tca-runtime.js`, which keeps a short, redacted in-memory browser diagnostic buffer and records basic navigation timings. Optional Sentry error reporting is wired but remains disabled until a Browser JavaScript DSN is added to `tca-config.js`. The integration disables default PII, strips URLs' query strings, removes request bodies, users, breadcrumbs and extra/context data, and does not enable session replay.
 - Review Supabase Auth, Postgres, Storage and Edge Function logs after a report of login, progress or assessment failure.
 - Record the UTC time, affected route, browser, request/trace identifier and a redacted error. Never collect passwords, access tokens, full email contents or student submissions in public issue reports.
 - For suspected key exposure: rotate the affected provider key, update the encrypted secret, redeploy, verify health, and inspect recent usage. Never paste keys into chat or issue comments.
@@ -34,9 +34,9 @@ The repository contains the SMTP setup guide and branded templates. Public email
 ## Backups and recovery
 
 - GitHub provides source history; tag every production release and retain workflow artifacts.
-- Supabase backup/point-in-time recovery availability depends on the project's plan. The current project is on the Free plan; do not assume managed point-in-time recovery is enabled.
-- Before schema changes, export schema and data using Supabase's supported backup/export process from an authorised operator environment. Store encrypted backups outside the public repository.
-- At least monthly, restore a backup into a separate test project and verify core tables, RLS policies, Storage objects and Edge Functions. A backup that has never been restored is not a proven recovery plan.
+- Supabase backup/point-in-time recovery availability depends on the project's plan. The current organization is on the Free plan; managed daily backups and PITR are not included. See `BACKUP-RESTORE.md` for the encrypted GitHub Actions logical backup and staging restore workflow.
+- The scheduled encrypted backup workflow requires repository secrets `SUPABASE_DB_URL` and `BACKUP_ENCRYPTION_PASSPHRASE`. It retains encrypted artifacts for 90 days. Since the repository is public, never upload unencrypted dumps.
+- A manual staging restore drill additionally requires `TCA_STAGING_DB_URL` and `TCA_STAGING_PROJECT_REF`. The restore workflow blocks the production project ref. A successful database restore still does not restore Auth users, Storage object bytes, Auth settings, Edge Functions or Worker secrets. A backup that has never been restored is not a proven recovery plan.
 - Do not store learner evidence photos or database dumps in public GitHub artifacts.
 
 ## Capacity and performance
@@ -50,5 +50,13 @@ The repository contains the SMTP setup guide and branded templates. Public email
 
 - Configure verified custom SMTP in Supabase Auth.
 - Add repository Actions secrets `TCA_E2E_EMAIL` and `TCA_E2E_PASSWORD` for a dedicated, non-personal test learner account. The account should already have completed onboarding and must contain no real learner data.
+- Add `SUPABASE_DB_URL` and `BACKUP_ENCRYPTION_PASSPHRASE` to enable encrypted daily database exports. Add `TCA_STAGING_DB_URL` and `TCA_STAGING_PROJECT_REF` before running a restore drill.
+- Create a Sentry Browser JavaScript project, then paste its public DSN into `tca-config.js` as `sentryDsn`. The DSN is public; do not put any Sentry auth token in the browser.
 - Enable MFA on GitHub, Supabase and Cloudflare accounts; use least-privilege tokens and review access periodically.
 - Configure and periodically test an encrypted backup destination and restore procedure.
+
+## Password breach protection
+
+- Supabase native leaked-password protection is a Pro-plan feature and remains unavailable on this Free organization. Do not claim the Supabase dashboard warning is cleared.
+- The app has a client-side Have I Been Pwned k-anonymity check: it hashes the candidate password locally and sends only the first five SHA-1 hash characters to the Pwned Passwords range endpoint. Password changes fail closed if the service is unavailable; existing sign-in is not blocked by a temporary third-party outage. The browser regression suite tests the privacy-preserving request and unavailable-service behavior.
+- To clear the native Supabase warning, the organization owner must upgrade to Pro and enable the native setting in Supabase Auth password settings. This has a recurring cost and must not be done without approval.

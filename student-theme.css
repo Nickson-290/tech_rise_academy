@@ -378,3 +378,81 @@ html,body{background-color:#8f2638 !important}
   color:#000000 !important;
   border-color:#87ceeb !important;
 }
+
+
+/* Restore a clean white-and-black theme across all TechRise Academy pages. */
+:root{
+  color-scheme:light;
+  --bg:#ffffff;
+  --ink:#000000;
+  --muted:#000000;
+  --card:#ffffff;
+  --line:#000000;
+  --soft:#ffffff;
+}
+html,body{
+  background:#ffffff !important;
+  background-image:none !important;
+  color:#000000 !important;
+}
+body{
+  background:#ffffff !important;
+  background-image:none !important;
+  color:#000000 !important;
+}
+body :where(*):not(pre):not(code):not(.CodeMirror):not(.monaco-editor):not(iframe){
+  color:#000000 !important;
+}
+:where(
+  .top,header,nav[aria-label],.card,.panel,.metric,.step,.notice-card,
+  .lesson-card,.workspace-card,.feature-card,.info-card,.tool-card,
+  .white-bar,.bg-white,.background-white,.white-background,
+  .daily-panel,.day-card,.tutor-section,.lab,.lesson-step,.classroom-chat,
+  .classroom-messages,.quiz-area,.learning-search,.resume-card,.mobile-quick,
+  .curriculum-command article,.assessment-question,.classroom-workspace,
+  .flow-form,.flow-feedback-card,.flow-score-grid,.flow-lock,.flow-success,
+  .feature-band,#about,.mission-card,.help-panel,.help-links a,
+  .editor,.preview,.tabs,.preview-head,.lab-roadmap div,.lab-progress,
+  .code-chat,.code-chat-messages,.code-chat-msg,.output,.search,
+  .faq details,.project,.warning,.notice,.status,.certificate,.stat,.lesson
+){
+  background:#ffffff !important;
+  background-image:none !important;
+  color:#000000 !important;
+  border-color:#000000 !important;
+}
+:where(
+  .top,header,nav[aria-label],.card,.panel,.metric,.step,.notice-card,
+  .lesson-card,.workspace-card,.feature-card,.info-card,.tool-card,
+  .white-bar,.bg-white,.background-white,.white-background,
+  .daily-panel,.day-card,.tutor-section,.lab,.lesson-step,.classroom-chat,
+  .classroom-messages,.quiz-area,.learning-search,.resume-card,.mobile-quick,
+  .curriculum-command article,.assessment-question,.classroom-workspace,
+  .flow-form,.flow-feedback-card,.flow-score-grid,.flow-lock,.flow-success,
+  .feature-band,#about,.mission-card,.help-panel,.help-links a,
+  .editor,.preview,.tabs,.preview-head,.lab-roadmap div,.lab-progress,
+  .code-chat,.code-chat-messages,.code-chat-msg,.output,.search,
+  .faq details,.project,.warning,.notice,.status,.certificate,.stat,.lesson
+) :where(h1,h2,h3,h4,h5,h6,p,span,div,strong,b,em,small,label,a,li,legend,summary){
+  color:#000000 !important;
+}
+a,a:hover,nav a,.top a{color:#000000 !important}
+button,.btn,.action,[role="button"],input[type="submit"],
+.tab,.tab-button,.nav-link,.chip,.badge{
+  background:#ffffff !important;
+  color:#000000 !important;
+  border:1px solid #000000 !important;
+}
+button *, .btn *, .action *, [role="button"] *{color:#000000 !important}
+input:not([type="checkbox"]):not([type="radio"]),textarea,select,
+input[type="search"],.search input,.search-bar input,.search-box input,
+.chat-input,.message-input,.chat-composer,.message-composer,
+.chat-box input,.chat-box textarea,.chat-panel input,.chat-panel textarea{
+  background:#ffffff !important;
+  color:#000000 !important;
+  border:1px solid #000000 !important;
+}
+input::placeholder,textarea::placeholder{color:#000000 !important;opacity:.7}
+.home-greeting{background:#ffffff !important;color:#000000 !important;border-color:#000000 !important}
+.home-greeting *{color:#000000 !important}
+:focus-visible{outline:2px solid #000000 !important;outline-offset:3px}

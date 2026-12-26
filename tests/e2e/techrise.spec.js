@@ -108,7 +108,7 @@ test("password breach checker uses k-anonymity and rejects compromised passwords
   const requestedUrls = [];
   await page.route("https://api.pwnedpasswords.com/range/**", async route => {
     requestedUrls.push(route.request().url());
-    await route.fulfill({ status: 200, contentType: "text/plain", body: `${suffix}:3\\n` });
+    await route.fulfill({ status: 200, contentType: "text/plain", body: `${suffix}:3\n` });
   });
   await page.goto("/");
   await expect.poll(() => page.evaluate(() => Boolean(window.TCAPasswordSecurity))).toBe(true);

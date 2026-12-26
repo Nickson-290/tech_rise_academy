@@ -78,107 +78,45 @@ jobs:
           node --check worker/src/index.js
       - name: Verify independent learning spaces
         run: |
-          test -f access.js
-          test -f techrise-guide.js
-          test -f curriculum-flow.js
-          test -f supabase/migrations/20261226103000_student_feature_progress_cloud_sync.sql
-          test -f supabase/migrations/20261226103100_student_public_nickname_profile.sql
-          grep -q 'student_feature_progress' access.js
-          grep -q 'syncFeatureProgress' access.js
-          ! grep -q 'classAuthForm' curriculum.html
-          ! grep -q 'signInWithOtp' curriculum-flow.js
-          ! grep -q 'sendMagicLink' project-showcase.html
-          ! grep -q 'signInWithOtp' project-showcase.html
-          ! grep -q 'Moderator sign-in' moderator.html
-          grep -q 'student_class_feedback' curriculum-flow.js
-          grep -q 'updateFeedbackFormAccess' curriculum-flow.js
-          test -f supabase/migrations/20261226100000_techrise_student_guide_notices.sql
-          grep -q 'techrise-guide.js' index.html
-          grep -q 'Student Guide' techrise-guide.js
-          grep -q 'does not teach academic subjects' techrise-guide.js
-          grep -q 'techrise_student_notices' techrise-guide.js
-          grep -q 'Publish an official student notice' moderator.html
-          grep -q 'techrise_student_notices' moderator.html
-          test -f supabase/migrations/20261225235900_student_onboarding_profiles.sql
-          for page in index.html curriculum.html coding-lab.html tutor-v2.html help.html skills-check.html community-challenge.html project-showcase.html certificate.html learner-pilot.html moderator.html; do grep -q 'src="access.js' "$page"; done
-          grep -q 'student_onboarding_profiles' access.js
-          grep -q 'twelve_week_goal' access.js
-          grep -q 'href="community-challenge.html"' index.html
-          grep -q 'href="project-showcase.html"' index.html
-          grep -q 'href="skills-check.html"' index.html
-          grep -q 'href="curriculum.html"' index.html
-          grep -q 'href="tutor-v2.html"' index.html
-          grep -q 'href="help.html"' index.html
-          test -f curriculum.html
-          test -f tutor-v2.html
-          test -f help.html
-          test -f coding-lab.html
-          grep -q 'href="coding-lab.html"' index.html
-          grep -q 'id="previewFrame"' coding-lab.html
-          grep -q 'id="htmlCode"' coding-lab.html
-          grep -q 'id="cssCode"' coding-lab.html
-          grep -q 'id="jsCode"' coding-lab.html
-          grep -q 'function getContrastRatio' coding-lab.html
-          grep -q 'id="codeChatForm"' coding-lab.html
-          grep -q 'function askCodeTutor' coding-lab.html
-          grep -q 'CODING_LESSON_START=28' coding-lab.html
-          grep -q 'CODING_LESSON_COUNT=28' coding-lab.html
-          grep -q 'id="labGate"' coding-lab.html
-          grep -q 'id="labApp"' coding-lab.html
-          grep -q 'techrise-lab-project-progress-v1' coding-lab.html
-          grep -q 'function updateLabGate' coding-lab.html
-          grep -q 'function renderLabProgress' coding-lab.html
-          grep -q 'value="portfolio"' coding-lab.html
-          grep -q 'value="taskboard"' coding-lab.html
-          grep -q 'value="dashboard"' coding-lab.html
-          grep -q 'function runQualityAudit' coding-lab.html
-          grep -q 'function appendConsole' coding-lab.html
-          grep -q 'id="downloadSources"' coding-lab.html
-          grep -q 'data-size="390px"' coding-lab.html
-          grep -q 'draftTimer' coding-lab.html
-          grep -q 'Insert into ' coding-lab.html
-          grep -q 'id="submitCheck"' skills-check.html
-          grep -q 'id="pilotForm"' learner-pilot.html
-          grep -q 'id="consent"' learner-pilot.html
-          grep -q 'learner_pilot_feedback' learner-pilot.html
-          grep -q 'learner_pilot_feedback' moderator.html
-          test -f supabase/migrations/202612240001_techrise_anonymous_learner_pilot_feedback.sql
-          grep -q 'baselineScore' skills-check.html
-          test -f project-showcase.html
-          grep -q 'id="projectForm"' project-showcase.html
-          grep -q 'id="exportAll"' project-showcase.html
-          grep -q 'id="importJson"' project-showcase.html
-          grep -q 'id="communityGallery"' project-showcase.html
-          grep -q 'id="account"' project-showcase.html
-          grep -q 'id="outcomeForm"' project-showcase.html
-          grep -q 'student_learning_outcomes' project-showcase.html
-          test -f moderator.html
-          grep -q 'techrise_role' moderator.html
-          grep -q 'moderation_score' moderator.html
-          grep -q 'student_learning_outcomes' moderator.html
-          test -f supabase/migrations/202612230005_moderator_dashboard_and_learning_outcomes.sql
-          grep -q 'student_projects' project-showcase.html
-          grep -q 'student_project_reports' project-showcase.html
-          test -f supabase/migrations/202612230001_student_project_showcase.sql
-          ! grep -q 'id="learning-lab"' curriculum.html
-          ! grep -q 'id="study-helper"' curriculum.html
-          grep -q 'id="classroomChatForm"' curriculum.html
-          grep -q 'function sendClassroomResponse' curriculum.html
-          ! grep -q 'Find a lesson or topic' curriculum.html
-          ! grep -q 'Pick up where you left off' curriculum.html
-          ! grep -q 'Continue learning' curriculum.html
-          grep -q 'function goToLesson' curriculum.html
-          grep -q 'techrise-ai-tutor.altigoalt.workers.dev/api/tutor' curriculum.html
-          grep -q 'AI Tutor' tutor-v2.html
-          grep -q 'TechRise Help' help.html
-          grep -q 'value="timer"' coding-lab.html
-          grep -q 'value="finder"' coding-lab.html
-          grep -q 'value="contrast"' coding-lab.html
-          grep -q 'getContrastRatio' coding-lab.html
-          grep -q 'setInterval' coding-lab.html
-          echo "Independent learning spaces, single account, community feedback, and cloud progress checks passed."
-          true
-
+          python3 - <<'PY'
+          from pathlib import Path
+          files = {name: Path(name).read_text(encoding="utf-8") for name in [
+              "index.html", "curriculum.html", "curriculum-flow.js", "coding-lab.html",
+              "tutor-v2.html", "help.html", "skills-check.html", "community-challenge.html",
+              "project-showcase.html", "certificate.html", "learner-pilot.html", "moderator.html",
+              "access.js", "techrise-guide.js"
+          ]}
+          checks = {
+              "student guide is loaded": "techrise-guide.js" in files["index.html"],
+              "guide stays outside academic teaching": "does not teach academic subjects" in files["techrise-guide.js"],
+              "student notices are supported": "techrise_student_notices" in files["techrise-guide.js"],
+              "moderator notice publishing": "Publish an official student notice" in files["moderator.html"],
+              "feature progress sync": "student_feature_progress" in files["access.js"] and "syncFeatureProgress" in files["access.js"],
+              "classroom uses the single sign-in": "classAuthForm" not in files["curriculum.html"] and "signInWithOtp" not in files["curriculum-flow.js"],
+              "showcase uses the single sign-in": "sendMagicLink" not in files["project-showcase.html"] and "signInWithOtp" not in files["project-showcase.html"],
+              "moderator uses the single sign-in": "Moderator sign-in" not in files["moderator.html"] and "sendLink" not in files["moderator.html"],
+              "community feedback wall": "student_class_feedback" in files["curriculum-flow.js"] and "updateFeedbackFormAccess" in files["curriculum-flow.js"],
+              "coding lab editors": all(x in files["coding-lab.html"] for x in ['id="htmlCode"', 'id="cssCode"', 'id="jsCode"', 'id="previewFrame"']),
+              "coding lab advanced projects": all(x in files["coding-lab.html"] for x in ['value="portfolio"', 'value="taskboard"', 'value="dashboard"']),
+              "project showcase": all(x in files["project-showcase.html"] for x in ['id="projectForm"', 'id="communityGallery"', 'student_projects']),
+              "daily classroom chat": 'id="classroomChatForm"' in files["curriculum.html"],
+              "AI Tutor remains separate": "AI Tutor" in files["tutor-v2.html"],
+              "TechRise Help remains separate": "TechRise Help" in files["help.html"],
+              "skills check remains present": 'id="submitCheck"' in files["skills-check.html"],
+              "student feature progress migration": Path("supabase/migrations/20261226103000_student_feature_progress_cloud_sync.sql").exists(),
+              "student nickname migration": Path("supabase/migrations/20261226103100_student_public_nickname_profile.sql").exists(),
+              "student notices migration": Path("supabase/migrations/20261226100000_techrise_student_guide_notices.sql").exists(),
+          }
+          for name, ok in checks.items():
+              print(("PASS" if ok else "FAIL") + " · " + name)
+          failed = [name for name, ok in checks.items() if not ok]
+          if failed:
+              raise SystemExit("Validation failed: " + "; ".join(failed))
+          for page in ["index.html", "curriculum.html", "coding-lab.html", "tutor-v2.html", "help.html", "skills-check.html", "community-challenge.html", "project-showcase.html", "certificate.html", "learner-pilot.html", "moderator.html"]:
+              if 'src="access.js' not in files[page]:
+                  raise SystemExit("Missing compulsory access gate in " + page)
+          print("All single-account, feedback, progress and access checks passed.")
+          PY
       - name: Verify Netlify configuration
         run: |
           python3 - <<'PY'

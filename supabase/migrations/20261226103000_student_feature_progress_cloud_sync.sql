@@ -1,7 +1,7 @@
 -- Private, per-learner cloud progress for features outside the daily classroom.
 create table if not exists public.student_feature_progress (
   user_id uuid not null references auth.users(id) on delete cascade,
-  feature_key text not null check (feature_key in ('coding-lab-projects','skills-check','community-challenge','ai-tutor-progress')),
+  feature_key text not null check (feature_key in ('coding-lab-projects','skills-check','community-challenge')),
   payload jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now(),
   primary key (user_id, feature_key),

@@ -21,10 +21,10 @@
  <div class="eyebrow">Your achievement</div><h1>TechRise completion certificate</h1>
  <p>Complete all 84 daily sessions in the 12-week learning path to unlock your printable certificate.</p>
  <div><b id="count">Checking your progress…</b><div class="progress" role="progressbar" aria-label="Course completion" aria-valuemin="0" aria-valuemax="84" aria-valuenow="0"><div id="bar"></div></div></div>
- <div class="status" id="status" role="status">Reading progress saved in this browser.</div>
+ <div class="status" id="status" role="status">Reading your TechRise account progress.</div>
  <div class="field"><label for="learnerName"><b>Name to print on your certificate</b></label><input id="learnerName" maxlength="80" autocomplete="name" placeholder="Enter your name" disabled></div>
  <div class="actions"><button class="btn" id="generate" type="button" disabled>Generate certificate</button><button class="btn alt" id="refresh" type="button">Refresh progress</button></div>
- <p class="fine">Important: this version reads the 84-session completion record stored in this browser. It is a self-generated learning certificate, not an independently verified credential, formal examination result or accredited qualification. Clearing browser data or changing devices may remove the progress record.</p>
+ <p class="fine">Important: this version reads the 84-session completion record saved privately to your TechRise account. It is a self-generated learning certificate, not an independently verified credential, formal examination result or accredited qualification. Your progress is linked to your TechRise account and can be retrieved when you sign in again.</p>
 </section>
 <section class="certificate" id="certificate" aria-label="Printable TechRise Academy certificate">
  <div class="cert-brand">TECHRISE ACADEMY</div><div class="cert-kicker">CERTIFICATE OF COMPLETION</div>
@@ -33,7 +33,7 @@
  <div class="cert-course">TechRise Academy · 12-Week Digital Skills Programme</div>
  <p class="cert-copy">and demonstrating commitment to learning, practising and building foundational digital skills.</p>
  <div class="cert-meta"><span>Completion date<br><b id="certDate"></b></span><span>Programme<br><b>84 learning sessions</b></span></div>
- <p class="cert-note">Learning record generated from progress saved in the learner's browser. This certificate is not independently verified and does not represent an accredited qualification.</p>
+ <p class="cert-note">Learning record generated from progress saved privately to the learner's TechRise account. This certificate is not independently verified and does not represent an accredited qualification.</p>
 </section>
 </div>
 <script>
@@ -45,7 +45,7 @@ function readProgress(){
  catch(e){statusEl.textContent="The saved progress record could not be read. Please return to the course and try again.";return;}
  const count=completed.length;countEl.textContent=count+" of "+total+" sessions completed";bar.style.width=(count/total*100)+"%";bar.parentElement.setAttribute("aria-valuenow",String(count));
  const eligible=count===total;nameInput.disabled=!eligible;generate.disabled=!eligible;
- statusEl.textContent=eligible?"Congratulations! All 84 sessions are marked complete on this browser. Enter your name to generate your certificate.":"Complete "+(total-count)+" more session"+(total-count===1?"":"s")+" to unlock the certificate. Your progress is stored in this browser.";
+ statusEl.textContent=eligible?"Congratulations! All 84 sessions are marked complete in your TechRise account. Enter your name to generate your certificate.":"Complete "+(total-count)+" more session"+(total-count===1?"":"s")+" to unlock the certificate. Your progress is saved privately to your TechRise account.";
 }
 generate.addEventListener("click",()=>{
  const name=nameInput.value.trim();if(name.length<2){statusEl.textContent="Please enter the name you want printed on the certificate.";nameInput.focus();return;}

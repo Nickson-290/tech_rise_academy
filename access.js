@@ -182,12 +182,13 @@
     const remote={};(data||[]).forEach(row=>{remote[row.feature_key]=row.payload&&typeof row.payload==="object"&&!Array.isArray(row.payload)?row.payload:{};});
     progressUserId=activeUser.id;
     const features=["coding-lab-projects","skills-check","community-challenge"];
+    let remoteChanged=false;
     progressCache={};
     for(const feature of features){
       if(Object.prototype.hasOwnProperty.call(remote,feature)){
         progressCache[feature]={...remote[feature]};
-        Object.entries(remote[feature]).forEach(([key,value])=>{if(featureForKey(key)===feature&&typeof value==="string"&&localStorage.getItem(key)!==value){localStorage.setItem(key,value);}});
-        for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&featureForKey(key)===feature&&!Object.prototype.hasOwnProperty.call(remote[feature],key))localStorage.removeItem(key);}
+        Object.entries(remote[feature]).forEach(([key,value])=>{if(featureForKey(key)===feature&&typeof value==="string"&&localStorage.getItem(key)!==value){remoteChanged=true;localStorage.setItem(key,value);}});
+        for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&featureForKey(key)===feature&&!Object.prototype.hasOwnProperty.call(remote[feature],key)){remoteChanged=true;localStorage.removeItem(key);}}
       } else {
         progressCache[feature]=localFeaturePayload(feature);
         if(Object.keys(progressCache[feature]).length) await persistFeature(feature);
@@ -196,8 +197,7 @@
     progressUserId=activeUser.id;
     installProgressSync();
     const reloadKey="tca-progress-hydrated-"+activeUser.id;
-    const differs=features.some(feature=>Object.prototype.hasOwnProperty.call(remote,feature)&&Object.entries(remote[feature]).some(([key,value])=>featureForKey(key)===feature&&localStorage.getItem(key)!==value));
-    if(differs&&sessionStorage.getItem(reloadKey)!=="yes"){sessionStorage.setItem(reloadKey,"yes");window.location.reload();}
+    if(remoteChanged&&sessionStorage.getItem(reloadKey)!=="yes"){sessionStorage.setItem(reloadKey,"yes");window.location.reload();}
   }
   function closeGate(name,email) {
     const greeting=document.getElementById("home-greeting");

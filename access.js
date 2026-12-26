@@ -243,6 +243,20 @@
     }
     chip.querySelector("#tca-account-label").textContent=(name||email||"TechRise learner")+" · Signed in";
   }
+  async function isPwnedPassword(password) {
+    if (!window.crypto?.subtle) throw new Error("This browser cannot run the secure password check. Please use an updated browser.");
+    const digest = await window.crypto.subtle.digest("SHA-1", new TextEncoder().encode(password));
+    const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+    const prefix = hash.slice(0, 5), suffix = hash.slice(5);
+    const response = await fetch("https://api.pwnedpasswords.com/range/" + prefix, {
+      headers: { "Add-Padding": "true" }, cache: "no-store", referrerPolicy: "no-referrer"
+    });
+    if (!response.ok) throw new Error("The password safety service is temporarily unavailable. Please try again.");
+    return (await response.text()).split(/\\r?\\n/).some(row => {
+      const parts = row.trim().split(":");
+      return parts[0]?.toUpperCase() === suffix && Number(parts[1]) > 0;
+    });
+  }
   function renderPasswordEditor(title,message) {
     const node=ensureRoot();
     node.innerHTML=`<section class="tca-shell"><div class="tca-brand">TECH<span>RISE</span> ACADEMY</div><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p><form id="tca-password-update"><label for="tca-new-password">New password</label><input id="tca-new-password" type="password" minlength="8" autocomplete="new-password" required><label for="tca-confirm-password">Confirm new password</label><input id="tca-confirm-password" type="password" minlength="8" autocomplete="new-password" required><button class="tca-btn" type="submit">Save password</button></form><div class="tca-status" id="tca-password-status" hidden></div></section>`;
@@ -252,9 +266,9 @@
       const confirm=node.querySelector("#tca-confirm-password").value;
       const status=node.querySelector("#tca-password-status"),button=event.currentTarget.querySelector("button");
       if(password.length<8||password!==confirm){status.hidden=false;status.className="tca-status tca-error";status.textContent="Passwords must match and contain at least 8 characters.";return;}
-      busy=true;button.disabled=true;button.textContent="Saving…";status.hidden=false;status.className="tca-status";status.textContent="Updating your password securely…";
+      busy=true;button.disabled=true;button.textContent="Checking password…";status.hidden=false;status.className="tca-status";status.textContent="Checking this password against known breach data. Your password itself is never sent…";
       try{
-        const {error}=await db.auth.updateUser({password});
+        const compromised=await isPwnedPassword(password);\n        if(compromised){busy=false;button.disabled=false;button.textContent="Save password";status.className="tca-status tca-error";status.textContent="Do not use this password. It has appeared in known data breaches. Choose a different, unique password.";return;}\n        button.textContent="Saving…";status.textContent="Password check passed. Updating your password securely…";\n        const {error}=await db.auth.updateUser({password});
         busy=false;button.disabled=false;button.textContent="Save password";
         if(error){status.className="tca-status tca-error";status.textContent="Could not update password: "+error.message;return;}
         status.textContent="Password saved. You can now use email and password to sign in.";

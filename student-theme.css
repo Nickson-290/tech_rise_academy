@@ -1,0 +1,57 @@
+/* TechRise Academy — student-first visual refresh */
+:root{
+  --bg:#eef5ff;
+  --ink:#172554;
+  --muted:#52627f;
+  --navy:#172554;
+  --purple:#5b4bdb;
+  --gold:#ffb547;
+  --card:#ffffff;
+  --line:#dbe6f5;
+  --soft:#e8edff;
+  color-scheme:light;
+}
+html{background:#eef5ff}
+body{
+  background:
+    radial-gradient(ellipse at 8% 4%,rgba(85,190,255,.22),transparent 34%),
+    radial-gradient(ellipse at 92% 8%,rgba(160,126,255,.22),transparent 32%),
+    radial-gradient(ellipse at 78% 72%,rgba(255,190,112,.13),transparent 28%),
+    linear-gradient(145deg,#f4f8ff 0%,#eef3ff 48%,#f8f5ff 100%) !important;
+  background-attachment:fixed !important;
+  color:var(--ink);
+}
+.top{
+  background:rgba(247,250,255,.82);
+  border-color:var(--line);
+  backdrop-filter:blur(16px);
+}
+nav a:hover,.top a:hover{color:var(--purple)}
+.card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card{
+  border-color:var(--line);
+}
+.card,.panel{
+  box-shadow:0 14px 38px rgba(36,58,112,.075);
+}
+.home-greeting{
+  background:linear-gradient(110deg,#fff 0%,#f0edff 100%);
+  border-color:#dcd6ff;
+  color:#5141c8;
+}
+button,.btn,.action,[role="button"]{
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+}
+button:hover,.btn:hover,.action:hover,[role="button"]:hover{
+  filter:saturate(1.08);
+}
+:focus-visible{outline-color:#5b4bdb}
+input,textarea,select{
+  border-color:#ccd9ee;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:#7466e8;
+  box-shadow:0 0 0 3px rgba(91,75,219,.12);
+}
+@media(prefers-reduced-motion:reduce){
+  button,.btn,.action,[role="button"]{transition:none}
+}

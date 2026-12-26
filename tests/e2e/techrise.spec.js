@@ -23,8 +23,9 @@ for (const [path, label] of pages) {
     await expect(page.locator("html")).toHaveAttribute("lang", /.+/);
     await expect(page.locator('meta[name="viewport"]')).toHaveCount(1);
     await expect(page.locator('link[href*="ux-hardening.css"]')).toHaveCount(1);
+    await expect(page.locator('script[src*="tca-config.js"]')).toHaveCount(1);
     await expect(page.locator('script[src*="tca-runtime.js"]')).toHaveCount(1);
-    await expect.poll(() => page.evaluate(() => Boolean(window.TCARuntime))).toBe(true);
+    await expect.poll(() => page.evaluate(() => Boolean(window.TCA_CONFIG && window.TCARuntime))).toBe(true);
     const navigation = await page.evaluate(() => window.TCARuntime.navigationMetrics());
     expect(navigation && navigation.domReadyMs).toBeGreaterThan(0);
     console.log(`[page-performance] ${path} ${JSON.stringify(navigation)}`);

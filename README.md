@@ -201,3 +201,5 @@ The interactive Coding Lab has its own page at `coding-lab.html`, linked directl
 - [Production operations runbook](OPERATIONS.md)
 
 - [Browser error reporting setup](SENTRY-SETUP.md)
+
+- [Dedicated browser-test learner setup](E2E-TEST-ACCOUNT.md)

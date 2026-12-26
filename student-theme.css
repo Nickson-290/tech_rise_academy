@@ -78,43 +78,55 @@ iframe[title*="preview"],iframe[title*="Preview"]{
 }
 
 
-/* Blue search and chat bars across every learning space. */
-input[type="search"],
-input[placeholder*="search" i],
-input[aria-label*="search" i],
-.search input,
-.search-bar input,
-.search-box input,
-#search,
-#site-search,
-textarea[placeholder*="chat" i],
-textarea[placeholder*="message" i],
-textarea[placeholder*="ask" i],
-textarea[aria-label*="chat" i],
-textarea[aria-label*="message" i],
-.chat-input,
-.message-input,
-.chat-composer,
-.message-composer,
-.chat-box input,
-.chat-box textarea,
-.chat-panel input,
-.chat-panel textarea,
-[class*="chat-input"],
-[class*="message-input"]{
-  background:#0866d6 !important;
-  color:#ffffff !important;
-  border:1px solid #48a0ff !important;
-  box-shadow:0 0 0 2px rgba(8,102,214,.18) !important;
+/* Updated TechRise palette: burgundy background, sky-blue surfaces and black text. */
+:root{
+  --ink:#000000;
+  --muted:#000000;
+  --navy:#87ceeb;
+  --purple:#87ceeb;
+  --gold:#87ceeb;
+  --line:rgba(135,206,235,.95);
 }
-input[type="search"]::placeholder,
-input[placeholder*="search" i]::placeholder,
-textarea[placeholder*="chat" i]::placeholder,
-textarea[placeholder*="message" i]::placeholder,
-textarea[placeholder*="ask" i]::placeholder,
-.chat-input::placeholder,
-.message-input::placeholder,
-.chat-composer::placeholder{
-  color:#eaf4ff !important;
-  opacity:1;
+html,body,
+body :where(*):not(pre):not(code):not(.CodeMirror):not(.monaco-editor):not(iframe){
+  color:#000000 !important;
 }
+body :where(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,legend,summary,dt,dd,figcaption),
+a,a:hover,nav a,.top a{
+  color:#000000 !important;
+}
+/* Replace former white visual treatments with sky blue while retaining burgundy page backgrounds. */
+.card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,
+.feature-card,.info-card,.tool-card,.home-greeting{
+  border-color:#87ceeb !important;
+}
+button,.btn,.action,[role="button"],input[type="submit"],
+.tab,.tab-button,.nav-link,.chip,.badge{
+  background-color:#87ceeb !important;
+  color:#000000 !important;
+  border-color:#87ceeb !important;
+}
+button *, .btn *, .action *, [role="button"] *{color:#000000 !important}
+:focus-visible{outline:2px solid #87ceeb !important;outline-offset:3px}
+input:not([type="checkbox"]):not([type="radio"]),textarea,select,
+input[type="search"],.search input,.search-bar input,.search-box input,
+.chat-input,.message-input,.chat-composer,.message-composer,
+.chat-box input,.chat-box textarea,.chat-panel input,.chat-panel textarea{
+  background:#87ceeb !important;
+  color:#000000 !important;
+  border:1px solid #87ceeb !important;
+}
+input::placeholder,textarea::placeholder{color:#263238 !important;opacity:1}
+input:focus,textarea:focus,select:focus{
+  border-color:#87ceeb !important;
+  box-shadow:0 0 0 3px rgba(135,206,235,.35) !important;
+}
+/* Any remaining white UI fills, outlines or decorative accents become sky blue. */
+[style*="background-color: white" i],
+[style*="background: white" i],
+[style*="background-color:#fff" i],
+[style*="background:#fff" i]{
+  background:#87ceeb !important;
+  color:#000000 !important;
+}
+hr, .divider, .separator{border-color:#87ceeb !important}

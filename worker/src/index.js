@@ -42,6 +42,7 @@ export default {
     const isTutorRoute = path === "/api/tutor";
     const isAssessmentRoute = path === "/api/assessment";
     const isProjectReviewRoute = path === "/api/assess-project";
+    const isGradeRoute = path === "/api/grade";
     const isHealthRoute = path === "/api/health" || path === "/";
     if (origin && !isAllowedOrigin(origin)) {
       return new Response(JSON.stringify({ error: "This AI Tutor endpoint only accepts requests from the TechRise Academy website." }), {
@@ -51,7 +52,7 @@ export default {
     }
 
     if (request.method === "OPTIONS") {
-      if (!isTutorRoute && !isAssessmentRoute && !isProjectReviewRoute && !isHealthRoute) return respond({ error: "Not found." }, 404);
+      if (!isTutorRoute && !isAssessmentRoute && !isProjectReviewRoute && !isGradeRoute && !isHealthRoute) return respond({ error: "Not found." }, 404);
       return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
 
@@ -67,7 +68,7 @@ export default {
 
     if (request.method === "GET") return respond({ error: "Not found." }, 404);
 
-    const isProtectedApiPost = request.method === "POST" && (isTutorRoute || isAssessmentRoute || isProjectReviewRoute);
+    const isProtectedApiPost = request.method === "POST" && (isTutorRoute || isAssessmentRoute || isProjectReviewRoute || isGradeRoute);
     if (isProtectedApiPost) {
       if (!origin || !isAllowedOrigin(origin)) return respond({ error: "This service only accepts authenticated requests from TechRise Academy." }, 403);
       const authorization = request.headers.get("Authorization") || "";
@@ -87,13 +88,21 @@ export default {
         return respond({ error: "The account verification service is temporarily unavailable. Please try again." }, 503);
       }
       if (!learner?.id) return respond({ error: "Your sign-in session is invalid or expired. Sign in again." }, 401);
-      if (!env.USER_RATE_LIMITER) return respond({ error: "AI protection is not configured. Please contact TechRise support." }, 503);
-      try {
-        const delta = isProjectReviewRoute ? 5 : isAssessmentRoute ? 3 : 1;
-        const limit = await env.USER_RATE_LIMITER.limit({ key: learner.id, delta });
-        if (!limit.success) return respond({ error: "You are using the AI service too quickly. Please wait a minute and try again." }, 429);
-      } catch {
-        return respond({ error: "The AI protection service is temporarily unavailable. Please try again." }, 503);
+      if (!env.GLOBAL_GUARD) return respond({ error: "Global AI protection is not configured. Please contact TechRise support." }, 503);
+      if (!isGradeRoute) {
+        try {
+          const delta = isProjectReviewRoute ? 5 : isAssessmentRoute ? 3 : 1;
+          const guard = env.GLOBAL_GUARD.get(env.GLOBAL_GUARD.idFromName("techrise-global-budget-v1"));
+          const limited = await guard.fetch("https://guard/consume", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userId: learner.id, delta })
+          });
+          const limit = await limited.json();
+          if (!limited.ok) return respond({ error: limit.error || "AI usage is temporarily limited. Try again later." }, limited.status);
+        } catch {
+          return respond({ error: "The global AI protection service is temporarily unavailable. Please try again." }, 503);
+        }
       }
     }
 

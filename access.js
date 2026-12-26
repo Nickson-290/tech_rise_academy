@@ -252,7 +252,8 @@
       headers: { "Add-Padding": "true" }, cache: "no-store", referrerPolicy: "no-referrer"
     });
     if (!response.ok) throw new Error("The password safety service is temporarily unavailable. Please try again.");
-    return (await response.text()).split(/\r?\n/).some(row => {
+    return (await response.text()).split(/\r?
+/).some(row => {
       const parts = row.trim().split(":");
       return parts[0]?.toUpperCase() === suffix && Number(parts[1]) > 0;
     });
@@ -268,7 +269,10 @@
       if(password.length<8||password!==confirm){status.hidden=false;status.className="tca-status tca-error";status.textContent="Passwords must match and contain at least 8 characters.";return;}
       busy=true;button.disabled=true;button.textContent="Checking password…";status.hidden=false;status.className="tca-status";status.textContent="Checking this password against known breach data. Your password itself is never sent…";
       try{
-        const compromised=await isPwnedPassword(password);\n        if(compromised){busy=false;button.disabled=false;button.textContent="Save password";status.className="tca-status tca-error";status.textContent="Do not use this password. It has appeared in known data breaches. Choose a different, unique password.";return;}\n        button.textContent="Saving…";status.textContent="Password check passed. Updating your password securely…";\n        const {error}=await db.auth.updateUser({password});
+        const compromised=await isPwnedPassword(password);
+        if(compromised){busy=false;button.disabled=false;button.textContent="Save password";status.className="tca-status tca-error";status.textContent="Do not use this password. It has appeared in known data breaches. Choose a different, unique password.";return;}
+        button.textContent="Saving…";status.textContent="Password check passed. Updating your password securely…";
+        const {error}=await db.auth.updateUser({password});
         busy=false;button.disabled=false;button.textContent="Save password";
         if(error){status.className="tca-status tca-error";status.textContent="Could not update password: "+error.message;return;}
         status.textContent="Password saved. You can now use email and password to sign in.";

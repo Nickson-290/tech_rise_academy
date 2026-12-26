@@ -93,11 +93,18 @@
       busy=false;button.disabled=false;button.textContent="Email me a secure sign-in link";
       if(error){
         const message=String(error.message||"");
-        const limited=/rate.?limit|too many requests|email.*limit|over_email_send_rate_limit/i.test(message);
-        status.className="tca-status"+(limited?" tca-error":"");
-        if(limited){
+        const code=String(error.code||"");
+        const projectLimit=/over_email_send_rate_limit|email rate limit exceeded/i.test(code+" "+message);
+        const shortLimit=/rate.?limit|too many requests/i.test(code+" "+message);
+        status.className="tca-status"+(shortLimit?" tca-error":"");
+        if(projectLimit){
+          status.textContent="TechRise has reached its email provider's sending limit. Please wait while the email limit resets.";
+          startEmailCooldown(3600);
+        } else if(shortLimit){
           status.textContent="Too many sign-in emails were requested. Please wait before trying again.";
           startEmailCooldown(EMAIL_COOLDOWN_SECONDS);
+        } else if(/email_address_not_authorized/i.test(code+" "+message)){
+          status.textContent="This email provider currently only delivers to addresses authorised in the Supabase organisation. A custom SMTP email provider is needed for all learners.";
         } else {
           status.textContent=message+" If this email link mentions localhost, the sign-in redirect settings in Supabase Auth must also allow "+PRODUCTION_REDIRECT;
         }

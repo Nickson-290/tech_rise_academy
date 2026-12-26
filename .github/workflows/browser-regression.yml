@@ -23,6 +23,18 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Verify Playwright package
         run: npx playwright --version
+      - name: Check authenticated test account configuration
+        shell: bash
+        env:
+          TCA_E2E_EMAIL: ${{ secrets.TCA_E2E_EMAIL }}
+          TCA_E2E_PASSWORD: ${{ secrets.TCA_E2E_PASSWORD }}
+        run: |
+          if [[ -z "${TCA_E2E_EMAIL}" || -z "${TCA_E2E_PASSWORD}" ]]; then
+            echo "::warning::Authenticated learner journeys are skipped. Configure TCA_E2E_EMAIL and TCA_E2E_PASSWORD for a dedicated test learner."
+            echo "Authenticated learner journeys: skipped (test account secrets not configured)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Authenticated learner test credentials are configured." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Run desktop and mobile browser checks
         run: npm run test:e2e
         env:

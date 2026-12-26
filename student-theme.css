@@ -1,23 +1,24 @@
-/* TechRise Academy — strict white surfaces, black text, no red accents. */
+/* TechRise Academy — inverted monochrome: black surfaces, white text. */
 :root{
-  color-scheme:light;
-  --bg:#fff;
-  --ink:#000;
-  --muted:#000;
-  --navy:#fff;
-  --purple:#fff;
-  --gold:#fff;
-  --card:#fff;
-  --line:#000;
-  --soft:#fff;
+  color-scheme:dark;
+  --bg:#000;
+  --ink:#fff;
+  --muted:#fff;
+  --navy:#000;
+  --purple:#000;
+  --gold:#000;
+  --card:#000;
+  --line:#fff;
+  --soft:#000;
 }
 html,body{
-  background:#fff !important;
+  background:#000 !important;
+  background-color:#000 !important;
   background-image:none !important;
-  color:#000 !important;
+  color:#fff !important;
 }
-body,body *:not(img):not(video):not(canvas):not(svg):not(path){
-  color:#000 !important;
+body,body *:not(img):not(video):not(canvas){
+  color:#fff !important;
   box-shadow:none !important;
 }
 body :where(
@@ -36,56 +37,92 @@ body :where(
   .toolbar,.toolbar select,.toolbar button,.lab-toolbar,.lab-tabs,
   .lab-task,.teacher-note,.ready-panel,.chat-context,.classroom-message
 ){
-  background:#fff !important;
-  background-color:#fff !important;
+  background:#000 !important;
+  background-color:#000 !important;
   background-image:none !important;
-  color:#000 !important;
-  border-color:#000 !important;
+  color:#fff !important;
+  border-color:#fff !important;
 }
 body :where(button,.btn,.action,[role="button"],input[type="submit"],
   .tab,.tab-button,.nav-link,.chip,.badge,.pill,
   .toolbar button,.tabs button,.lab-tabs button,.lesson-nav button,
   .quiz-options button,.chat-suggestions button,.tutor-prompts button){
-  background:#fff !important;
-  background-color:#fff !important;
+  background:#000 !important;
+  background-color:#000 !important;
   background-image:none !important;
-  color:#000 !important;
-  border:1px solid #000 !important;
+  color:#fff !important;
+  border:1px solid #fff !important;
 }
-body :where(a,a:hover,a:visited,nav a,.top a){color:#000 !important}
+body :where(a,a:hover,a:visited,nav a,.top a){color:#fff !important}
 body :where(input,textarea,select){
-  background:#fff !important;
-  background-color:#fff !important;
-  color:#000 !important;
-  border:1px solid #000 !important;
+  background:#000 !important;
+  background-color:#000 !important;
+  color:#fff !important;
+  border:1px solid #fff !important;
 }
-body :where(input,textarea)::placeholder{color:#000 !important;opacity:.65}
-body :where(hr,.divider,.separator){border-color:#000 !important}
-body :where(svg){color:#000 !important}
-body :where(svg [stroke]:not([stroke="none"])){stroke:#000 !important}
-body :where(svg [fill]:not([fill="none"])){fill:#000 !important}
+body :where(input,textarea)::placeholder{color:#fff !important;opacity:.65}
+body :where(hr,.divider,.separator){border-color:#fff !important}
+body :where(svg){color:#fff !important}
+body :where(svg [stroke]:not([stroke="none"])){stroke:#fff !important}
+body :where(svg [fill]:not([fill="none"])){fill:#fff !important}
 body :where(button,.btn,.action,[role="button"],a,input,textarea,select):focus-visible{
-  outline:2px solid #000 !important;
+  outline:2px solid #fff !important;
   outline-offset:3px;
 }
-/* Keep photographic and video content intact; all surrounding interface stays white. */
+/* Apply the same black/white inversion to the sign-in and onboarding overlay. */
+#tca-access-root{
+  background:#000 !important;
+  background-color:#000 !important;
+  color:#fff !important;
+}
+#tca-access-root .tca-shell{
+  background:#000 !important;
+  color:#fff !important;
+  border:1px solid #fff !important;
+  box-shadow:none !important;
+}
+#tca-access-root .tca-brand,
+#tca-access-root .tca-brand span,
+#tca-access-root h1,
+#tca-access-root p,
+#tca-access-root label,
+#tca-access-root .tca-kicker,
+#tca-access-root .tca-privacy{
+  color:#fff !important;
+}
+#tca-access-root input,
+#tca-access-root select,
+#tca-access-root textarea{
+  background:#000 !important;
+  color:#fff !important;
+  border:1px solid #fff !important;
+}
+#tca-access-root input::placeholder,
+#tca-access-root textarea::placeholder{color:#fff !important;opacity:.65}
+#tca-access-root .tca-btn,
+#tca-access-root button{
+  background:#000 !important;
+  color:#fff !important;
+  border:1px solid #fff !important;
+}
+#tca-access-root .tca-choice,
+#tca-access-root .tca-status{
+  background:#000 !important;
+  color:#fff !important;
+  border:1px solid #fff !important;
+}
+#tca-access-root .tca-error{
+  background:#000 !important;
+  color:#fff !important;
+}
+#tca-account-chip,
+#tca-account-chip button{
+  background:#000 !important;
+  color:#fff !important;
+  border:1px solid #fff !important;
+  box-shadow:none !important;
+}
 img,video,canvas{background:transparent}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none !important;animation:none !important}
-}
-
-/* Blue information panels retain readable white text, while the rest of the interface stays monochrome. */
-body :where(
-  .blue-panel,.blue-card,.blue-box,.blue-banner,.info-blue,.notice-blue,
-  .callout-blue,.panel-blue,.card-blue,.tca-blue-panel,
-  [class*="blue-panel"],[class*="blue-card"],[class*="blue-box"],
-  [data-panel-tone="blue"],[data-theme="blue"]
-),
-body :where(
-  .blue-panel,.blue-card,.blue-box,.blue-banner,.info-blue,.notice-blue,
-  .callout-blue,.panel-blue,.card-blue,.tca-blue-panel,
-  [class*="blue-panel"],[class*="blue-card"],[class*="blue-box"],
-  [data-panel-tone="blue"],[data-theme="blue"]
-) * {
-  color:#fff !important;
 }

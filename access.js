@@ -186,7 +186,8 @@
     for(const feature of features){
       if(Object.prototype.hasOwnProperty.call(remote,feature)){
         progressCache[feature]={...remote[feature]};
-        Object.entries(remote[feature]).forEach(([key,value])=>{if(featureForKey(key)===feature&&typeof value==="string")localStorage.setItem(key,value);});
+        Object.entries(remote[feature]).forEach(([key,value])=>{if(featureForKey(key)===feature&&typeof value==="string"&&localStorage.getItem(key)!==value){localStorage.setItem(key,value);}});
+        for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&featureForKey(key)===feature&&!Object.prototype.hasOwnProperty.call(remote[feature],key))localStorage.removeItem(key);}
       } else {
         progressCache[feature]=localFeaturePayload(feature);
         if(Object.keys(progressCache[feature]).length) await persistFeature(feature);
@@ -194,6 +195,9 @@
     }
     progressUserId=activeUser.id;
     installProgressSync();
+    const reloadKey="tca-progress-hydrated-"+activeUser.id;
+    const differs=features.some(feature=>Object.prototype.hasOwnProperty.call(remote,feature)&&Object.entries(remote[feature]).some(([key,value])=>featureForKey(key)===feature&&localStorage.getItem(key)!==value));
+    if(differs&&sessionStorage.getItem(reloadKey)!=="yes"){sessionStorage.setItem(reloadKey,"yes");window.location.reload();}
   }
   function closeGate(name,email) {
     const greeting=document.getElementById("home-greeting");

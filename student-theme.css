@@ -76,3 +76,45 @@ iframe[title*="preview"],iframe[title*="Preview"]{
 @media(prefers-reduced-motion:reduce){
   button,.btn,.action,[role="button"]{transition:none}
 }
+
+
+/* Blue search and chat bars across every learning space. */
+input[type="search"],
+input[placeholder*="search" i],
+input[aria-label*="search" i],
+.search input,
+.search-bar input,
+.search-box input,
+#search,
+#site-search,
+textarea[placeholder*="chat" i],
+textarea[placeholder*="message" i],
+textarea[placeholder*="ask" i],
+textarea[aria-label*="chat" i],
+textarea[aria-label*="message" i],
+.chat-input,
+.message-input,
+.chat-composer,
+.message-composer,
+.chat-box input,
+.chat-box textarea,
+.chat-panel input,
+.chat-panel textarea,
+[class*="chat-input"],
+[class*="message-input"]{
+  background:#0866d6 !important;
+  color:#ffffff !important;
+  border:1px solid #48a0ff !important;
+  box-shadow:0 0 0 2px rgba(8,102,214,.18) !important;
+}
+input[type="search"]::placeholder,
+input[placeholder*="search" i]::placeholder,
+textarea[placeholder*="chat" i]::placeholder,
+textarea[placeholder*="message" i]::placeholder,
+textarea[placeholder*="ask" i]::placeholder,
+.chat-input::placeholder,
+.message-input::placeholder,
+.chat-composer::placeholder{
+  color:#eaf4ff !important;
+  opacity:1;
+}

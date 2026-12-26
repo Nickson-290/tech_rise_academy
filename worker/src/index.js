@@ -346,20 +346,24 @@ export class GlobalGuard {
         return Response.json({ error: "The generated assessment did not pass server validation." }, { status: 400 });
       }
       const examKey = "exam-for:" + userId + ":" + recordId;
-      const existingId = await this.state.storage.get(examKey);
-      if (existingId) {
-        const existing = await this.state.storage.get("exam:" + existingId);
-        if (existing && existing.expiresAt > now && !existing.graded) return Response.json({ examId: existingId, questions: existing.questions.map(q => ({ question: q.question, options: q.options })) });
-        return Response.json({ error: "An assessment has already been issued for this daily attempt. Submit it or return tomorrow." }, { status: 409 });
-      }
-      const examId = crypto.randomUUID();
-      const stored = { userId, recordId, dayIndex, createdAt: now, expiresAt: now + 86400000, graded: false,
-        questions: questions.map(q => ({ question: q.question, options: q.options.map(String), answer: q.answer, explanation: q.explanation })) };
-      await this.state.storage.put("exam:" + examId, stored);
-      await this.state.storage.put(examKey, examId);
+      const issued = await this.state.storage.transaction(async txn => {
+        const existingId = await txn.get(examKey);
+        if (existingId) {
+          const existing = await txn.get("exam:" + existingId);
+          if (existing && existing.expiresAt > now && !existing.graded) return { ok: true, examId: existingId, questions: existing.questions.map(q => ({ question: q.question, options: q.options })) };
+          return { ok: false, status: 409, error: "An assessment has already been issued for this daily attempt. Submit it or return tomorrow." };
+        }
+        const examId = crypto.randomUUID();
+        const stored = { userId, recordId, dayIndex, createdAt: now, expiresAt: now + 86400000, graded: false,
+          questions: questions.map(q => ({ question: q.question, options: q.options.map(String), answer: q.answer, explanation: q.explanation })) };
+        await txn.put("exam:" + examId, stored);
+        await txn.put(examKey, examId);
+        return { ok: true, examId, questions: stored.questions.map(q => ({ question: q.question, options: q.options })) };
+      });
+      if (!issued.ok) return Response.json({ error: issued.error }, { status: issued.status });
       const all = await this.state.storage.list({ prefix: "exam:" });
       for (const [key, value] of all) if (value && value.expiresAt && value.expiresAt < now) await this.state.storage.delete(key);
-      return Response.json({ examId, questions: stored.questions.map(q => ({ question: q.question, options: q.options })) });
+      return Response.json({ examId: issued.examId, questions: issued.questions });
     }
     if (path === "/grade-exam") {
       const { userId, examId, recordId, answers } = body;

@@ -61,8 +61,7 @@ export default {
         online: true,
         service: "TechRise AI Tutor",
         model: env.GEMINI_MODEL || "gemini-3.8-flash",
-        apiKeyConfigured: Boolean(env.GEMINI_API_KEY),
-        instruction: "Send a POST request with a JSON message to chat."
+        instruction: "Sign in to TechRise Academy to use the protected AI service."
       });
     }
 
@@ -103,6 +102,24 @@ export default {
         } catch {
           return respond({ error: "The global AI protection service is temporarily unavailable. Please try again." }, 503);
         }
+      }
+    }
+
+    if (isGradeRoute && request.method === "POST") {
+      try {
+        const raw = await request.text();
+        if (raw.length > 8000) return respond({ error: "The quiz submission is too large." }, 413);
+        const body = JSON.parse(raw);
+        if (typeof body.examId !== "string" || typeof body.recordId !== "string" || !Array.isArray(body.answers)) return respond({ error: "The quiz submission is incomplete." }, 400);
+        const guard = env.GLOBAL_GUARD.get(env.GLOBAL_GUARD.idFromName("techrise-global-budget-v1"));
+        const result = await guard.fetch("https://guard/grade-exam", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId: learner.id, examId: body.examId, recordId: body.recordId, answers: body.answers })
+        });
+        const data = await result.json();
+        return respond(data, result.status);
+      } catch {
+        return respond({ error: "The quiz could not be graded securely. Please try again." }, 400);
       }
     }
 
@@ -158,7 +175,19 @@ export default {
           if(!Array.isArray(result.questions)||result.questions.length!==10||result.questions.some(q=>typeof q.question!=="string"||!Array.isArray(q.options)||q.options.length!==4||!Number.isInteger(q.answer)||q.answer<0||q.answer>3||typeof q.explanation!=="string")){
             return respond({error:"The question set did not meet the 10-question standard. Please generate it again."},502);
           }
-          return respond({questions:result.questions,model});
+          const recordId = String(context.recordId || "");
+          const dayIndex = Number(context.dayIndex);
+          if (!/^[0-9a-f-]{36}$/i.test(recordId) || !Number.isInteger(dayIndex) || dayIndex < 0 || dayIndex > 83) {
+            return respond({ error: "The lesson record is missing or invalid. Refresh the classroom and try again." }, 400);
+          }
+          const guard = env.GLOBAL_GUARD.get(env.GLOBAL_GUARD.idFromName("techrise-global-budget-v1"));
+          const stored = await guard.fetch("https://guard/create-exam", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userId: learner.id, recordId, dayIndex, questions: result.questions })
+          });
+          const exam = await stored.json();
+          if (!stored.ok) return respond({ error: exam.error || "The assessment could not be issued securely." }, stored.status);
+          return respond({ examId: exam.examId, questions: exam.questions, model });
         }
         const score=Math.max(0,Math.min(10,Math.round(Number(result.score)||0)));
         return respond({score,passed:score>=7,summary:String(result.summary||"").slice(0,700),strengths:Array.isArray(result.strengths)?result.strengths.slice(0,5).map(x=>String(x).slice(0,240)):[],improvements:Array.isArray(result.improvements)?result.improvements.slice(0,5).map(x=>String(x).slice(0,240)):[],evidence_note:String(result.evidence_note||"").slice(0,400),model});

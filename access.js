@@ -313,6 +313,16 @@
       return;
     }
     if(!db) db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    window.techriseFetchAI = async function(path, body) {
+      if (!/^\\/api\\/(tutor|assessment|assess-project)$/.test(path)) throw new Error("Invalid TechRise AI route.");
+      const {data,error}=await db.auth.getSession();
+      if(error || !data.session?.access_token) throw new Error("Your sign-in session has expired. Please sign in again.");
+      return fetch("https://techrise-ai-tutor.altigoalt.workers.dev"+path,{
+        method:"POST",
+        headers:{"Content-Type":"text/plain;charset=UTF-8","Authorization":"Bearer "+data.session.access_token},
+        body:JSON.stringify(body)
+      });
+    };
     const {data,error}=await db.auth.getSession();
     if(error){renderLogin(error.message,true);return;}
     await handleSession(data.session);

@@ -281,3 +281,73 @@ export default {
     }
   }
 };
+
+export class GlobalGuard {
+  constructor(state, env) { this.state = state; this.env = env; }
+  async fetch(request) {
+    if (request.method !== "POST") return Response.json({ error: "Method not allowed." }, { status: 405 });
+    let body;
+    try { body = await request.json(); } catch { return Response.json({ error: "Invalid request." }, { status: 400 }); }
+    const now = Date.now();
+    const path = new URL(request.url).pathname;
+    if (path === "/consume") {
+      const userId = String(body.userId || ""), delta = Number(body.delta);
+      if (!userId || !Number.isInteger(delta) || delta < 1 || delta > 5) return Response.json({ error: "Invalid quota request." }, { status: 400 });
+      const minute = Math.floor(now / 60000), day = new Date(now).toISOString().slice(0, 10);
+      const result = await this.state.storage.transaction(async txn => {
+        const userKey = "user:" + userId, globalKey = "global:" + day;
+        const user = await txn.get(userKey) || { minute, minuteUnits: 0, day, dayUnits: 0 };
+        const global = await txn.get(globalKey) || { units: 0 };
+        if (user.minute !== minute) { user.minute = minute; user.minuteUnits = 0; }
+        if (user.day !== day) { user.day = day; user.dayUnits = 0; }
+        if (user.minuteUnits + delta > 10) return { ok: false, status: 429, error: "You have reached the AI limit of 10 usage units per minute. Please wait a little." };
+        if (user.dayUnits + delta > 60) return { ok: false, status: 429, error: "You have reached your daily AI allowance. Please return tomorrow." };
+        if (global.units + delta > 500) return { ok: false, status: 429, error: "TechRise's shared daily AI allowance has been reached. AI access will resume after the daily reset." };
+        user.minuteUnits += delta; user.dayUnits += delta; global.units += delta;
+        await txn.put(userKey, user); await txn.put(globalKey, global);
+        return { ok: true };
+      });
+      return Response.json(result, { status: result.ok ? 200 : result.status });
+    }
+    if (path === "/create-exam") {
+      const userId = String(body.userId || ""), recordId = String(body.recordId || ""), dayIndex = Number(body.dayIndex), questions = body.questions;
+      if (!userId || !/^[0-9a-f-]{36}$/i.test(recordId) || !Number.isInteger(dayIndex) || dayIndex < 0 || dayIndex > 83 ||
+          !Array.isArray(questions) || questions.length !== 10 ||
+          questions.some(q => !q || typeof q.question !== "string" || !Array.isArray(q.options) || q.options.length !== 4 || !Number.isInteger(q.answer) || q.answer < 0 || q.answer > 3 || typeof q.explanation !== "string")) {
+        return Response.json({ error: "The generated assessment did not pass server validation." }, { status: 400 });
+      }
+      const examKey = "exam-for:" + userId + ":" + recordId;
+      const existingId = await this.state.storage.get(examKey);
+      if (existingId) {
+        const existing = await this.state.storage.get("exam:" + existingId);
+        if (existing && existing.expiresAt > now && !existing.graded) return Response.json({ examId: existingId, questions: existing.questions.map(q => ({ question: q.question, options: q.options })) });
+        return Response.json({ error: "An assessment has already been issued for this daily attempt. Submit it or return tomorrow." }, { status: 409 });
+      }
+      const examId = crypto.randomUUID();
+      const stored = { userId, recordId, dayIndex, createdAt: now, expiresAt: now + 86400000, graded: false,
+        questions: questions.map(q => ({ question: q.question, options: q.options.map(String), answer: q.answer, explanation: q.explanation })) };
+      await this.state.storage.put("exam:" + examId, stored);
+      await this.state.storage.put(examKey, examId);
+      const all = await this.state.storage.list({ prefix: "exam:" });
+      for (const [key, value] of all) if (value && value.expiresAt && value.expiresAt < now) await this.state.storage.delete(key);
+      return Response.json({ examId, questions: stored.questions.map(q => ({ question: q.question, options: q.options })) });
+    }
+    if (path === "/grade-exam") {
+      const { userId, examId, recordId, answers } = body;
+      if (typeof userId !== "string" || typeof examId !== "string" || typeof recordId !== "string" || !Array.isArray(answers) || answers.length !== 10 || answers.some(a => !Number.isInteger(a) || a < 0 || a > 3)) return Response.json({ error: "Invalid quiz answers." }, { status: 400 });
+      const result = await this.state.storage.transaction(async txn => {
+        const exam = await txn.get("exam:" + examId);
+        if (!exam || exam.expiresAt < now) return { ok: false, status: 404, error: "This assessment has expired. Return tomorrow to repeat the lesson." };
+        if (exam.userId !== userId || exam.recordId !== recordId) return { ok: false, status: 403, error: "This assessment does not belong to your account or today's lesson." };
+        if (exam.graded) return { ok: true, ...exam.grade };
+        const score = exam.questions.reduce((n, q, i) => n + (answers[i] === q.answer ? 1 : 0), 0);
+        const grade = { score, passed: score >= 8, review: exam.questions.map((q, i) => ({ question: q.question, correct: answers[i] === q.answer, explanation: q.explanation })) };
+        exam.graded = true; exam.grade = grade; await txn.put("exam:" + examId, exam);
+        return { ok: true, ...grade };
+      });
+      if (!result.ok) return Response.json({ error: result.error }, { status: result.status });
+      const { ok, ...grade } = result; return Response.json(grade);
+    }
+    return Response.json({ error: "Not found." }, { status: 404 });
+  }
+}

@@ -239,3 +239,16 @@ body{
 .feature-card,.info-card,.tool-card{
   background:linear-gradient(145deg,rgba(169,54,73,.97),rgba(125,29,48,.98)) !important;
 }
+
+
+/* Homepage mission section is a white panel: use black text throughout. */
+.feature-band,#about{
+  color:#000000 !important;
+}
+.feature-band :where(h1,h2,h3,h4,h5,h6,p,span,div,strong,b,em,small,label,a:not(.btn)){
+  color:#000000 !important;
+}
+.feature-band .btn,#about .btn,
+.feature-band a.btn,#about a.btn{
+  color:#ffffff !important;
+}

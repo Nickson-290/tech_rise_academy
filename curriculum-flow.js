@@ -33,6 +33,10 @@ async function syncAuth(){
  const {data,error}=await db.auth.getSession();
  if(error){setStatus("classAuthStatus",error.message);return}
  user=data.session?.user||null;
+ if(user){
+  const {data:profile}=await db.from("student_onboarding_profiles").select("public_nickname").eq("user_id",user.id).maybeSingle();
+  if(profile?.public_nickname){$("classNickname").value=profile.public_nickname;localStorage.setItem("techrise_class_nickname",profile.public_nickname);}
+ }
  updateTabLocks();
  if(user){$("classAccountHeading").textContent="Your TechRise account is connected";$("classSignedIn").textContent="Your learner identity, classroom results and progress are linked to the account you used before entering the homepage.";await loadProgress();}
  else{$("classAccountHeading").textContent="Your account needs attention";setStatus("classAuthStatus","Return to the homepage and complete the single TechRise sign-in to access your student account.");}
@@ -225,6 +229,7 @@ $("classFeedbackForm")?.addEventListener("submit",async e=>{
  const {error}=await db.from("student_class_feedback").insert({user_id:user.id,daily_lesson_id:record.id,day_index:record.day_index,public_nickname:nickname,feedback});
  if(error){setStatus("feedbackStatus","Your feedback is saved, but could not be posted to the class wall: "+error.message);return}
  localStorage.setItem("techrise_class_nickname",nickname);
+ await db.from("student_onboarding_profiles").update({public_nickname:nickname}).eq("user_id",user.id);
  setStatus("feedbackStatus","Your feedback has been published to the class wall.");
  $("classFeedbackForm").querySelector("button[type=submit]").disabled=true;
  updateTabLocks();switchStage(4);renderActivityStage();

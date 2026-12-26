@@ -8,11 +8,12 @@ const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
-let user=null,record=null,expectedDay=nextRequiredIndex(),rows=[],quiz=[],quizAnswers={},quizAttempt=1,lessonStarted=false,working=false;
+let user=null,record=null,expectedDay=nextRequiredIndex(),rows=[],quiz=[],quizAnswers={},quizAttempt=1,examId="",lessonStarted=false,working=false;
 let thread=[];
 const threadKey=()=> "techrise-flow-thread-"+(record?.id||"none");
 const quizKey=()=> "techrise-flow-assessment-"+(record?.id||"none");
 const answersKey=()=> "techrise-flow-answers-"+(record?.id||"none");
+const examKey=()=> "techrise-flow-exam-"+(record?.id||"none");
 const setStatus=(id,msg)=>{const n=$(id);if(n)n.textContent=msg};
 function switchStage(n){
  document.querySelectorAll(".journey-stage").forEach(x=>x.classList.toggle("active",x.id==="journey-stage-"+n));
@@ -125,7 +126,7 @@ window.openLessonResult=(w,d)=>openWeek(w);
 window.goToLesson=index=>openWeek(Math.floor(index/7));
 function context(){
  const w=activeWeek,d=activeDay;
- return {week:w+1,weekTitle:curriculum[w][0],day:d+1,lessonTitle:dayTitles[w][d],lessonGoal:curriculum[w][1],lessonExplanation:dailyGuides[w][d][0],practicalActivity:dailyGuides[w][d][1],reflection:dailyPrompts[w][d],retryNumber:rows.filter(r=>Number(r.day_index)===expectedDay).length};
+ return {week:w+1,weekTitle:curriculum[w][0],day:d+1,dayIndex:record?.day_index,recordId:record?.id,lessonTitle:dayTitles[w][d],lessonGoal:curriculum[w][1],lessonExplanation:dailyGuides[w][d][0],practicalActivity:dailyGuides[w][d][1],reflection:dailyPrompts[w][d],retryNumber:rows.filter(r=>Number(r.day_index)===expectedDay).length};
 }
 function loadThread(){try{return JSON.parse(localStorage.getItem(threadKey())||"[]")}catch{return[]}}
 function saveThread(){try{localStorage.setItem(threadKey(),JSON.stringify(thread.slice(-40)))}catch{}}
@@ -181,15 +182,15 @@ function renderDay(){
 window.renderDay=renderDay;
 async function generateQuiz(){
  if(!record||record.status!=="in_progress"||!lessonStarted||working)return;
- const savedQuiz=localStorage.getItem(quizKey());if(savedQuiz){try{quiz=JSON.parse(savedQuiz);quizAnswers=JSON.parse(localStorage.getItem(answersKey())||"{}");renderQuiz();return}catch{localStorage.removeItem(quizKey())}}
+ const savedQuiz=localStorage.getItem(quizKey()),savedExam=localStorage.getItem(examKey());if(savedQuiz&&savedExam){try{quiz=JSON.parse(savedQuiz);examId=savedExam;quizAnswers=JSON.parse(localStorage.getItem(answersKey())||"{}");renderQuiz();return}catch{localStorage.removeItem(quizKey());localStorage.removeItem(examKey())}}
  const button=$("readyForQuizButton");button.disabled=true;button.textContent="Preparing 10 difficult questions…";
  const previous=rows.filter(r=>Number(r.day_index)===expectedDay).length;quizAttempt=previous+1;
  const bankKey="techrise-flow-quiz-bank-day-"+expectedDay;
  let avoidQuestions=[];try{avoidQuestions=JSON.parse(localStorage.getItem(bankKey)||"[]")}catch{}
  try{
-  const res=await window.techriseFetchAI("/api/assessment",{context:context(),attemptNumber:quizAttempt,avoidQuestions:avoidQuestions.slice(-30)});
-  const data=await res.json();if(!res.ok)throw new Error(data.error||"Could not generate your quiz.");
-  quiz=data.questions;quizAnswers={};try{localStorage.setItem(bankKey,JSON.stringify(avoidQuestions.concat(quiz.map(q=>q.question)).slice(-30)));localStorage.setItem(quizKey(),JSON.stringify(quiz));localStorage.setItem(answersKey(),"{}")}catch{}renderQuiz();
+  const {data,error}=await db.functions.invoke("techrise-assessment",{body:{action:"create-quiz",recordId:record.id,context:context(),attemptNumber:quizAttempt,avoidQuestions:avoidQuestions.slice(-30)}});
+  if(error||data?.error)throw new Error(data?.error||error?.message||"Could not generate your quiz.");
+  quiz=data.questions;examId=data.examId;quizAnswers={};try{localStorage.setItem(bankKey,JSON.stringify(avoidQuestions.concat(quiz.map(q=>q.question)).slice(-30)));localStorage.setItem(quizKey(),JSON.stringify(quiz));localStorage.setItem(examKey(),examId);localStorage.setItem(answersKey(),"{}")}catch{}renderQuiz();
  }catch(e){setStatus("classroomChatStatus",e.message);button.disabled=false;button.textContent="Try generating the challenge again"}
 }
 function renderQuiz(){
@@ -203,17 +204,19 @@ function renderQuiz(){
 async function submitQuiz(){
  if(working)return;
  if(Object.keys(quizAnswers).length!==10){setStatus("classroomChatStatus","Answer all ten questions before submitting.");return}
+ if(!examId){setStatus("classroomChatStatus","The secure assessment session is missing. Reopen today's challenge.");return}
  working=true;$("submitFlowQuiz").disabled=true;
- const score=quiz.reduce((n,q,i)=>n+(quizAnswers["flow-q-"+i]===q.answer?1:0),0);
- const review=quiz.map((q,i)=>({question:q.question,correct:quizAnswers["flow-q-"+i]===q.answer,explanation:q.explanation}));
- const passed=score>=8;
- const {data,error}=await db.from("student_daily_lessons").update({quiz_score:score}).eq("id",record.id).select("*").single();
- working=false;
- if(error){setStatus("classroomChatStatus","Your score could not be saved: "+error.message);return}
- record=data;rows=rows.map(r=>r.id===record.id?record:r);localStorage.removeItem(answersKey());
- $("flowQuizArea").innerHTML='<div class="quiz-review"><h3>Assessment result: '+score+'/10</h3><p><b>'+(passed?"You passed. Continue to Class Feedback.":"You did not reach 8/10 today. Your lesson is locked until tomorrow.")+'</b></p>'+review.map((r,i)=>'<article class="assessment-question"><b>'+(i+1)+'. '+escapeHtml(r.question)+'</b><p>'+(r.correct?"Correct":"Review this concept")+'</p><p>'+escapeHtml(r.explanation)+'</p></article>').join("")+'</div>';
- if(passed){updateTabLocks();switchStage(3);setStatus("feedbackPrompt","You passed "+score+"/10. Write a thoughtful reflection about today's class. Your feedback will appear on the public class wall.");}
- else{switchStage(5);renderResults();setStatus("resultsMessage","You scored "+score+"/10. You need at least 8/10. Return tomorrow to repeat this same topic with a fresh lesson and a different set of questions.");}
+ try{
+  const answers=Array.from({length:10},(_,i)=>quizAnswers["flow-q-"+i]);
+  const {data,error}=await db.functions.invoke("techrise-assessment",{body:{action:"submit-quiz",recordId:record.id,examId,answers}});
+  if(error||data?.error)throw new Error(data?.error||error?.message||"The server could not grade this quiz.");
+  const {score,passed,review,record:updated}=data;
+  record=updated;rows=rows.map(r=>r.id===record.id?record:r);localStorage.removeItem(answersKey());
+  $("flowQuizArea").innerHTML='<div class="quiz-review"><h3>Assessment result: '+score+'/10</h3><p><b>'+(passed?"You passed. Continue to Class Feedback.":"You did not reach 8/10 today. Your lesson is locked until tomorrow.")+'</b></p>'+review.map((r,i)=>'<article class="assessment-question"><b>'+(i+1)+'. '+escapeHtml(r.question)+'</b><p>'+(r.correct?"Correct":"Review this concept")+'</p><p>'+escapeHtml(r.explanation)+'</p></article>').join("")+'</div>';
+  if(passed){updateTabLocks();switchStage(3);setStatus("feedbackPrompt","You passed "+score+"/10. Write a thoughtful reflection about today's class. Your feedback will appear on the public class wall.");}
+  else{switchStage(5);renderResults();setStatus("resultsMessage","You scored "+score+"/10. You need at least 8/10. Return tomorrow to repeat this same topic with a fresh lesson and a different set of questions.");}
+ }catch(e){setStatus("classroomChatStatus",e.message);$("submitFlowQuiz").disabled=false}
+ finally{working=false}
 }
 $("classFeedbackForm")?.addEventListener("submit",async e=>{
  e.preventDefault();if(!record||!record.quiz_passed){setStatus("feedbackStatus","Pass today's quiz before publishing class feedback.");return}
@@ -259,30 +262,27 @@ function compressImage(file){
  });
 }
 $("submitActivity")?.addEventListener("click",async()=>{
- if(!record||!record.quiz_passed||!record.feedback_text){setStatus("activityStatus","Pass the quiz and publish class feedback first.");return}
- const explanation=$("activityExplanation").value.trim();if(explanation.length<20){setStatus("activityStatus","Explain your work in at least 20 characters so the examiner can assess your decisions.");return}
- const file=$("classActivityPhoto").files?.[0];if(!file){setStatus("activityStatus","Take or choose a photo of your completed class activity.");return}
- const btn=$("submitActivity");btn.disabled=true;setStatus("activityStatus","Preparing your photo for the examiner…");
- try{
-  const blob=await compressImage(file);if(blob.size>3500*1024)throw new Error("The photo is still too large after compression. Choose a smaller image.");
-  const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(blob)});
-  setStatus("activityStatus","AI examiner is reviewing the visible evidence…");
-  const res=await window.techriseFetchAI("/api/assess-project",{context:Object.assign(context(),{learnerExplanation:explanation}),mimeType:"image/jpeg",imageBase64:base64});
-  const assessment=await res.json();if(!res.ok)throw new Error(assessment.error||"The examiner could not assess this photo.");
-  const path=user.id+"/"+record.id+"/"+Date.now()+".jpg";
-  const {error:uploadError}=await db.storage.from("class-activity-evidence").upload(path,blob,{contentType:"image/jpeg",upsert:false});
-  if(uploadError)throw new Error("The AI reviewed your work, but secure photo storage failed: "+uploadError.message);
-  const {data,error}=await db.from("student_daily_lessons").update({activity_path:path,activity_score:assessment.score,activity_review:assessment.summary+" Strengths: "+(assessment.strengths||[]).join("; ")+" Improvements: "+(assessment.improvements||[]).join("; ")}).eq("id",record.id).select("*").single();
-  if(error)throw new Error("The activity result could not be saved: "+error.message);
-  record=data;rows=rows.map(r=>r.id===record.id?record:r);
-  $("activityReview").hidden=false;
-  $("activityReview").innerHTML='<h3>AI activity mark: '+assessment.score+'/10</h3><p>'+escapeHtml(assessment.summary)+'</p><h4>What you did well</h4><ul>'+(assessment.strengths||[]).map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul><h4>What to improve</h4><ul>'+(assessment.improvements||[]).map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul><p class="notice">AI photo assessment is an initial visual review, not a substitute for a human teacher checking the original work.</p>';
-  if(assessment.score>=7){completedDays.add(Number(record.day_index));saveMastery();expectedDay=nextDayFromRows();refresh();renderWeek();setStatus("resultsMessage","You passed both assessments and completed today's class. Your next daily lesson unlocks tomorrow.");}
-  else{setStatus("resultsMessage","Your activity scored "+assessment.score+"/10. You need at least 7/10. Return tomorrow to repeat the same topic and submit improved evidence.");}
-  updateTabLocks();switchStage(5);renderResults();
- }catch(e){setStatus("activityStatus",e.message)}
- finally{btn.disabled=false}
-});
+  if(!record||!record.quiz_passed||!record.feedback_text){setStatus("activityStatus","Pass the quiz and publish your class feedback first.");return}
+  const explanation=$("activityExplanation").value.trim();if(explanation.length<20){setStatus("activityStatus","Explain your work in at least 20 characters so the examiner can assess your decisions.");return}
+  const file=$("classActivityPhoto").files?.[0];if(!file){setStatus("activityStatus","Take or choose a photo of your completed class activity.");return}
+  const btn=$("submitActivity");btn.disabled=true;setStatus("activityStatus","Preparing your photo for secure assessment…");
+  try{
+   const blob=await compressImage(file);if(blob.size>3500*1024)throw new Error("The photo is still too large after compression. Choose a smaller image.");
+   const path=user.id+"/"+record.id+"/"+Date.now()+".jpg";
+   const {error:uploadError}=await db.storage.from("class-activity-evidence").upload(path,blob,{contentType:"image/jpeg",upsert:false});
+   if(uploadError)throw new Error("Secure photo storage failed: "+uploadError.message);
+   setStatus("activityStatus","Server examiner is reviewing your uploaded evidence…");
+   const {data:activityData,error:activityError}=await db.functions.invoke("techrise-assessment",{body:{action:"submit-activity",recordId:record.id,activityPath:path,learnerExplanation:explanation,context:context()}});
+   if(activityError||activityData?.error)throw new Error(activityData?.error||activityError?.message||"The examiner could not assess this photo.");
+   const assessment=activityData.assessment;record=activityData.record;rows=rows.map(r=>r.id===record.id?record:r);
+   $("activityReview").hidden=false;
+   $("activityReview").innerHTML='<h3>AI activity mark: '+assessment.score+'/10</h3><p>'+escapeHtml(assessment.summary)+'</p><h4>What you did well</h4><ul>'+(assessment.strengths||[]).map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul><h4>What to improve</h4><ul>'+(assessment.improvements||[]).map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul><p class="notice">AI activity grading is server-verified and remains an initial visual review, not a substitute for a human teacher checking the original work.</p>';
+   if(assessment.score>=7){completedDays.add(Number(record.day_index));saveMastery();expectedDay=nextDayFromRows();refresh();renderWeek();setStatus("resultsMessage","You passed both assessments and completed today's class. Your next daily lesson unlocks tomorrow.");}
+   else{setStatus("resultsMessage","Your activity scored "+assessment.score+"/10. You need at least 7/10. Return tomorrow to repeat the same topic and submit improved evidence.");}
+   updateTabLocks();switchStage(5);renderResults();
+  }catch(e){setStatus("activityStatus",e.message)}
+  finally{btn.disabled=false}
+ });
 function updateFeedbackFormAccess(){
  const form=$("classFeedbackForm");if(!form)return;
  const canPost=!!(user&&record?.quiz_passed&&!record?.feedback_text);

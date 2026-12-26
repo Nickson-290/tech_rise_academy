@@ -4,7 +4,7 @@ const url = Deno.env.get("SUPABASE_URL") || "";
 const pubs = (() => { try { return JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}"); } catch { return {}; } })();
 const secrets = (() => { try { return JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); } catch { return {}; } })();
 const publicKey = pubs.default || Deno.env.get("SUPABASE_ANON_KEY") || "";
-const secretKey = secrets.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const secretKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || secrets.default || "";
 const workerUrl = "https://techrise-ai-tutor.altigoalt.workers.dev";
 const authClient = createClient(url, publicKey, { auth: { persistSession: false, autoRefreshToken: false } });
 const admin = createClient(url, secretKey, { auth: { persistSession: false, autoRefreshToken: false } });

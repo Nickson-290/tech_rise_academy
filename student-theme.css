@@ -213,3 +213,29 @@ input::placeholder,textarea::placeholder{color:#ffffff !important;opacity:.85}
 ) :where(button,.btn,.action,[role="button"],input[type="submit"]){
   color:#ffffff !important;
 }
+
+
+/* Lighter red theme requested across all TechRise pages. */
+:root{
+  --bg:#8f2638;
+  --card:#a93649;
+  --soft:#b94759;
+}
+html,body{
+  background-color:#8f2638 !important;
+}
+body{
+  background:
+    radial-gradient(ellipse at 10% 0%,rgba(255,125,139,.34),transparent 38%),
+    radial-gradient(ellipse at 92% 12%,rgba(201,69,89,.42),transparent 36%),
+    radial-gradient(ellipse at 55% 100%,rgba(143,38,56,.32),transparent 42%),
+    linear-gradient(145deg,#7d1d30 0%,#a93649 48%,#8f2638 100%) !important;
+  background-attachment:fixed !important;
+}
+.top,header,nav[aria-label]{
+  background:rgba(125,29,48,.94) !important;
+}
+.card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,
+.feature-card,.info-card,.tool-card{
+  background:linear-gradient(145deg,rgba(169,54,73,.97),rgba(125,29,48,.98)) !important;
+}

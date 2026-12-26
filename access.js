@@ -180,6 +180,7 @@
     const {data,error}=await db.from("student_feature_progress").select("feature_key,payload").eq("user_id",activeUser.id);
     if(error){console.warn("TechRise account progress could not be loaded:",error.message);installProgressSync();return;}
     const remote={};(data||[]).forEach(row=>{remote[row.feature_key]=row.payload&&typeof row.payload==="object"&&!Array.isArray(row.payload)?row.payload:{};});
+    progressUserId=activeUser.id;
     const features=["coding-lab-projects","skills-check","community-challenge"];
     progressCache={};
     for(const feature of features){

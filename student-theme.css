@@ -252,3 +252,10 @@ body{
 .feature-band a.btn,#about a.btn{
   color:#ffffff !important;
 }
+
+
+/* The homepage "About the Academy / Our mission" learning-space card. */
+.mission-card,
+.mission-card :where(h1,h2,h3,h4,h5,h6,p,span,div,strong,b,em,small,label,a){
+  color:#000000 !important;
+}

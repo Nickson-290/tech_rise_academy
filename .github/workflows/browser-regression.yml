@@ -1,0 +1,55 @@
+name: TechRise browser regression tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: browser-regression-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  browser-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify Node and npm
+        run: node --version && npm --version
+      - run: npm install --no-audit --no-fund
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+      - name: Verify Playwright package
+        run: npx playwright --version
+      - name: Check authenticated test account configuration
+        shell: bash
+        env:
+          TCA_E2E_EMAIL: ${{ secrets.TCA_E2E_EMAIL }}
+          TCA_E2E_PASSWORD: ${{ secrets.TCA_E2E_PASSWORD }}
+        run: |
+          if [[ -z "${TCA_E2E_EMAIL}" || -z "${TCA_E2E_PASSWORD}" ]]; then
+            echo "::warning::Authenticated learner journeys are skipped. Configure TCA_E2E_EMAIL and TCA_E2E_PASSWORD for a dedicated test learner."
+            echo "Authenticated learner journeys: skipped (test account secrets not configured)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Authenticated learner test credentials are configured." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Run desktop and mobile browser checks
+        run: npm run test:e2e
+        env:
+          CI: "true"
+          TCA_E2E_EMAIL: ${{ secrets.TCA_E2E_EMAIL }}
+          TCA_E2E_PASSWORD: ${{ secrets.TCA_E2E_PASSWORD }}
+      - name: Upload browser failure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: techrise-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

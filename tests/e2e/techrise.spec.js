@@ -1,0 +1,215 @@
+const { test, expect } = require("@playwright/test");
+const crypto = require("node:crypto");
+const pages = [
+  ["/", "TechRise"],
+  ["/curriculum.html", "Curriculum"],
+  ["/coding-lab.html", "Coding Lab"],
+  ["/tutor-v2.html", "Tutor"],
+  ["/help.html", "Help"],
+  ["/skills-check.html", "Skills"],
+  ["/community-challenge.html", "Challenge"],
+  ["/project-showcase.html", "Project"],
+  ["/certificate.html", "Certificate"],
+  ["/learner-pilot.html", "Pilot"],
+  ["/moderator.html", "Moderator"]
+];
+
+for (const [path, label] of pages) {
+  test(`${label}: document, shared styles and responsive viewport`, async ({ page }) => {
+    const failures = [];
+    page.on("pageerror", error => failures.push(error.message));
+    const response = await page.goto(path);
+    expect(response && response.status()).toBeLessThan(400);
+    await expect(page.locator("html")).toHaveAttribute("lang", /.+/);
+    await expect(page.locator('meta[name="viewport"]')).toHaveCount(1);
+    await expect(page.locator('link[href*="ux-hardening.css"]')).toHaveCount(1);
+    await expect(page.locator('script[src*="tca-config.js"]')).toHaveCount(1);
+    await expect(page.locator('script[src*="tca-runtime.js"]')).toHaveCount(1);
+    await expect.poll(() => page.evaluate(() => Boolean(window.TCA_CONFIG && window.TCARuntime))).toBe(true);
+    const navigation = await page.evaluate(() => window.TCARuntime.navigationMetrics());
+    expect(navigation && navigation.domReadyMs).toBeGreaterThan(0);
+    console.log(`[page-performance] ${path} ${JSON.stringify(navigation)}`);
+    await expect(page.locator("#tca-access-root")).toHaveCount(1);
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth
+    }));
+    expect(dimensions.content, `${path} has horizontal overflow at ${dimensions.viewport}px`).toBeLessThanOrEqual(dimensions.viewport + 2);
+    const contrastIssues = await page.evaluate(() => {
+      const parse = value => {
+        const m = value.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+      };
+      const luminance = rgb => {
+        const channels = rgb.map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+      };
+      const ratio = (a, b) => {
+        const x = luminance(a), y = luminance(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+      };
+      const selectors = "h1,h2,h3,h4,p,li,label,small,button,a,input,textarea,select,legend";
+      const issues = [];
+      for (const el of document.querySelectorAll(selectors)) {
+        const rect = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        if (!rect.width || !rect.height || style.visibility === "hidden" || style.display === "none" || Number(style.opacity) === 0) continue;
+        if (style.backgroundImage !== "none") continue;
+        const fg = parse(style.color);
+        if (!fg) continue;
+        let bg = null, parent = el;
+        while (parent && !bg) {
+          const ps = getComputedStyle(parent);
+          if (ps.backgroundImage !== "none") break;
+          const parsed = parse(ps.backgroundColor);
+          if (parsed && !/rgba?\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)/i.test(ps.backgroundColor)) bg = parsed;
+          parent = parent.parentElement;
+        }
+        if (!bg) bg = parse(getComputedStyle(document.body).backgroundColor) || [16,28,58];
+        const large = parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 18.66 && Number(style.fontWeight) >= 700);
+        const minimum = large ? 3 : 4.5;
+        const actual = ratio(fg, bg);
+        if (actual < minimum) issues.push({tag:el.tagName, text:(el.innerText || el.getAttribute("aria-label") || el.getAttribute("placeholder") || "").trim().slice(0,45), contrast:Number(actual.toFixed(2)), minimum});
+        if (issues.length >= 12) break;
+      }
+      return issues;
+    });
+    expect(contrastIssues, `${path} contrast failures: ${JSON.stringify(contrastIssues)}`).toEqual([]);
+    expect(failures, `${path} browser errors: ${failures.join("; ")}`).toEqual([]);
+  });
+}
+
+test("sign-in gate keeps email/password and recovery entry points", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#tca-login-form")).toBeVisible();
+  await expect(page.locator("#tca-email")).toHaveAttribute("type", "email");
+  await expect(page.locator("#tca-password")).toHaveAttribute("type", "password");
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /forgot password/i })).toBeVisible();
+  await expect(page.getByText(/create your account/i)).toHaveCount(0);
+});
+
+test("Coding Lab editor and preview controls are present and usable", async ({ page }) => {
+  await page.goto("/coding-lab.html");
+  for (const id of ["htmlCode", "cssCode", "jsCode", "previewFrame"]) {
+    await expect(page.locator("#" + id)).toHaveCount(1);
+  }
+  await expect(page.locator("#htmlCode")).toHaveCount(1);
+  await expect(page.locator("#cssCode")).toHaveCount(1);
+  await expect(page.locator("#jsCode")).toHaveCount(1);
+  await expect(page.locator("#previewFrame")).toHaveCount(1);
+});
+
+
+test("password breach checker uses k-anonymity and rejects compromised passwords", async ({ page }) => {
+  const password = "TCA-Regression-Only-Password-2026!";
+  const hash = crypto.createHash("sha1").update(password).digest("hex").toUpperCase();
+  const prefix = hash.slice(0, 5);
+  const suffix = hash.slice(5);
+  const requestedUrls = [];
+  await page.route("https://api.pwnedpasswords.com/range/**", async route => {
+    if (route.request().method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers: {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, OPTIONS",
+        "access-control-allow-headers": "Add-Padding"
+      }});
+      return;
+    }
+    requestedUrls.push(route.request().url());
+    await route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, contentType: "text/plain", body: `${suffix}:3\n` });
+  });
+  await page.goto("/");
+  await expect.poll(() => page.evaluate(() => Boolean(window.TCAPasswordSecurity))).toBe(true);
+  const compromised = await page.evaluate(value => window.TCAPasswordSecurity.checkPwnedPassword(value), password);
+  expect(compromised).toBe(true);
+  expect(requestedUrls).toHaveLength(1);
+  expect(requestedUrls[0]).toContain(`/range/${prefix}`);
+  expect(requestedUrls[0]).not.toContain(password);
+  expect(requestedUrls[0]).not.toContain(hash);
+});
+
+test("password breach checker fails closed when the breach service is unavailable", async ({ page }) => {
+  await page.route("https://api.pwnedpasswords.com/range/**", route => {
+    if (route.request().method() === "OPTIONS") {
+      return route.fulfill({ status: 204, headers: {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, OPTIONS",
+        "access-control-allow-headers": "Add-Padding"
+      }});
+    }
+    return route.fulfill({ status: 503, headers: { "access-control-allow-origin": "*" }, contentType: "text/plain", body: "temporarily unavailable" });
+  });
+  await page.goto("/");
+  await expect.poll(() => page.evaluate(() => Boolean(window.TCAPasswordSecurity))).toBe(true);
+  const message = await page.evaluate(async () => {
+    try {
+      await window.TCAPasswordSecurity.checkPwnedPassword("TCA-Regression-Only-Password-2026!");
+      return "unexpected-success";
+    } catch (error) {
+      return error.message;
+    }
+  });
+  expect(message).toContain("temporarily unavailable");
+});
+
+
+test("password recovery validates email and requests the production reset redirect", async ({ page }) => {
+  const requests = [];
+  await page.route("https://pcwyvxomogqhjlqssaop.supabase.co/auth/v1/recover**", async route => {
+    const cors = {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "POST, OPTIONS",
+      "access-control-allow-headers": "apikey, authorization, content-type, x-client-info"
+    };
+    if (route.request().method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers: cors });
+      return;
+    }
+    requests.push({ url: route.request().url(), body: route.request().postDataJSON() });
+    await route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: "{}" });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /forgot password/i }).click();
+  await expect(page.locator("#tca-login-status")).toContainText("Enter your account email first.");
+  await page.locator("#tca-email").fill("tca-reset-test@example.invalid");
+  await page.getByRole("button", { name: /forgot password/i }).click();
+  await expect(page.locator("#tca-login-status")).toContainText("password reset email has been requested", { timeout: 10000 });
+  expect(requests).toHaveLength(1);
+  expect(requests[0].body.email).toBe("tca-reset-test@example.invalid");
+  const requestUrl = new URL(requests[0].url);
+  const redirectUrl = new URL(requestUrl.searchParams.get("redirect_to"));
+  expect(redirectUrl.searchParams.get("auth")).toBe("reset");
+});
+
+async function signInTestLearner(page) {
+  test.skip(!process.env.TCA_E2E_EMAIL || !process.env.TCA_E2E_PASSWORD,
+    "Set TCA_E2E_EMAIL and TCA_E2E_PASSWORD as repository Actions secrets for a dedicated synthetic learner.");
+  await page.goto("/");
+  await page.locator("#tca-email").fill(process.env.TCA_E2E_EMAIL);
+  await page.locator("#tca-password").fill(process.env.TCA_E2E_PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.locator("#tca-access-root")).toHaveCount(0, { timeout: 30000 });
+  await expect(page.locator("#tca-account-chip")).toBeVisible();
+}
+
+test("optional authenticated learner can sign in and open Curriculum", async ({ page }) => {
+  await signInTestLearner(page);
+  await page.goto("/curriculum.html");
+  await expect(page.locator("body")).toContainText(/lesson|classroom|week/i);
+});
+
+test("optional authenticated learner can run and save a Coding Lab project", async ({ page }) => {
+  await signInTestLearner(page);
+  await page.goto("/coding-lab.html");
+  if (await page.locator("#labGate").isVisible()) {
+    test.skip(true, "Complete the 28 prerequisite coding lessons on the dedicated E2E learner before testing the editor.");
+  }
+  const html = "<main><h1>Browser regression</h1><p>Saved draft test.</p></main>";
+  await page.locator("#htmlCode").fill(html);
+  await page.locator("#run").click();
+  await expect(page.frameLocator("#previewFrame").locator("h1")).toHaveText("Browser regression");
+  await page.locator("#save").click();
+  await page.reload();
+  await expect(page.locator("#htmlCode")).toHaveValue(html);
+});

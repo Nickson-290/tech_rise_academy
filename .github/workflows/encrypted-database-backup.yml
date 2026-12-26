@@ -1,0 +1,85 @@
+name: Encrypted Supabase database backup
+
+on:
+  schedule:
+    - cron: "15 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: techrise-encrypted-db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+    steps:
+      - name: Check required secrets without printing them
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${SUPABASE_DB_URL}" || -z "${BACKUP_ENCRYPTION_PASSPHRASE}" ]]; then
+            echo "::error::Configure SUPABASE_DB_URL and BACKUP_ENCRYPTION_PASSPHRASE in repository Actions secrets."
+            exit 1
+          fi
+          if [[ "${SUPABASE_DB_URL}" != postgresql://* && "${SUPABASE_DB_URL}" != postgres://* ]]; then
+            echo "::error::SUPABASE_DB_URL must be a PostgreSQL connection string."
+            exit 1
+          fi
+          if [[ "${SUPABASE_DB_URL}" == *"pcwyvxomogqhjlqssaop"* ]]; then
+            echo "Production project connection string confirmed by project ref."
+          else
+            echo "::error::The configured database URL does not match the expected TechRise Supabase project."
+            exit 1
+          fi
+          if [[ ${#BACKUP_ENCRYPTION_PASSPHRASE} -lt 24 ]]; then
+            echo "::error::Use a randomly generated backup passphrase of at least 24 characters."
+            exit 1
+          fi
+
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.5.0
+
+      - name: Dump roles, schema, migration history and application data
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          supabase db dump --remote="${SUPABASE_DB_URL}" -f roles.sql --role-only
+          supabase db dump --remote="${SUPABASE_DB_URL}" -f schema.sql
+          supabase db dump --remote="${SUPABASE_DB_URL}" -f history_schema.sql --schema supabase_migrations
+          supabase db dump --remote="${SUPABASE_DB_URL}" -f history_data.sql --use-copy --data-only --schema supabase_migrations
+          supabase db dump --remote="${SUPABASE_DB_URL}" -f data.sql --use-copy --data-only \
+            -x "storage.buckets_vectors" \
+            -x "storage.vector_indexes" \
+            -x "storage.buckets_analytics"
+          printf 'created_at_utc=%s\nproject_ref=pcwyvxomogqhjlqssaop\ncommit=%s\n' \
+            "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${GITHUB_SHA}" > backup-manifest.txt
+          tar -czf techrise-db-backup.tar.gz roles.sql schema.sql history_schema.sql history_data.sql data.sql backup-manifest.txt
+          printf '%s' "${BACKUP_ENCRYPTION_PASSPHRASE}" > "$RUNNER_TEMP/tca-backup-passphrase"
+          chmod 600 "$RUNNER_TEMP/tca-backup-passphrase"
+          gpg --batch --yes --pinentry-mode loopback \
+            --passphrase-file "$RUNNER_TEMP/tca-backup-passphrase" \
+            --symmetric --cipher-algo AES256 \
+            --output techrise-db-backup.tar.gz.gpg techrise-db-backup.tar.gz
+          rm -f "$RUNNER_TEMP/tca-backup-passphrase"
+          sha256sum techrise-db-backup.tar.gz.gpg > techrise-db-backup.sha256
+          rm -f roles.sql schema.sql history_schema.sql history_data.sql data.sql techrise-db-backup.tar.gz backup-manifest.txt
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: techrise-db-backup
+          path: |
+            techrise-db-backup.tar.gz.gpg
+            techrise-db-backup.sha256
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0

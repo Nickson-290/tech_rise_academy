@@ -63,10 +63,13 @@ jobs:
           printf 'created_at_utc=%s\nproject_ref=pcwyvxomogqhjlqssaop\ncommit=%s\n' \
             "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${GITHUB_SHA}" > backup-manifest.txt
           tar -czf techrise-db-backup.tar.gz roles.sql schema.sql history_schema.sql history_data.sql data.sql backup-manifest.txt
+          printf '%s' "${BACKUP_ENCRYPTION_PASSPHRASE}" > "$RUNNER_TEMP/tca-backup-passphrase"
+          chmod 600 "$RUNNER_TEMP/tca-backup-passphrase"
           gpg --batch --yes --pinentry-mode loopback \
-            --passphrase "${BACKUP_ENCRYPTION_PASSPHRASE}" \
+            --passphrase-file "$RUNNER_TEMP/tca-backup-passphrase" \
             --symmetric --cipher-algo AES256 \
             --output techrise-db-backup.tar.gz.gpg techrise-db-backup.tar.gz
+          rm -f "$RUNNER_TEMP/tca-backup-passphrase"
           sha256sum techrise-db-backup.tar.gz.gpg > techrise-db-backup.sha256
           rm -f roles.sql schema.sql history_schema.sql history_data.sql data.sql techrise-db-backup.tar.gz backup-manifest.txt
 

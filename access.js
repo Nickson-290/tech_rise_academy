@@ -139,7 +139,60 @@
     const {error}=await db.from(TABLE).upsert(payload,{onConflict:"user_id"});
     busy=false;button.disabled=false;button.textContent="Save my answers and enter TechRise";
     if(error){status.className="tca-status tca-error";status.textContent="We couldn't save your answers: "+error.message+" Please try again.";return;}
+    await syncFeatureProgress();
     closeGate(payload.preferred_name,activeUser.email);
+  }
+  const featureForKey = key => key.startsWith("techrise-lab-") ? "coding-lab-projects" : key === "techrise-skills-check-v1" ? "skills-check" : key === "techrise-community-project-v1" ? "community-challenge" : null;
+  let progressCache = {}, progressUserId = null, progressSaveTimer = null, storagePatched = false;
+  function localFeaturePayload(feature) {
+    const payload = {};
+    for (let i=0;i<localStorage.length;i++) {
+      const key=localStorage.key(i);
+      if (key && featureForKey(key)===feature) payload[key]=localStorage.getItem(key);
+    }
+    return payload;
+  }
+  async function persistFeature(feature) {
+    if (!activeUser || !db || progressUserId!==activeUser.id) return;
+    const payload=progressCache[feature]||{};
+    const {error}=await db.from("student_feature_progress").upsert({user_id:activeUser.id,feature_key:feature,payload,updated_at:new Date().toISOString()},{onConflict:"user_id,feature_key"});
+    if(error) console.warn("TechRise progress sync:",feature,error.message);
+  }
+  function queueFeatureSave(feature) {
+    if(progressSaveTimer) clearTimeout(progressSaveTimer);
+    progressSaveTimer=setTimeout(()=>{persistFeature(feature).catch(()=>{});},450);
+  }
+  function installProgressSync() {
+    if(storagePatched || !window.Storage) return;
+    storagePatched=true;
+    const nativeSet=Storage.prototype.setItem, nativeRemove=Storage.prototype.removeItem;
+    Storage.prototype.setItem=function(key,value) {
+      nativeSet.call(this,key,value);
+      if(this===window.localStorage){const feature=featureForKey(String(key));if(feature&&progressUserId===activeUser?.id){progressCache[feature]=progressCache[feature]||{};progressCache[feature][String(key)]=String(value);queueFeatureSave(feature);}}
+    };
+    Storage.prototype.removeItem=function(key) {
+      nativeRemove.call(this,key);
+      if(this===window.localStorage){const feature=featureForKey(String(key));if(feature&&progressUserId===activeUser?.id){progressCache[feature]=progressCache[feature]||{};delete progressCache[feature][String(key)];queueFeatureSave(feature);}}
+    };
+  }
+  async function syncFeatureProgress() {
+    if(!activeUser || !db) return;
+    const {data,error}=await db.from("student_feature_progress").select("feature_key,payload").eq("user_id",activeUser.id);
+    if(error){console.warn("TechRise account progress could not be loaded:",error.message);installProgressSync();return;}
+    const remote={};(data||[]).forEach(row=>{remote[row.feature_key]=row.payload&&typeof row.payload==="object"&&!Array.isArray(row.payload)?row.payload:{};});
+    const features=["coding-lab-projects","skills-check","community-challenge"];
+    progressCache={};
+    for(const feature of features){
+      if(Object.prototype.hasOwnProperty.call(remote,feature)){
+        progressCache[feature]={...remote[feature]};
+        Object.entries(remote[feature]).forEach(([key,value])=>{if(featureForKey(key)===feature&&typeof value==="string")localStorage.setItem(key,value);});
+      } else {
+        progressCache[feature]=localFeaturePayload(feature);
+        if(Object.keys(progressCache[feature]).length) await persistFeature(feature);
+      }
+    }
+    progressUserId=activeUser.id;
+    installProgressSync();
   }
   function closeGate(name,email) {
     const greeting=document.getElementById("home-greeting");
@@ -167,6 +220,7 @@
       return;
     }
     if(!data){renderOnboarding(activeUser);return;}
+    await syncFeatureProgress();
     closeGate(data.preferred_name,activeUser.email);
   }
   async function init() {

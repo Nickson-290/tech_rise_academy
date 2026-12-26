@@ -1,19 +1,19 @@
-/* TechRise Academy — inverted monochrome: black surfaces, white text. */
+/* TechRise Academy — red surfaces, white text. */
 :root{
   color-scheme:dark;
-  --bg:#000;
+  --bg:#b00020;
   --ink:#fff;
   --muted:#fff;
-  --navy:#000;
-  --purple:#000;
-  --gold:#000;
-  --card:#000;
+  --navy:#b00020;
+  --purple:#b00020;
+  --gold:#b00020;
+  --card:#b00020;
   --line:#fff;
-  --soft:#000;
+  --soft:#b00020;
 }
 html,body{
-  background:#000 !important;
-  background-color:#000 !important;
+  background:#b00020 !important;
+  background-color:#b00020 !important;
   background-image:none !important;
   color:#fff !important;
 }
@@ -37,8 +37,8 @@ body :where(
   .toolbar,.toolbar select,.toolbar button,.lab-toolbar,.lab-tabs,
   .lab-task,.teacher-note,.ready-panel,.chat-context,.classroom-message
 ){
-  background:#000 !important;
-  background-color:#000 !important;
+  background:#b00020 !important;
+  background-color:#b00020 !important;
   background-image:none !important;
   color:#fff !important;
   border-color:#fff !important;
@@ -47,20 +47,20 @@ body :where(button,.btn,.action,[role="button"],input[type="submit"],
   .tab,.tab-button,.nav-link,.chip,.badge,.pill,
   .toolbar button,.tabs button,.lab-tabs button,.lesson-nav button,
   .quiz-options button,.chat-suggestions button,.tutor-prompts button){
-  background:#000 !important;
-  background-color:#000 !important;
+  background:#b00020 !important;
+  background-color:#b00020 !important;
   background-image:none !important;
   color:#fff !important;
   border:1px solid #fff !important;
 }
 body :where(a,a:hover,a:visited,nav a,.top a){color:#fff !important}
 body :where(input,textarea,select){
-  background:#000 !important;
-  background-color:#000 !important;
+  background:#b00020 !important;
+  background-color:#b00020 !important;
   color:#fff !important;
   border:1px solid #fff !important;
 }
-body :where(input,textarea)::placeholder{color:#fff !important;opacity:.65}
+body :where(input,textarea)::placeholder{color:#fff !important;opacity:.75}
 body :where(hr,.divider,.separator){border-color:#fff !important}
 body :where(svg){color:#fff !important}
 body :where(svg [stroke]:not([stroke="none"])){stroke:#fff !important}
@@ -69,14 +69,14 @@ body :where(button,.btn,.action,[role="button"],a,input,textarea,select):focus-v
   outline:2px solid #fff !important;
   outline-offset:3px;
 }
-/* Apply the same black/white inversion to the sign-in and onboarding overlay. */
+/* Sign-in, registration, onboarding and account controls follow the same red/white theme. */
 #tca-access-root{
-  background:#000 !important;
-  background-color:#000 !important;
+  background:#b00020 !important;
+  background-color:#b00020 !important;
   color:#fff !important;
 }
 #tca-access-root .tca-shell{
-  background:#000 !important;
+  background:#b00020 !important;
   color:#fff !important;
   border:1px solid #fff !important;
   box-shadow:none !important;
@@ -87,37 +87,32 @@ body :where(button,.btn,.action,[role="button"],a,input,textarea,select):focus-v
 #tca-access-root p,
 #tca-access-root label,
 #tca-access-root .tca-kicker,
-#tca-access-root .tca-privacy{
-  color:#fff !important;
-}
+#tca-access-root .tca-privacy{color:#fff !important}
 #tca-access-root input,
 #tca-access-root select,
 #tca-access-root textarea{
-  background:#000 !important;
+  background:#b00020 !important;
   color:#fff !important;
   border:1px solid #fff !important;
 }
 #tca-access-root input::placeholder,
-#tca-access-root textarea::placeholder{color:#fff !important;opacity:.65}
+#tca-access-root textarea::placeholder{color:#fff !important;opacity:.75}
 #tca-access-root .tca-btn,
 #tca-access-root button{
-  background:#000 !important;
+  background:#b00020 !important;
   color:#fff !important;
   border:1px solid #fff !important;
 }
 #tca-access-root .tca-choice,
-#tca-access-root .tca-status{
-  background:#000 !important;
+#tca-access-root .tca-status,
+#tca-access-root .tca-error{
+  background:#b00020 !important;
   color:#fff !important;
   border:1px solid #fff !important;
 }
-#tca-access-root .tca-error{
-  background:#000 !important;
-  color:#fff !important;
-}
 #tca-account-chip,
 #tca-account-chip button{
-  background:#000 !important;
+  background:#b00020 !important;
   color:#fff !important;
   border:1px solid #fff !important;
   box-shadow:none !important;

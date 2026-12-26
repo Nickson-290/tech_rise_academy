@@ -252,22 +252,40 @@
     chip.querySelector("#tca-account-label").textContent=(name||email||"TechRise learner")+" · Signed in";
   }
   async function isPwnedPassword(password) {
+    if (typeof password !== "string" || password.length === 0) throw new Error("Enter a password to check.");
     if (!window.crypto?.subtle) throw new Error("This browser cannot run the secure password check. Please use an updated browser.");
     const digest = await window.crypto.subtle.digest("SHA-1", new TextEncoder().encode(password));
     const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
     const prefix = hash.slice(0, 5), suffix = hash.slice(5);
-    const response = await fetch("https://api.pwnedpasswords.com/range/" + prefix, {
-      headers: { "Add-Padding": "true" }, cache: "no-store", referrerPolicy: "no-referrer"
-    });
-    if (!response.ok) throw new Error("The password safety service is temporarily unavailable. Please try again.");
-    return (await response.text()).split(/\r?\n/).some(row => {
-      const parts = row.trim().split(":");
-      return parts[0]?.toUpperCase() === suffix && Number(parts[1]) > 0;
+    if (!/^[A-F0-9]{5}$/.test(prefix) || !/^[A-F0-9]{35}$/.test(suffix)) throw new Error("The password safety check could not be completed.");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
+    let body;
+    try {
+      const response = await fetch("https://api.pwnedpasswords.com/range/" + prefix, {
+        headers: { "Add-Padding": "true" },
+        cache: "no-store",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error("Password safety service returned an error.");
+      body = await response.text();
+      if (body.length > 256000) throw new Error("Password safety response was unexpectedly large.");
+    } catch {
+      throw new Error("The password safety service is temporarily unavailable. Please try again.");
+    } finally {
+      window.clearTimeout(timeout);
+    }
+    return body.split(/\r?\n/).some(row => {
+      const match = /^([A-F0-9]{35}):(\d+)$/i.exec(row.trim());
+      return Boolean(match && match[1].toUpperCase() === suffix && Number(match[2]) > 0);
     });
   }
+  window.TCAPasswordSecurity = Object.freeze({ checkPwnedPassword: isPwnedPassword });
   function renderPasswordEditor(title,message) {
     const node=ensureRoot();
-    node.innerHTML=`<section class="tca-shell"><div class="tca-brand">TECH<span>RISE</span> ACADEMY</div><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p><form id="tca-password-update"><label for="tca-new-password">New password</label><input id="tca-new-password" type="password" minlength="12" autocomplete="new-password" required><label for="tca-confirm-password">Confirm new password</label><input id="tca-confirm-password" type="password" minlength="8" autocomplete="new-password" required><button class="tca-btn" type="submit">Save password</button></form><div class="tca-status" id="tca-password-status" hidden></div></section>`;
+    node.innerHTML=`<section class="tca-shell"><div class="tca-brand">TECH<span>RISE</span> ACADEMY</div><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p><form id="tca-password-update"><label for="tca-new-password">New password</label><input id="tca-new-password" type="password" minlength="12" autocomplete="new-password" required><label for="tca-confirm-password">Confirm new password</label><input id="tca-confirm-password" type="password" minlength="12" autocomplete="new-password" required><button class="tca-btn" type="submit">Save password</button></form><div class="tca-status" id="tca-password-status" hidden></div></section>`;
     node.querySelector("#tca-password-update").addEventListener("submit",async event=>{
       event.preventDefault();if(busy)return;
       const password=node.querySelector("#tca-new-password").value;

@@ -199,3 +199,5 @@ The interactive Coding Lab has its own page at `coding-lab.html`, linked directl
 - [Encrypted backup and staging restore guide](BACKUP-RESTORE.md)
 - [Auth email delivery setup](EMAIL-DELIVERY.md)
 - [Production operations runbook](OPERATIONS.md)
+
+- [Browser error reporting setup](SENTRY-SETUP.md)

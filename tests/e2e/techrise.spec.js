@@ -108,8 +108,16 @@ test("password breach checker uses k-anonymity and rejects compromised passwords
   const suffix = hash.slice(5);
   const requestedUrls = [];
   await page.route("https://api.pwnedpasswords.com/range/**", async route => {
+    if (route.request().method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers: {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, OPTIONS",
+        "access-control-allow-headers": "Add-Padding"
+      }});
+      return;
+    }
     requestedUrls.push(route.request().url());
-    await route.fulfill({ status: 200, contentType: "text/plain", body: `${suffix}:3\n` });
+    await route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, contentType: "text/plain", body: `${suffix}:3\n` });
   });
   await page.goto("/");
   await expect.poll(() => page.evaluate(() => Boolean(window.TCAPasswordSecurity))).toBe(true);
@@ -122,8 +130,16 @@ test("password breach checker uses k-anonymity and rejects compromised passwords
 });
 
 test("password breach checker fails closed when the breach service is unavailable", async ({ page }) => {
-  await page.route("https://api.pwnedpasswords.com/range/**", route =>
-    route.fulfill({ status: 503, contentType: "text/plain", body: "temporarily unavailable" }));
+  await page.route("https://api.pwnedpasswords.com/range/**", route => {
+    if (route.request().method() === "OPTIONS") {
+      return route.fulfill({ status: 204, headers: {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "GET, OPTIONS",
+        "access-control-allow-headers": "Add-Padding"
+      }});
+    }
+    return route.fulfill({ status: 503, headers: { "access-control-allow-origin": "*" }, contentType: "text/plain", body: "temporarily unavailable" });
+  });
   await page.goto("/");
   await expect.poll(() => page.evaluate(() => Boolean(window.TCAPasswordSecurity))).toBe(true);
   const message = await page.evaluate(async () => {
@@ -141,8 +157,17 @@ test("password breach checker fails closed when the breach service is unavailabl
 test("password recovery validates email and requests the production reset redirect", async ({ page }) => {
   const requests = [];
   await page.route("https://pcwyvxomogqhjlqssaop.supabase.co/auth/v1/recover**", async route => {
+    const cors = {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "POST, OPTIONS",
+      "access-control-allow-headers": "apikey, authorization, content-type, x-client-info"
+    };
+    if (route.request().method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers: cors });
+      return;
+    }
     requests.push({ url: route.request().url(), body: route.request().postDataJSON() });
-    await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+    await route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: "{}" });
   });
   await page.goto("/");
   await page.getByRole("button", { name: /forgot password/i }).click();

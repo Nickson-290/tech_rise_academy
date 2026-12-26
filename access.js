@@ -196,8 +196,7 @@
     }
     progressUserId=activeUser.id;
     installProgressSync();
-    const reloadKey="tca-progress-hydrated-"+activeUser.id;
-    if(remoteChanged&&sessionStorage.getItem(reloadKey)!=="yes"){sessionStorage.setItem(reloadKey,"yes");window.location.reload();}
+    if(remoteChanged) window.location.reload();
   }
   function closeGate(name,email) {
     const greeting=document.getElementById("home-greeting");

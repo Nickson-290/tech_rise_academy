@@ -73,10 +73,19 @@ jobs:
           node --check /tmp/techrise-showcase.js
           node --check /tmp/techrise-moderator.js
           node --check access.js
+          node --check techrise-guide.js
           node --check worker/src/index.js
       - name: Verify independent learning spaces
         run: |
           test -f access.js
+          test -f techrise-guide.js
+          test -f supabase/migrations/20261226100000_techrise_student_guide_notices.sql
+          grep -q 'techrise-guide.js' index.html
+          grep -q 'Student Guide' techrise-guide.js
+          grep -q 'does not teach academic subjects' techrise-guide.js
+          grep -q 'techrise_student_notices' techrise-guide.js
+          grep -q 'Publish an official student notice' moderator.html
+          grep -q 'techrise_student_notices' moderator.html
           test -f supabase/migrations/20261225235900_student_onboarding_profiles.sql
           for page in index.html curriculum.html coding-lab.html tutor-v2.html help.html skills-check.html community-challenge.html project-showcase.html certificate.html learner-pilot.html moderator.html; do grep -q 'src="access.js' "$page"; done
           grep -q 'student_onboarding_profiles' access.js

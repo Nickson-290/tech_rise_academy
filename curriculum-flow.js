@@ -144,7 +144,7 @@ async function askTeacher(message,showStudent){
  if(showStudent){thread.push({role:"user",content:message});appendMessage(message,"user")}
  const pending=document.createElement("div");pending.className="classroom-message teacher";pending.textContent="Your teacher is thinking…";$("classroomMessages")?.append(pending);
  try{
-  const response=await fetch(API+"/api/tutor",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({message,context:context(),history:thread.slice(-12)})});
+  const response=await window.techriseFetchAI("/api/tutor",{message,context:context(),history:thread.slice(-12)});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"The AI teacher is unavailable.");
   pending.remove();thread.push({role:"assistant",content:data.reply});saveThread();appendMessage(data.reply,"assistant");
   setStatus("classroomChatStatus","Your AI teacher is here. Ask questions and discuss the lesson freely.");
@@ -187,7 +187,7 @@ async function generateQuiz(){
  const bankKey="techrise-flow-quiz-bank-day-"+expectedDay;
  let avoidQuestions=[];try{avoidQuestions=JSON.parse(localStorage.getItem(bankKey)||"[]")}catch{}
  try{
-  const res=await fetch(API+"/api/assessment",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({context:context(),attemptNumber:quizAttempt,avoidQuestions:avoidQuestions.slice(-30)})});
+  const res=await window.techriseFetchAI("/api/assessment",{context:context(),attemptNumber:quizAttempt,avoidQuestions:avoidQuestions.slice(-30)});
   const data=await res.json();if(!res.ok)throw new Error(data.error||"Could not generate your quiz.");
   quiz=data.questions;quizAnswers={};try{localStorage.setItem(bankKey,JSON.stringify(avoidQuestions.concat(quiz.map(q=>q.question)).slice(-30)));localStorage.setItem(quizKey(),JSON.stringify(quiz));localStorage.setItem(answersKey(),"{}")}catch{}renderQuiz();
  }catch(e){setStatus("classroomChatStatus",e.message);button.disabled=false;button.textContent="Try generating the challenge again"}
@@ -267,7 +267,7 @@ $("submitActivity")?.addEventListener("click",async()=>{
   const blob=await compressImage(file);if(blob.size>3500*1024)throw new Error("The photo is still too large after compression. Choose a smaller image.");
   const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(blob)});
   setStatus("activityStatus","AI examiner is reviewing the visible evidence…");
-  const res=await fetch(API+"/api/assess-project",{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({context:Object.assign(context(),{learnerExplanation:explanation}),mimeType:"image/jpeg",imageBase64:base64})});
+  const res=await window.techriseFetchAI("/api/assess-project",{context:Object.assign(context(),{learnerExplanation:explanation}),mimeType:"image/jpeg",imageBase64:base64});
   const assessment=await res.json();if(!res.ok)throw new Error(assessment.error||"The examiner could not assess this photo.");
   const path=user.id+"/"+record.id+"/"+Date.now()+".jpg";
   const {error:uploadError}=await db.storage.from("class-activity-evidence").upload(path,blob,{contentType:"image/jpeg",upsert:false});

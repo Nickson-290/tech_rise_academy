@@ -215,6 +215,7 @@
     if(!session?.user){activeUser=null;renderLogin("Sign in to unlock the academy.",false);return;}
     activeUser=session.user;
     if(activeUser.app_metadata?.techrise_role==="moderator"){
+      ensureRoot();
       closeGate("TechRise Moderator",activeUser.email);
       return;
     }

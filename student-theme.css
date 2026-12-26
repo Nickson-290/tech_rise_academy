@@ -19,10 +19,9 @@ html,body{
   background-image:none !important;
   color:#FFFFFF !important;
 }
-body,body *:not(img):not(video):not(canvas){
-  color:#FFFFFF !important;
-  box-shadow:none !important;
-}
+body{color:#FFFFFF !important}
+body :where(h1,h2,h3,h4,h5,h6){color:#FFFFFF}
+body :where(p,li,label,small,figcaption,td,th){line-height:1.6}
 body :where(
   header,nav,nav[aria-label],.top,footer,main,section,article,aside,
   .card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,

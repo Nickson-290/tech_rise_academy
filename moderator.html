@@ -67,6 +67,10 @@ async function saveNotice(publish){
  const title=$("noticeTitle").value.trim(),message=$("noticeMessage").value.trim(),category=$("noticeCategory").value,status=$("noticeStatus");
  if(title.length<4||message.length<10){status.textContent="Enter a title (at least 4 characters) and message (at least 10 characters).";return}
  if(!$("noticeSafeConfirm").checked){status.textContent="Confirm that this is approved public student information and contains no confidential company information.";return}
+ if(publish){
+  const blocked=[/\\b(?:password|passcode|api[_ -]?key|service[_ -]?role|secret key|private key|access token|refresh token|internal only|confidential|non-public|staff-only)\\b/i,/\\b(?:sk_live|sb_secret|eyJ[A-Za-z0-9_-]{20,})/i,/\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b/i,/\\+?\\d[\\d\\s().-]{8,}\\d/];
+  if(blocked.some(pattern=>pattern.test(title+" "+message))){status.textContent="Publishing blocked: this text appears to contain a secret, private/internal term or personal contact detail. Remove it and publish only approved student-facing information.";return}
+ }
  const toIso=id=>$(id).value?new Date($(id).value).toISOString():null;
  const publishAt=toIso("noticePublishAt"),expiresAt=toIso("noticeExpiresAt");
  if(publishAt&&expiresAt&&new Date(expiresAt)<=new Date(publishAt)){status.textContent="Expiry must be later than the publish date.";return}

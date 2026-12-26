@@ -43,20 +43,20 @@ jobs:
             exit 1
           fi
 
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
-          version: 2.81.3
+          version: 3.5.0
 
       - name: Dump roles, schema, migration history and application data
         shell: bash
         run: |
           set -euo pipefail
           umask 077
-          supabase db dump --db-url "${SUPABASE_DB_URL}" -f roles.sql --role-only
-          supabase db dump --db-url "${SUPABASE_DB_URL}" -f schema.sql
-          supabase db dump --db-url "${SUPABASE_DB_URL}" -f history_schema.sql --schema supabase_migrations
-          supabase db dump --db-url "${SUPABASE_DB_URL}" -f history_data.sql --use-copy --data-only --schema supabase_migrations
-          supabase db dump --db-url "${SUPABASE_DB_URL}" -f data.sql --use-copy --data-only \
+          supabase db dump --remote="${SUPABASE_DB_URL}" -f roles.sql --role-only
+          supabase db dump --remote="${SUPABASE_DB_URL}" -f schema.sql
+          supabase db dump --remote="${SUPABASE_DB_URL}" -f history_schema.sql --schema supabase_migrations
+          supabase db dump --remote="${SUPABASE_DB_URL}" -f history_data.sql --use-copy --data-only --schema supabase_migrations
+          supabase db dump --remote="${SUPABASE_DB_URL}" -f data.sql --use-copy --data-only \
             -x "storage.buckets_vectors" \
             -x "storage.vector_indexes" \
             -x "storage.buckets_analytics"

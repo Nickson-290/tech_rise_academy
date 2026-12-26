@@ -25,6 +25,7 @@ The repository contains the SMTP setup guide and branded templates. Public email
 ## Monitoring and incident response
 
 - The scheduled GitHub Actions workflow checks the public homepage and Worker health endpoint every six hours. A failed run is an availability signal, not full synthetic monitoring.
+- Every app page loads `tca-runtime.js`, which keeps a short, redacted in-memory browser diagnostic buffer and records basic navigation timings. It does not transmit learner data or errors to an external vendor; centralized external error reporting still requires an approved provider and endpoint.
 - Review Supabase Auth, Postgres, Storage and Edge Function logs after a report of login, progress or assessment failure.
 - Record the UTC time, affected route, browser, request/trace identifier and a redacted error. Never collect passwords, access tokens, full email contents or student submissions in public issue reports.
 - For suspected key exposure: rotate the affected provider key, update the encrypted secret, redeploy, verify health, and inspect recent usage. Never paste keys into chat or issue comments.

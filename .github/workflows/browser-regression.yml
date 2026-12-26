@@ -13,14 +13,17 @@ concurrency:
 jobs:
   browser-regression:
     runs-on: ubuntu-latest
-    container:
-      image: mcr.microsoft.com/playwright:v1.57.0-noble
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Verify Node and npm
         run: node --version && npm --version
       - run: npm install --no-audit --no-fund
+      - name: Install Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
       - name: Verify Playwright package
         run: npx playwright --version
       - name: Check authenticated test account configuration

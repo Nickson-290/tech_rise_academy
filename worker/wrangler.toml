@@ -9,7 +9,7 @@ SUPABASE_PUBLISHABLE_KEY = "sb_publishable_5PTpCIu5Ys6Ra_mT5SL1lQ__E0YC_7G"
 
 [[ratelimits]]
 name = "USER_RATE_LIMITER"
-namespace_id = 731902
+namespace_id = "731902"
 
 [ratelimits.simple]
 limit = 20

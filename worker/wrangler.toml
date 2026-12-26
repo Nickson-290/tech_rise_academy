@@ -4,3 +4,13 @@ compatibility_date = "2026-12-22"
 
 [vars]
 GEMINI_MODEL = "gemini-3.5-flash-lite"
+SUPABASE_URL = "https://pcwyvxomogqhjlqssaop.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_5PTpCIu5Ys6Ra_mT5SL1lQ__E0YC_7G"
+
+[[ratelimits]]
+name = "USER_RATE_LIMITER"
+namespace_id = 731902
+
+[ratelimits.simple]
+limit = 20
+period = 60

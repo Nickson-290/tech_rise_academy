@@ -33,6 +33,46 @@ for (const [path, label] of pages) {
       content: document.documentElement.scrollWidth
     }));
     expect(dimensions.content, `${path} has horizontal overflow at ${dimensions.viewport}px`).toBeLessThanOrEqual(dimensions.viewport + 2);
+    const contrastIssues = await page.evaluate(() => {
+      const parse = value => {
+        const m = value.match(/rgba?\\((\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)/i);
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+      };
+      const luminance = rgb => {
+        const channels = rgb.map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+      };
+      const ratio = (a, b) => {
+        const x = luminance(a), y = luminance(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+      };
+      const selectors = "h1,h2,h3,h4,p,li,label,small,button,a,input,textarea,select,legend";
+      const issues = [];
+      for (const el of document.querySelectorAll(selectors)) {
+        const rect = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        if (!rect.width || !rect.height || style.visibility === "hidden" || style.display === "none" || Number(style.opacity) === 0) continue;
+        if (style.backgroundImage !== "none") continue;
+        const fg = parse(style.color);
+        if (!fg) continue;
+        let bg = null, parent = el;
+        while (parent && !bg) {
+          const ps = getComputedStyle(parent);
+          if (ps.backgroundImage !== "none") break;
+          const parsed = parse(ps.backgroundColor);
+          if (parsed && !/rgba?\\(\\s*0\\s*,\\s*0\\s*,\\s*0\\s*,\\s*0\\s*\\)/i.test(ps.backgroundColor)) bg = parsed;
+          parent = parent.parentElement;
+        }
+        if (!bg) bg = parse(getComputedStyle(document.body).backgroundColor) || [16,28,58];
+        const large = parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 18.66 && Number(style.fontWeight) >= 700);
+        const minimum = large ? 3 : 4.5;
+        const actual = ratio(fg, bg);
+        if (actual < minimum) issues.push({tag:el.tagName, text:(el.innerText || el.getAttribute("aria-label") || el.getAttribute("placeholder") || "").trim().slice(0,45), contrast:Number(actual.toFixed(2)), minimum});
+        if (issues.length >= 12) break;
+      }
+      return issues;
+    });
+    expect(contrastIssues, `${path} contrast failures: ${JSON.stringify(contrastIssues)}`).toEqual([]);
     expect(failures, `${path} browser errors: ${failures.join("; ")}`).toEqual([]);
   });
 }

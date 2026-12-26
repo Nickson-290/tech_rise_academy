@@ -61,9 +61,12 @@ jobs:
           set -euo pipefail
           cd encrypted-backup
           sha256sum --check techrise-db-backup.sha256
+          printf '%s' "${BACKUP_ENCRYPTION_PASSPHRASE}" > "$RUNNER_TEMP/tca-backup-passphrase"
+          chmod 600 "$RUNNER_TEMP/tca-backup-passphrase"
           gpg --batch --yes --pinentry-mode loopback \
-            --passphrase "${BACKUP_ENCRYPTION_PASSPHRASE}" \
+            --passphrase-file "$RUNNER_TEMP/tca-backup-passphrase" \
             --decrypt --output ../techrise-db-backup.tar.gz techrise-db-backup.tar.gz.gpg
+          rm -f "$RUNNER_TEMP/tca-backup-passphrase"
           cd ..
           mkdir restore
           tar -xzf techrise-db-backup.tar.gz -C restore

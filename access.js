@@ -19,7 +19,7 @@
   #tca-access-root h1{font-size:clamp(1.8rem,5vw,2.55rem);line-height:1.08;letter-spacing:-.055em;margin:5px 0 12px;color:#202447}
   #tca-access-root p{color:#68708d;margin:8px 0 18px}
   #tca-access-root label{display:block;font-size:.9rem;font-weight:750;margin:14px 0 6px}
-  #tca-access-root input[type=email],#tca-access-root input[type=text],#tca-access-root select,#tca-access-root textarea{width:100%;border:1px solid #d9d3e8;border-radius:11px;padding:12px 13px;font:inherit;color:#202447;background:#fff}
+  #tca-access-root input[type=email],#tca-access-root input[type=password],#tca-access-root input[type=text],#tca-access-root select,#tca-access-root textarea{width:100%;border:1px solid #d9d3e8;border-radius:11px;padding:12px 13px;font:inherit;color:#202447;background:#fff}
   #tca-access-root textarea{min-height:112px;resize:vertical}
   #tca-access-root input:focus,#tca-access-root select:focus,#tca-access-root textarea:focus,#tca-access-root button:focus-visible{outline:3px solid #b8a8ee;outline-offset:2px}
   #tca-access-root .tca-btn{border:0;border-radius:12px;padding:13px 18px;background:#27305f;color:#fff;font:inherit;font-weight:800;cursor:pointer;width:100%;margin-top:17px}
@@ -52,21 +52,19 @@
       <div class="tca-brand">TECH<span>RISE</span> ACADEMY</div>
       <div class="tca-kicker">Your 12-week journey starts here</div>
       <h1 id="tca-title">Sign in to enter TechRise.</h1>
-      <p>Sign in or create your learner account using your email address and password.</p>
+      <p>Use your registered email address and password to sign in.</p>
       <form id="tca-login-form">
         <label for="tca-email">Email address</label>
         <input id="tca-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254">
         <label for="tca-password">Password</label>
         <input id="tca-password" name="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" minlength="8" required>
-        <button class="tca-btn" id="tca-login-submit" type="submit">Sign in with password</button>
+        <button class="tca-btn" id="tca-login-submit" type="submit">Sign in</button>
       </form>
-      <button class="tca-btn" id="tca-create-account" type="button" style="background:#fff;color:#202447;border:1px solid #202447">Create account with email</button>
       <button id="tca-forgot-password" type="button" style="display:block;margin:12px auto 0;border:0;background:transparent;color:#202447;text-decoration:underline;cursor:pointer">Forgot password?</button>
       <div class="tca-status ${isError?"tca-error":""}" id="tca-login-status" ${message?"":"hidden"}>${escapeHtml(message||"")}</div>
       <div class="tca-privacy">Use a strong, unique password to protect your learner account.</div>
     </section>`;
     node.querySelector("#tca-login-form").addEventListener("submit", signInWithPassword);
-    node.querySelector("#tca-create-account").addEventListener("click", createPasswordAccount);
     node.querySelector("#tca-forgot-password").addEventListener("click", sendPasswordReset);
     const email=node.querySelector("#tca-email"); if(email) email.focus();
   }
@@ -81,29 +79,11 @@
     setLoginBusy(button,status,"Signing in…");
     try {
       const {error}=await db.auth.signInWithPassword({email,password});
-      busy=false;button.disabled=false;button.textContent="Sign in with password";
-      if(error){status.className="tca-status tca-error";status.textContent=/invalid login credentials/i.test(error.message||"")?"Email or password is incorrect. If this is your first visit, create an account.":error.message;return;}
+      busy=false;button.disabled=false;button.textContent="Sign in";
+      if(error){status.className="tca-status tca-error";status.textContent=/invalid login credentials/i.test(error.message||"")?"Email or password is incorrect. Check your details and try again.":error.message;return;}
       status.textContent="Signed in. Preparing your learner account…";
     } catch(err) {
-      busy=false;button.disabled=false;button.textContent="Sign in with password";status.className="tca-status tca-error";status.textContent="Sign-in failed. Check your connection and try again. "+(err?.message||"");
-    }
-  }
-  async function createPasswordAccount() {
-    if(busy) return;
-    const email=root.querySelector("#tca-email").value.trim();
-    const password=root.querySelector("#tca-password").value;
-    const button=root.querySelector("#tca-create-account"),status=root.querySelector("#tca-login-status");
-    if(!email||password.length<8){status.hidden=false;status.className="tca-status tca-error";status.textContent="Enter a valid email address and a password of at least 8 characters.";return;}
-    setLoginBusy(button,status,"Creating account…");
-    try {
-      const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:PRODUCTION_REDIRECT}});
-      busy=false;button.disabled=false;button.textContent="Create a new learner account";
-      if(error){status.className="tca-status tca-error";status.textContent=error.message;return;}
-      if(data.session){status.textContent="Account created. Opening your learner questionnaire…";return;}
-      status.className="tca-status tca-error";
-      status.textContent="Your account was created. Check your email to confirm it, then return here to sign in. Email confirmation is controlled by the TechRise authentication settings.";
-    } catch(err) {
-      busy=false;button.disabled=false;button.textContent="Create a new learner account";status.className="tca-status tca-error";status.textContent="Account creation failed. "+(err?.message||"Check your connection and try again.");
+      busy=false;button.disabled=false;button.textContent="Sign in";status.className="tca-status tca-error";status.textContent="Sign-in failed. Check your connection and try again. "+(err?.message||"");
     }
   }
   async function sendPasswordReset() {

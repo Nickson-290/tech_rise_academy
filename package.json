@@ -1,0 +1,8 @@
+{
+  "name": "techrise-academy",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Browser regression tests for TechRise Academy",
+  "scripts": { "test:e2e": "playwright test" },
+  "devDependencies": { "@playwright/test": "1.57.0" }
+}

@@ -130,3 +130,43 @@ input:focus,textarea:focus,select:focus{
   color:#000000 !important;
 }
 hr, .divider, .separator{border-color:#87ceeb !important}
+
+
+/* Text contrast correction: white text everywhere except on genuinely white bars. */
+html,body,
+body :where(*):not(pre):not(code):not(.CodeMirror):not(.monaco-editor):not(iframe){
+  color:#ffffff !important;
+}
+body :where(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,legend,summary,dt,dd,figcaption),
+a,a:hover,nav a,.top a{
+  color:#ffffff !important;
+}
+/* White bars keep dark text for readable contrast. */
+[style*="background-color: white" i],
+[style*="background: white" i],
+[style*="background-color:#fff" i],
+[style*="background:#fff" i],
+[style*="background-color: #fff" i],
+[style*="background: #fff" i],
+.white-bar,.bg-white,.background-white,.white-background{
+  color:#000000 !important;
+}
+[style*="background-color: white" i] *,
+[style*="background: white" i] *,
+[style*="background-color:#fff" i] *,
+[style*="background:#fff" i] *,
+[style*="background-color: #fff" i] *,
+[style*="background: #fff" i] *,
+.white-bar *, .bg-white *, .background-white *, .white-background *{
+  color:#000000 !important;
+}
+/* Sky-blue controls and chat/search bars use white text, not black. */
+button,.btn,.action,[role="button"],input[type="submit"],
+.tab,.tab-button,.nav-link,.chip,.badge,
+input:not([type="checkbox"]):not([type="radio"]),textarea,select,
+input[type="search"],.search input,.search-bar input,.search-box input,
+.chat-input,.message-input,.chat-composer,.message-composer,
+.chat-box input,.chat-box textarea,.chat-panel input,.chat-panel textarea{
+  color:#ffffff !important;
+}
+input::placeholder,textarea::placeholder{color:#ffffff !important;opacity:.85}

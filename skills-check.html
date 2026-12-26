@@ -19,13 +19,13 @@
 <main>
 <section class="hero"><div class="eyebrow">Learn • Check • Grow</div><h1>See what you can <span style="color:#6556a8">do now.</span></h1><p>A short digital-skills checkpoint helps you notice what you already understand and what to practise next. Take it before your learning journey and again after you have studied.</p></section>
 <section class="card">
-<div class="notice"><b>Honest measurement:</b> This is an informal, unvalidated learning activity—not a formal exam or proof that TechRise caused a score change. The same questions are used twice, so familiarity can affect the second score. Results stay in this browser; no name, email or answer is uploaded.</div>
+<div class="notice"><b>Honest measurement:</b> This is an informal, unvalidated learning activity—not a formal exam or proof that TechRise caused a score change. The same questions are used twice, so familiarity can affect the second score. Your checkpoint scores are saved privately to your TechRise account so you can return on another device. Your answers are not published.</div>
 <h2 id="stageTitle">Start with your baseline</h2>
 <p class="muted" id="stageDescription">Answer these 10 questions before you begin. It is okay not to know everything. Your first score will be saved as your starting point.</p>
 <div id="checkpoint"><div id="questionList"></div><div class="progress" aria-label="Checkpoint progress"><span id="progressFill"></span></div><p id="progressText" class="muted" aria-live="polite">10 questions · No timer</p><div class="actions"><button id="submitCheck" class="btn" type="button">Submit baseline check</button></div></div>
 <div id="results" hidden aria-live="polite"></div>
 </section>
-<section class="card"><h2>Your learning evidence</h2><p class="muted">Your comparison is stored only on this device. Export a copy if you want to keep it or include it in a project presentation. Do not present this informal check as independent research.</p><div id="comparison" class="notice">Complete your baseline check to begin.</div><div class="actions"><button id="exportReport" class="btn alt" type="button" disabled>Export my results</button><button id="resetCheck" class="btn alt" type="button">Reset this device's check</button></div></section>
+<section class="card"><h2>Your learning evidence</h2><p class="muted">Your comparison is stored privately in your TechRise account. Export a copy if you want to keep it or include it in a project presentation. Do not present this informal check as independent research.</p><div id="comparison" class="notice">Complete your baseline check to begin.</div><div class="actions"><button id="exportReport" class="btn alt" type="button" disabled>Export my results</button><button id="resetCheck" class="btn alt" type="button">Reset this device's check</button></div></section>
 </main>
 <footer class="footer">TechRise Academy · Learn Technology. Build Your Future.</footer>
 </div>
@@ -83,7 +83,7 @@ function showResult(score,showAnswers){
 }
 document.getElementById("submitCheck").addEventListener("click",submit);
 document.getElementById("exportReport").addEventListener("click",()=>{
- const report={project:"TechRise Academy",assessment:"Informal digital skills checkpoint",baselineScore:saved.baseline,followUpScore:saved.post,scoreDifference:saved.post===null?null:saved.post-saved.baseline,baselineAt:saved.baselineAt,followUpAt:saved.postAt,limitations:["Not a validated assessment","Same questions are used twice","Scores are self-directed and not independently verified","Results are stored only in this browser"]};
+ const report={project:"TechRise Academy",assessment:"Informal digital skills checkpoint",baselineScore:saved.baseline,followUpScore:saved.post,scoreDifference:saved.post===null?null:saved.post-saved.baseline,baselineAt:saved.baselineAt,followUpAt:saved.postAt,limitations:["Not a validated assessment","Same questions are used twice","Scores are self-directed and not independently verified","Results are stored privately in your TechRise account"]};
  const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="techrise-learning-check.json";a.click();URL.revokeObjectURL(url);
 });
 document.getElementById("resetCheck").addEventListener("click",()=>{if(!confirm("Delete the baseline and follow-up scores saved in this browser?"))return;localStorage.removeItem(key);saved=loadSaved();stage="baseline";document.getElementById("checkpoint").hidden=false;render();renderComparison();});

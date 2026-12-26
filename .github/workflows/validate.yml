@@ -73,12 +73,25 @@ jobs:
           node --check /tmp/techrise-showcase.js
           node --check /tmp/techrise-moderator.js
           node --check access.js
+          node --check curriculum-flow.js
           node --check techrise-guide.js
           node --check worker/src/index.js
       - name: Verify independent learning spaces
         run: |
           test -f access.js
           test -f techrise-guide.js
+          test -f curriculum-flow.js
+          test -f supabase/migrations/20261226103000_student_feature_progress_cloud_sync.sql
+          test -f supabase/migrations/20261226103100_student_public_nickname_profile.sql
+          grep -q 'student_feature_progress' access.js
+          grep -q 'syncFeatureProgress' access.js
+          ! grep -q 'classAuthForm' curriculum.html
+          ! grep -q 'signInWithOtp' curriculum-flow.js
+          ! grep -q 'sendMagicLink' project-showcase.html
+          ! grep -q 'signInWithOtp' project-showcase.html
+          ! grep -q 'Moderator sign-in' moderator.html
+          grep -q 'student_class_feedback' curriculum-flow.js
+          grep -q 'updateFeedbackFormAccess' curriculum-flow.js
           test -f supabase/migrations/20261226100000_techrise_student_guide_notices.sql
           grep -q 'techrise-guide.js' index.html
           grep -q 'Student Guide' techrise-guide.js
@@ -163,7 +176,8 @@ jobs:
           grep -q 'value="contrast"' coding-lab.html
           grep -q 'getContrastRatio' coding-lab.html
           grep -q 'setInterval' coding-lab.html
-          echo "Independent learning spaces, classroom chat, TechRise Help, and Coding Lab checks passed." || true
+          echo "Independent learning spaces, single account, community feedback, and cloud progress checks passed."
+          true
 
       - name: Verify Netlify configuration
         run: |

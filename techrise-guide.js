@@ -38,8 +38,8 @@ function addStyles(){if($("tca-guide-styles"))return;const s=document.createElem
 #quick-help-panel .guide-scope{font-size:.78rem!important;color:#737b96!important;border-top:1px solid #e5e0f1;padding-top:10px;margin-top:12px!important}
 `;document.head.appendChild(s)}
 function init(){
- const panel=$("quick-help-panel"),search=$("help-search"),links=$("help-links"),empty=$("help-no-results");
- if(!panel||!search||!links)return;
+ const panel=$("quick-help-panel");
+ if(!panel)return;
  addStyles();
  panel.innerHTML=`<h2 id="quick-help-title">TechRise Student Guide</h2>
  <p>Official student-facing guidance on TechRise rules, programme information and how to use the academy.</p>
@@ -63,7 +63,13 @@ function init(){
  root.innerHTML=active.length?active.map(n=>`<article class="guide-notice"><small>${esc(n.category)} · ${esc(new Date(n.publish_at||n.created_at).toLocaleDateString())}</small><h3>${esc(n.title)}</h3><p>${esc(n.message)}</p></article>`).join(""):"<p>There are no current student announcements.</p>";
  }catch(e){root.textContent="Student announcements could not be loaded right now. Please try again later."}
  }
- const oldButton=$("help-fab");if(oldButton){oldButton.setAttribute("aria-label","Open TechRise Student Guide");oldButton.setAttribute("title","TechRise Student Guide")}
+ const oldButton=$("help-fab");
+ if(oldButton){
+  oldButton.setAttribute("aria-label","Open TechRise Student Guide");oldButton.setAttribute("title","TechRise Student Guide");
+  const setOpen=open=>{panel.hidden=!open;oldButton.setAttribute("aria-expanded",String(open));oldButton.setAttribute("aria-label",open?"Close TechRise Student Guide":"Open TechRise Student Guide");oldButton.textContent=open?"×":"?";if(open)q.focus()};
+  oldButton.addEventListener("click",()=>setOpen(panel.hidden));
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden){setOpen(false);oldButton.focus()}});
+ }
  const linksBox=$("help-links");if(linksBox){linksBox.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&a.href)panel.hidden=true})}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();

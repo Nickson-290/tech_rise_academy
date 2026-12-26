@@ -170,3 +170,46 @@ input[type="search"],.search input,.search-bar input,.search-box input,
   color:#ffffff !important;
 }
 input::placeholder,textarea::placeholder{color:#ffffff !important;opacity:.85}
+
+
+/* High-contrast text on white surfaces across every TechRise page.
+   Scope the correction to white panels/cards so the burgundy page theme
+   and sky-blue controls retain their existing white text. */
+:where(
+  .white-bar,.bg-white,.background-white,.white-background,
+  .stat,.lesson,.daily-panel,.day-card,.tutor-section,.lab,
+  .lesson-step,.classroom-chat,.classroom-messages,.quiz-area,
+  .learning-search,.resume-card,.mobile-quick,
+  .curriculum-command article,.assessment-question,
+  .classroom-workspace,.flow-form,.flow-feedback-card,
+  .flow-score-grid,.flow-score-grid article,.flow-lock,.flow-success
+){
+  color:#000000 !important;
+}
+:where(
+  .white-bar,.bg-white,.background-white,.white-background,
+  .stat,.lesson,.daily-panel,.day-card,.tutor-section,.lab,
+  .lesson-step,.classroom-chat,.classroom-messages,.quiz-area,
+  .learning-search,.resume-card,.mobile-quick,
+  .curriculum-command article,.assessment-question,
+  .classroom-workspace,.flow-form,.flow-feedback-card,
+  .flow-score-grid,.flow-score-grid article,.flow-lock,.flow-success
+) :where(
+  h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,em,i,
+  span:not(.sr-only),legend,summary,dt,dd,figcaption,
+  a:not(.btn):not([role="button"])
+){
+  color:#000000 !important;
+}
+/* Keep sky-blue interactive controls legible inside white panels. */
+:where(
+  .white-bar,.bg-white,.background-white,.white-background,
+  .stat,.lesson,.daily-panel,.day-card,.tutor-section,.lab,
+  .lesson-step,.classroom-chat,.classroom-messages,.quiz-area,
+  .learning-search,.resume-card,.mobile-quick,
+  .curriculum-command article,.assessment-question,
+  .classroom-workspace,.flow-form,.flow-feedback-card,
+  .flow-score-grid,.flow-score-grid article,.flow-lock,.flow-success
+) :where(button,.btn,.action,[role="button"],input[type="submit"]){
+  color:#ffffff !important;
+}

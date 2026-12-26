@@ -214,6 +214,10 @@
   async function handleSession(session) {
     if(!session?.user){activeUser=null;renderLogin("Sign in to unlock the academy.",false);return;}
     activeUser=session.user;
+    if(activeUser.app_metadata?.techrise_role==="moderator"){
+      closeGate("TechRise Moderator",activeUser.email);
+      return;
+    }
     const node=ensureRoot();
     node.innerHTML='<section class="tca-shell"><div class="tca-brand">TECH<span>RISE</span> ACADEMY</div><h1>Checking your learner account…</h1><p>One moment while we securely prepare your academy access.</p></section>';
     const {data,error}=await db.from(TABLE).select("preferred_name").eq("user_id",activeUser.id).maybeSingle();

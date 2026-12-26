@@ -137,20 +137,46 @@ test("password breach checker fails closed when the breach service is unavailabl
   expect(message).toContain("temporarily unavailable");
 });
 
-test("optional authenticated learner journey", async ({ page }) => {
+
+test("password recovery validates email and requests the production reset redirect", async ({ page }) => {
+  const requests = [];
+  await page.route("https://pcwyvxomogqhjlqssaop.supabase.co/auth/v1/recover**", async route => {
+    requests.push({ url: route.request().url(), body: route.request().postDataJSON() });
+    await route.fulfill({ status: 200, contentType: "application/json", body: "{}" });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /forgot password/i }).click();
+  await expect(page.locator("#tca-login-status")).toContainText("Enter your account email first.");
+  await page.locator("#tca-email").fill("tca-reset-test@example.invalid");
+  await page.getByRole("button", { name: /forgot password/i }).click();
+  await expect(page.locator("#tca-login-status")).toContainText("password reset email has been requested", { timeout: 10000 });
+  expect(requests).toHaveLength(1);
+  expect(requests[0].body.email).toBe("tca-reset-test@example.invalid");
+  expect(requests[0].url).toContain("auth=reset");
+});
+
+async function signInTestLearner(page) {
   test.skip(!process.env.TCA_E2E_EMAIL || !process.env.TCA_E2E_PASSWORD,
-    "Set TCA_E2E_EMAIL and TCA_E2E_PASSWORD as repository Actions secrets to run authenticated journeys.");
+    "Set TCA_E2E_EMAIL and TCA_E2E_PASSWORD as repository Actions secrets for a dedicated synthetic learner.");
   await page.goto("/");
   await page.locator("#tca-email").fill(process.env.TCA_E2E_EMAIL);
   await page.locator("#tca-password").fill(process.env.TCA_E2E_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.locator("#tca-access-root")).toHaveCount(0, { timeout: 30000 });
   await expect(page.locator("#tca-account-chip")).toBeVisible();
+}
+
+test("optional authenticated learner can sign in and open Curriculum", async ({ page }) => {
+  await signInTestLearner(page);
   await page.goto("/curriculum.html");
   await expect(page.locator("body")).toContainText(/lesson|classroom|week/i);
+});
+
+test("optional authenticated learner can run and save a Coding Lab project", async ({ page }) => {
+  await signInTestLearner(page);
   await page.goto("/coding-lab.html");
   if (await page.locator("#labGate").isVisible()) {
-    test.skip(true, "The dedicated E2E learner must have completed the 28 prerequisite coding lessons.");
+    test.skip(true, "Complete the 28 prerequisite coding lessons on the dedicated E2E learner before testing the editor.");
   }
   const html = "<main><h1>Browser regression</h1><p>Saved draft test.</p></main>";
   await page.locator("#htmlCode").fill(html);

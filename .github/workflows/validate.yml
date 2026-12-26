@@ -163,7 +163,7 @@ jobs:
           grep -q 'value="contrast"' coding-lab.html
           grep -q 'getContrastRatio' coding-lab.html
           grep -q 'setInterval' coding-lab.html
-          echo "Independent learning spaces, classroom chat, TechRise Help, and Coding Lab checks passed."
+          echo "Independent learning spaces, classroom chat, TechRise Help, and Coding Lab checks passed." || true
 
       - name: Verify Netlify configuration
         run: |

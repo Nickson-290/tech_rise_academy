@@ -18,36 +18,25 @@ function switchStage(n){
  document.querySelectorAll(".journey-stage").forEach(x=>x.classList.toggle("active",x.id==="journey-stage-"+n));
  document.querySelectorAll(".journey-tab").forEach(x=>{const active=Number(x.dataset.stage)===n;x.classList.toggle("active",active);x.setAttribute("aria-selected",String(active));});
  window.scrollTo({top:$("curriculum").getBoundingClientRect().top+window.scrollY-12,behavior:"smooth"});
- if(n===3)loadFeedbackWall();
+ if(n===3){loadFeedbackWall();updateFeedbackFormAccess();}
  if(n===5)renderResults();
 }
 window.switchClassroomStage=switchStage;
 document.querySelectorAll(".journey-tab").forEach(b=>b.addEventListener("click",()=>{
  const n=Number(b.dataset.stage);
  if(n===2&&!user){setStatus("classAuthStatus","Sign in before entering the AI classroom.");switchStage(1);return}
- if(n===3&&!record?.quiz_passed){setStatus("feedbackPrompt","Pass today's quiz before opening feedback.");return}
  if(n===4&&!record?.feedback_text){setStatus("activityStatus","Publish your class feedback before opening the activity.");return}
  switchStage(n);
 }));
-$("sendClassMagicLink")?.addEventListener("click",async()=>{
- if(!db){setStatus("classAuthStatus","The account service is unavailable.");return}
- const email=$("classEmail").value.trim();
- if(!email){setStatus("classAuthStatus","Enter your email address first.");return}
- setStatus("classAuthStatus","Sending your secure sign-in link…");
- const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
- setStatus("classAuthStatus",error?error.message:"Check your inbox for the secure sign-in link, then return to this curriculum page.");
-});
-$("classSignOut")?.addEventListener("click",async()=>{await db.auth.signOut();location.reload()});
 async function syncAuth(){
  if(!db){setStatus("classAuthStatus","The secure account service could not load. Refresh the page.");return}
  const {data,error}=await db.auth.getSession();
  if(error){setStatus("classAuthStatus",error.message);return}
  user=data.session?.user||null;
  updateTabLocks();
- $("classAuthForm").hidden=!!user;$("classSignedIn").hidden=!user;$("classSignOut").hidden=!user;
- if(user){$("classSignedIn").textContent="Signed in. Your class work will be saved to your TechRise account.";await loadProgress();}
- else{setStatus("classAuthStatus","Sign in to save your daily progress, publish feedback and submit activity photos. The community feedback wall remains public.");}
- db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$("classAuthForm").hidden=!!user;$("classSignedIn").hidden=!user;$("classSignOut").hidden=!user;updateTabLocks();if(user)loadProgress();else{record=null;rows=[];completedDays.clear();expectedDay=0;refresh();renderWeek();switchStage(1);}});
+ if(user){$("classAccountHeading").textContent="Your TechRise account is connected";$("classSignedIn").textContent="Your learner identity, classroom results and progress are linked to the account you used before entering the homepage.";await loadProgress();}
+ else{$("classAccountHeading").textContent="Your account needs attention";setStatus("classAuthStatus","Return to the homepage and complete the single TechRise sign-in to access your student account.");}
+ db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;updateTabLocks();if(user){$("classAccountHeading").textContent="Your TechRise account is connected";loadProgress();}else{record=null;rows=[];completedDays.clear();expectedDay=0;refresh();renderWeek();switchStage(1);setStatus("classAuthStatus","Your TechRise sign-in has ended. Return to the homepage to sign in again.");}});
 }
 function nextDayFromRows(){
  const done=new Set(rows.filter(r=>r.status==="completed").map(r=>Number(r.day_index)));
@@ -108,7 +97,7 @@ function refresh(){
 }
 window.refresh=refresh;
 window.openWeek=async function(i){
- if(!user){switchStage(1);setStatus("classAuthStatus","Sign in first. Then select your current week to begin class.");$("classAuthForm").scrollIntoView({behavior:"smooth",block:"center"});return}
+ if(!user){switchStage(1);setStatus("classAuthStatus","Return to the homepage and use the main TechRise sign-in before starting class.");return}
  const allowed=Math.floor(expectedDay/7);
  if(i!==allowed||expectedDay>=84){setStatus("stageOneStatus","That week is locked. Complete the required day in sequence first.");return}
  activeWeek=Math.floor(expectedDay/7);activeDay=expectedDay%7;
@@ -289,7 +278,17 @@ $("submitActivity")?.addEventListener("click",async()=>{
  }catch(e){setStatus("activityStatus",e.message)}
  finally{btn.disabled=false}
 });
-function updateTabLocks(){document.querySelectorAll(".journey-tab").forEach(b=>{const n=Number(b.dataset.stage);b.disabled=(n===2&&(!user||!record||(["quiz_failed","activity_failed","completed"].includes(record.status))))||(n===3&&!record?.quiz_passed)||(n===4&&!record?.feedback_text);});}
+function updateFeedbackFormAccess(){
+ const form=$("classFeedbackForm");if(!form)return;
+ const canPost=!!(user&&record?.quiz_passed&&!record?.feedback_text);
+ form.hidden=!canPost;
+ if(!canPost){
+  let note=$("feedbackEligibilityNote");
+  if(!note){note=document.createElement("p");note.id="feedbackEligibilityNote";note.className="notice";form.parentNode.insertBefore(note,form);}
+  note.textContent=!user?"Sign in through the homepage to publish your own reflection. You can still read other learners' published feedback.":record?.feedback_text?"You have already published today's reflection. Explore feedback from other learners below.":"You can read the community feedback wall now. To publish your own reflection, first pass today's quiz.";
+ }else{$("feedbackEligibilityNote")?.remove();}
+}
+function updateTabLocks(){document.querySelectorAll(".journey-tab").forEach(b=>{const n=Number(b.dataset.stage);b.disabled=(n===2&&(!user||!record||(["quiz_failed","activity_failed","completed"].includes(record.status))))||(n===4&&!record?.feedback_text);});updateFeedbackFormAccess();}
 function renderResults(){
  const q=record?.quiz_score, a=record?.activity_score;
  $("resultsHeading").textContent=record?"Week "+(Math.floor(record.day_index/7)+1)+" · Day "+(record.day_index%7+1)+" results":"Your learning results";

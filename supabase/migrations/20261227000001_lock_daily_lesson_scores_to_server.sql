@@ -3,3 +3,7 @@
 REVOKE INSERT, UPDATE ON TABLE public.student_daily_lessons FROM authenticated;
 GRANT INSERT (user_id, day_index, lesson_date) ON TABLE public.student_daily_lessons TO authenticated;
 GRANT UPDATE (feedback_text) ON TABLE public.student_daily_lessons TO authenticated;
+
+-- Reserve an unexposed schema for future server-only assessment state.
+CREATE SCHEMA IF NOT EXISTS private;
+REVOKE ALL ON SCHEMA private FROM PUBLIC, anon, authenticated;

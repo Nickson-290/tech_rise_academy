@@ -52,7 +52,7 @@ Deno.serve(async (req: Request) => {
   if (!isAllowed(origin)) return json(origin, { error: "This service only accepts requests from TechRise Academy." }, 403);
   if (!url || !publicKey || !secretKey) return json(origin, { error: "Secure assessment storage is not configured." }, 503);
 
-  const token = (req.headers.get("Authorization") || "").match(/^Bearer\\s+(.+)$/i)?.[1];
+  const token = (req.headers.get("Authorization") || "").match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) return json(origin, { error: "Sign in before submitting an assessment." }, 401);
   const { data: authData, error: authError } = await authClient.auth.getUser(token);
   const user = authData?.user;

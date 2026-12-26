@@ -1,4 +1,5 @@
 const { test, expect } = require("@playwright/test");
+const crypto = require("node:crypto");
 const pages = [
   ["/", "TechRise"],
   ["/curriculum.html", "Curriculum"],
@@ -96,6 +97,43 @@ test("Coding Lab editor and preview controls are present and usable", async ({ p
   await expect(page.locator("#cssCode")).toHaveCount(1);
   await expect(page.locator("#jsCode")).toHaveCount(1);
   await expect(page.locator("#previewFrame")).toHaveCount(1);
+});
+
+
+test("password breach checker uses k-anonymity and rejects compromised passwords", async ({ page }) => {
+  const password = "TCA-Regression-Only-Password-2026!";
+  const hash = crypto.createHash("sha1").update(password).digest("hex").toUpperCase();
+  const prefix = hash.slice(0, 5);
+  const suffix = hash.slice(5);
+  const requestedUrls = [];
+  await page.route("https://api.pwnedpasswords.com/range/**", async route => {
+    requestedUrls.push(route.request().url());
+    await route.fulfill({ status: 200, contentType: "text/plain", body: `${suffix}:3\\n` });
+  });
+  await page.goto("/");
+  await expect.poll(() => page.evaluate(() => Boolean(window.TCAPasswordSecurity))).toBe(true);
+  const compromised = await page.evaluate(value => window.TCAPasswordSecurity.checkPwnedPassword(value), password);
+  expect(compromised).toBe(true);
+  expect(requestedUrls).toHaveLength(1);
+  expect(requestedUrls[0]).toContain(`/range/${prefix}`);
+  expect(requestedUrls[0]).not.toContain(password);
+  expect(requestedUrls[0]).not.toContain(hash);
+});
+
+test("password breach checker fails closed when the breach service is unavailable", async ({ page }) => {
+  await page.route("https://api.pwnedpasswords.com/range/**", route =>
+    route.fulfill({ status: 503, contentType: "text/plain", body: "temporarily unavailable" }));
+  await page.goto("/");
+  await expect.poll(() => page.evaluate(() => Boolean(window.TCAPasswordSecurity))).toBe(true);
+  const message = await page.evaluate(async () => {
+    try {
+      await window.TCAPasswordSecurity.checkPwnedPassword("TCA-Regression-Only-Password-2026!");
+      return "unexpected-success";
+    } catch (error) {
+      return error.message;
+    }
+  });
+  expect(message).toContain("temporarily unavailable");
 });
 
 test("optional authenticated learner journey", async ({ page }) => {

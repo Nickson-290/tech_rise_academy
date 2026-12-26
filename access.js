@@ -300,11 +300,31 @@
     if(root){root.remove();root=null;}
     if(!chip){
       chip=document.createElement("div");chip.id="tca-account-chip";
-      chip.innerHTML='<span id="tca-account-label"></span><button type="button" id="tca-sign-out">Sign out</button>';
+      chip.innerHTML='<span id="tca-account-label"></span><button type="button" id="tca-set-password">Set password</button><button type="button" id="tca-sign-out">Sign out</button>';
       document.body.appendChild(chip);
+      chip.querySelector("#tca-set-password").addEventListener("click",()=>renderPasswordEditor("Set your password","Choose a strong password so you can sign in without waiting for an email."));
       chip.querySelector("#tca-sign-out").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error)alert("Could not sign out: "+error.message);});
     }
     chip.querySelector("#tca-account-label").textContent=(name||email||"TechRise learner")+" · Signed in";
+  }
+  function renderPasswordEditor(title,message) {
+    const node=ensureRoot();
+    node.innerHTML=`<section class="tca-shell"><div class="tca-brand">TECH<span>RISE</span> ACADEMY</div><h1>${escapeHtml(title)}</h1><p>${escapeHtml(message)}</p><form id="tca-password-update"><label for="tca-new-password">New password</label><input id="tca-new-password" type="password" minlength="8" autocomplete="new-password" required><label for="tca-confirm-password">Confirm new password</label><input id="tca-confirm-password" type="password" minlength="8" autocomplete="new-password" required><button class="tca-btn" type="submit">Save password</button></form><div class="tca-status" id="tca-password-status" hidden></div></section>`;
+    node.querySelector("#tca-password-update").addEventListener("submit",async event=>{
+      event.preventDefault();if(busy)return;
+      const password=node.querySelector("#tca-new-password").value;
+      const confirm=node.querySelector("#tca-confirm-password").value;
+      const status=node.querySelector("#tca-password-status"),button=event.currentTarget.querySelector("button");
+      if(password.length<8||password!==confirm){status.hidden=false;status.className="tca-status tca-error";status.textContent="Passwords must match and contain at least 8 characters.";return;}
+      busy=true;button.disabled=true;button.textContent="Saving…";status.hidden=false;status.className="tca-status";status.textContent="Updating your password securely…";
+      try{
+        const {error}=await db.auth.updateUser({password});
+        busy=false;button.disabled=false;button.textContent="Save password";
+        if(error){status.className="tca-status tca-error";status.textContent="Could not update password: "+error.message;return;}
+        status.textContent="Password saved. You can now use email and password to sign in.";
+        setTimeout(()=>handleSession({user:activeUser}),700);
+      }catch(err){busy=false;button.disabled=false;button.textContent="Save password";status.className="tca-status tca-error";status.textContent="Could not update password: "+(err?.message||"");}
+    });
   }
   async function handleSession(session) {
     if(!session?.user){activeUser=null;renderLogin("Sign in to unlock the academy.",false);return;}
@@ -343,7 +363,7 @@
     const {data,error}=await db.auth.getSession();
     if(error){renderLogin(error.message,true);return;}
     await handleSession(data.session);
-    db.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>handleSession(session),0);});
+    db.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{if(event==="PASSWORD_RECOVERY")renderPasswordEditor("Reset your password","Choose a new password for your TechRise account.");else handleSession(session);},0);});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();

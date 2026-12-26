@@ -25,7 +25,7 @@
 <div class="metric"><strong id="peopleReached">—</strong><span>People reached (self-reported)</span></div>
 <div class="metric"><strong id="pilotCount">—</strong><span>Anonymous pilot responses</span></div>
 </section>
-<section class="card"><div class="eyebrow">Quality and safety</div><h2>Project review queue</h2><p class="muted">Review the working demo and evidence, not just the idea. Score honestly; leave actionable notes. Approval makes a project public.</p><div id="projects"><div class="empty">Loading submissions…</div></div></section>
+<section class="card" id="studentNotices"><div class="eyebrow">Student communications</div><h2>Publish an official student notice</h2><p class="warning">PUBLICATION CHECK: Everything entered below is intended for all signed-in students. Never include confidential company information, internal discussions, private contact details, passwords, security information, personal learner records or unpublished business plans. Use this space only for approved student-facing guidance and announcements.</p><div class="review-grid"><div class="field"><label for="noticeTitle">Notice title</label><input id="noticeTitle" maxlength="120" placeholder="e.g. Updated class schedule"></div><div class="field"><label for="noticeCategory">Category</label><select id="noticeCategory"><option>Announcement</option><option>Important update</option><option>Student reminder</option><option>Programme information</option></select></div></div><label for="noticeMessage">Message for students</label><textarea id="noticeMessage" maxlength="2000" rows="5" placeholder="Write only information students are authorised to receive."></textarea><div class="review-grid"><div class="field"><label for="noticePublishAt">Publish date/time (optional)</label><input id="noticePublishAt" type="datetime-local"></div><div class="field"><label for="noticeExpiresAt">Expiry date/time (optional)</label><input id="noticeExpiresAt" type="datetime-local"></div></div><label style="display:flex;gap:9px;align-items:flex-start;margin-top:12px"><input id="noticeSafeConfirm" type="checkbox" style="width:auto;margin-top:5px">I confirm this is approved student-facing information and contains no private or confidential TechRise company information.</label><div class="actions"><button class="btn" id="publishNotice" type="button">Save and publish notice</button><button class="btn alt" id="saveNoticeDraft" type="button">Save as draft</button></div><p class="status" id="noticeStatus" role="status"></p><h3>Existing notices and drafts</h3><div id="noticeList"><div class="empty">Loading notices…</div></div></section><section class="card"><div class="eyebrow">Quality and safety</div><h2>Project review queue</h2><p class="muted">Review the working demo and evidence, not just the idea. Score honestly; leave actionable notes. Approval makes a project public.</p><div id="projects"><div class="empty">Loading submissions…</div></div></section>
 <section class="card"><div class="eyebrow">Community protection</div><h2>Safety reports</h2><div id="reports"><div class="empty">Loading reports…</div></div></section>
 <section class="card"><div class="eyebrow">Learning evidence</div><h2>Student outcome records</h2><p class="muted">These figures are self-reported by students. They are useful for programme monitoring but are not independently verified learning assessments.</p><div id="outcomes"><div class="empty">Loading outcomes…</div></div></section>
 <section class="card"><div class="eyebrow">Learner testing</div><h2>Anonymous pilot feedback</h2><p class="muted">These are consent-confirmed responses, not a representative sample or formal research. Comments may be quoted publicly only where separate quote permission was given. Never try to identify a participant.</p><div id="pilotFeedback"><div class="empty">Loading anonymous pilot feedback…</div></div></section>
@@ -48,7 +48,38 @@ $("sendLink").addEventListener("click",sendLink);
 $("signOut").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error)set("authStatus",error.message);else await refresh()});
 $("topSignOut").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error)set("authStatus",error.message);else await refresh()});
 db.auth.onAuthStateChange((_event,next)=>{session=next;setTimeout(()=>refresh().catch(e=>set("authStatus",e.message)),0)});
-async function loadDashboard(){await Promise.all([loadProjects(),loadReports(),loadOutcomes(),loadPilotFeedback()])}
+async function loadDashboard(){await Promise.all([loadProjects(),loadReports(),loadOutcomes(),loadPilotFeedback(),loadNotices()])}
+let editingNoticeId=null;
+async function loadNotices(){
+ const root=$("noticeList");root.replaceChildren();
+ const {data,error}=await db.from("techrise_student_notices").select("*").order("created_at",{ascending:false}).limit(50);
+ if(error){root.textContent="Could not load notices: "+error.message;return}
+ if(!(data||[]).length){root.append(el("div","empty","No notices or drafts yet."));return}
+ (data||[]).forEach(n=>{
+  const card=el("article","item");card.append(el("span","tag",n.is_published?"Published":"Draft"),el("h3","",n.title),el("p","muted",n.category+" · "+new Date(n.created_at).toLocaleString()),el("p","",n.message));
+  const actions=el("div","actions");const edit=el("button","btn alt","Edit");edit.addEventListener("click",()=>{editingNoticeId=n.id;$("noticeTitle").value=n.title;$("noticeCategory").value=n.category;$("noticeMessage").value=n.message;$("noticePublishAt").value=n.publish_at?new Date(n.publish_at).toISOString().slice(0,16):"";$("noticeExpiresAt").value=n.expires_at?new Date(n.expires_at).toISOString().slice(0,16):"";$("noticeSafeConfirm").checked=false;$("noticeStatus").textContent="Editing: "+n.title;window.scrollTo({top:$("studentNotices").offsetTop,behavior:"smooth"})});
+  const toggle=el("button","btn alt",n.is_published?"Unpublish":"Publish");toggle.addEventListener("click",async()=>{const {error}=await db.from("techrise_student_notices").update({is_published:!n.is_published,updated_at:new Date().toISOString()}).eq("id",n.id);if(error)alert(error.message);else loadNotices()});
+  const del=el("button","btn alt","Delete");del.addEventListener("click",async()=>{if(!confirm("Delete this notice permanently?"))return;const {error}=await db.from("techrise_student_notices").delete().eq("id",n.id);if(error)alert(error.message);else loadNotices()});
+  actions.append(edit,toggle,del);card.append(actions);root.append(card);
+ });
+}
+async function saveNotice(publish){
+ const title=$("noticeTitle").value.trim(),message=$("noticeMessage").value.trim(),category=$("noticeCategory").value,status=$("noticeStatus");
+ if(title.length<4||message.length<10){status.textContent="Enter a title (at least 4 characters) and message (at least 10 characters).";return}
+ if(!$("noticeSafeConfirm").checked){status.textContent="Confirm that this is approved public student information and contains no confidential company information.";return}
+ const toIso=id=>$(id).value?new Date($(id).value).toISOString():null;
+ const publishAt=toIso("noticePublishAt"),expiresAt=toIso("noticeExpiresAt");
+ if(publishAt&&expiresAt&&new Date(expiresAt)<=new Date(publishAt)){status.textContent="Expiry must be later than the publish date.";return}
+ const payload={title,message,category,is_published:publish,publish_at:publishAt,expires_at:expiresAt,updated_at:new Date().toISOString()};
+ let result;
+ if(editingNoticeId)result=await db.from("techrise_student_notices").update(payload).eq("id",editingNoticeId);
+ else result=await db.from("techrise_student_notices").insert({...payload,created_by:session.user.id});
+ if(result.error){status.textContent="Could not save notice: "+result.error.message;return}
+ status.textContent=publish?"Student notice published.":"Student notice saved as a draft.";
+ editingNoticeId=null;$("noticeTitle").value="";$("noticeMessage").value="";$("noticePublishAt").value="";$("noticeExpiresAt").value="";$("noticeSafeConfirm").checked=false;await loadNotices();
+}
+$("publishNotice").addEventListener("click",()=>saveNotice(true));
+$("saveNoticeDraft").addEventListener("click",()=>saveNotice(false));
 async function loadProjects(){
  const {data,error}=await db.from("student_projects").select("*").order("created_at",{ascending:false}).limit(100);
  if(error){$("projects").textContent="Unable to load project queue: "+error.message;return}

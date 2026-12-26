@@ -1,56 +1,77 @@
-/* TechRise Academy — student-first visual refresh */
+/* TechRise Academy — bold dark-red and white identity */
 :root{
-  --bg:#eef5ff;
-  --ink:#172554;
-  --muted:#52627f;
-  --navy:#172554;
-  --purple:#5b4bdb;
-  --gold:#ffb547;
-  --card:#ffffff;
-  --line:#dbe6f5;
-  --soft:#e8edff;
-  color-scheme:light;
+  color-scheme:dark;
+  --bg:#3b080f;
+  --ink:#ffffff;
+  --muted:#f1dfe2;
+  --navy:#ffffff;
+  --purple:#ffffff;
+  --gold:#ffffff;
+  --card:#5a101b;
+  --line:rgba(255,255,255,.22);
+  --soft:#711b29;
 }
-html{background:#eef5ff}
+html,body{
+  background:#3b080f !important;
+  color:#ffffff !important;
+}
 body{
   background:
-    radial-gradient(ellipse at 8% 4%,rgba(85,190,255,.22),transparent 34%),
-    radial-gradient(ellipse at 92% 8%,rgba(160,126,255,.22),transparent 32%),
-    radial-gradient(ellipse at 78% 72%,rgba(255,190,112,.13),transparent 28%),
-    linear-gradient(145deg,#f4f8ff 0%,#eef3ff 48%,#f8f5ff 100%) !important;
+    radial-gradient(ellipse at 10% 0%,rgba(164,42,61,.48),transparent 38%),
+    radial-gradient(ellipse at 92% 12%,rgba(113,27,41,.58),transparent 36%),
+    radial-gradient(ellipse at 55% 100%,rgba(91,12,25,.62),transparent 42%),
+    linear-gradient(145deg,#2b060b 0%,#4b0b16 48%,#35070e 100%) !important;
   background-attachment:fixed !important;
-  color:var(--ink);
 }
-.top{
-  background:rgba(247,250,255,.82);
-  border-color:var(--line);
+body :where(h1,h2,h3,h4,h5,h6,p,li,label,small,strong,b,legend,summary,dt,dd,figcaption){
+  color:#ffffff;
+}
+a{color:#ffffff}
+a:hover,nav a:hover,.top a:hover{color:#ffe7eb !important}
+.top,header,nav[aria-label]{
+  background:rgba(43,6,11,.9) !important;
+  color:#ffffff !important;
+  border-color:rgba(255,255,255,.2) !important;
   backdrop-filter:blur(16px);
 }
-nav a:hover,.top a:hover{color:var(--purple)}
-.card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card{
-  border-color:var(--line);
+.card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,
+section,.feature-card,.info-card,.tool-card{
+  border-color:rgba(255,255,255,.2);
 }
-.card,.panel{
-  box-shadow:0 14px 38px rgba(36,58,112,.075);
+.card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,
+.feature-card,.info-card,.tool-card{
+  background:linear-gradient(145deg,rgba(112,25,42,.96),rgba(65,9,19,.98)) !important;
+  color:#ffffff !important;
+  box-shadow:0 14px 38px rgba(0,0,0,.24);
 }
 .home-greeting{
-  background:linear-gradient(110deg,#fff 0%,#f0edff 100%);
-  border-color:#dcd6ff;
-  color:#5141c8;
+  background:linear-gradient(110deg,#ffffff 0%,#f8e9ec 100%) !important;
+  border-color:#ffffff !important;
+  color:#4b0b16 !important;
 }
-button,.btn,.action,[role="button"]{
+.home-greeting *{color:#4b0b16 !important}
+button,.btn,.action,[role="button"],input[type="submit"]{
+  border-color:#ffffff !important;
   transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
 }
 button:hover,.btn:hover,.action:hover,[role="button"]:hover{
-  filter:saturate(1.08);
+  filter:brightness(1.12);
 }
-:focus-visible{outline-color:#5b4bdb}
-input,textarea,select{
-  border-color:#ccd9ee;
+:focus-visible{outline:2px solid #ffffff !important;outline-offset:3px}
+input:not([type="checkbox"]):not([type="radio"]),textarea,select{
+  background:#ffffff !important;
+  color:#3b080f !important;
+  border:1px solid rgba(255,255,255,.8) !important;
 }
+input::placeholder,textarea::placeholder{color:#76545a !important}
 input:focus,textarea:focus,select:focus{
-  border-color:#7466e8;
-  box-shadow:0 0 0 3px rgba(91,75,219,.12);
+  border-color:#ffffff !important;
+  box-shadow:0 0 0 3px rgba(255,255,255,.2) !important;
+}
+/* Keep the coding workspace readable and preserve its editor/preview surfaces. */
+pre,code,.CodeMirror,.monaco-editor,.editor,.code-editor,
+iframe[title*="preview"],iframe[title*="Preview"]{
+  color:inherit;
 }
 @media(prefers-reduced-motion:reduce){
   button,.btn,.action,[role="button"]{transition:none}

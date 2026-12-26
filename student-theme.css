@@ -139,3 +139,46 @@ img,video,canvas{background:transparent}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none !important;animation:none !important}
 }
+
+
+/* Readability and contrast repair: replace pale panels whose text was
+   previously forced to white, producing white-on-white combinations. */
+body :where(
+  .lesson-visual,.teacher-question,.chat-heading,.chat-msg,
+  .classroom-message.teacher,.quiz-feedback,.day-card,.day-card.done,
+  .day-card.active,.chat-box,.chat-messages,.chat-online,
+  .teacher-note,.lesson-example,.assessment-question,
+  .search-result,.pathway-step,.tutor-intro,.lab-hint,
+  .lab-feedback,.lab-task,.ready-panel,.notice,.warning
+){
+  background:#17264A !important;
+  background-color:#17264A !important;
+  background-image:none !important;
+  color:#FFFFFF !important;
+  border-color:#385078 !important;
+}
+body :where(.chat-heading){
+  background:linear-gradient(135deg,#17264A,#1C315B) !important;
+}
+body :where(.chat-online){
+  background:#164B38 !important;
+  color:#FFFFFF !important;
+  border-color:#287A59 !important;
+}
+body :where(.chat-msg.user,.classroom-message.student){
+  background:#254A79 !important;
+  color:#FFFFFF !important;
+}
+body :where(.lesson-visual svg text){fill:#FFFFFF !important}
+body :where(input,textarea,select,option){
+  color:#FFFFFF !important;
+  background-color:#17264A !important;
+}
+body :where(.tca-status.tca-error,#tca-access-root .tca-error){
+  background:#512D3A !important;
+  color:#FFFFFF !important;
+  border-color:#A65B70 !important;
+}
+body :where(.muted,.eyebrow,.notice,.help-text,.hint,.caption,small){
+  color:#DCE7F5 !important;
+}

@@ -105,6 +105,7 @@ jobs:
               "skills check remains present": 'id="submitCheck"' in files["skills-check.html"],
               "student feature progress migration": Path("supabase/migrations/20261226103000_student_feature_progress_cloud_sync.sql").exists(),
               "student nickname migration": Path("supabase/migrations/20261226103100_student_public_nickname_profile.sql").exists(),
+              "AI Tutor progress migration": Path("supabase/migrations/20261226103200_include_ai_tutor_progress.sql").exists(),
               "student notices migration": Path("supabase/migrations/20261226100000_techrise_student_guide_notices.sql").exists(),
           }
           for name, ok in checks.items():

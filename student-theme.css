@@ -1,14 +1,14 @@
-/* TechRise Academy — bold dark-red and white identity */
+/* TechRise Academy — dark-red, white-text and black-design identity */
 :root{
   color-scheme:dark;
   --bg:#3b080f;
   --ink:#ffffff;
   --muted:#f1dfe2;
-  --navy:#ffffff;
-  --purple:#ffffff;
-  --gold:#ffffff;
+  --navy:#000000;
+  --purple:#000000;
+  --gold:#000000;
   --card:#5a101b;
-  --line:rgba(255,255,255,.22);
+  --line:rgba(0,0,0,.72);
   --soft:#711b29;
 }
 html,body{
@@ -31,12 +31,12 @@ a:hover,nav a:hover,.top a:hover{color:#ffe7eb !important}
 .top,header,nav[aria-label]{
   background:rgba(43,6,11,.9) !important;
   color:#ffffff !important;
-  border-color:rgba(255,255,255,.2) !important;
+  border-color:rgba(0,0,0,.72) !important;
   backdrop-filter:blur(16px);
 }
 .card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,
 section,.feature-card,.info-card,.tool-card{
-  border-color:rgba(255,255,255,.2);
+  border-color:rgba(0,0,0,.72);
 }
 .card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,
 .feature-card,.info-card,.tool-card{
@@ -45,28 +45,28 @@ section,.feature-card,.info-card,.tool-card{
   box-shadow:0 14px 38px rgba(0,0,0,.24);
 }
 .home-greeting{
-  background:linear-gradient(110deg,#ffffff 0%,#f8e9ec 100%) !important;
-  border-color:#ffffff !important;
-  color:#4b0b16 !important;
+  background:linear-gradient(110deg,#000000 0%,#171717 100%) !important;
+  border-color:#000000 !important;
+  color:#ffffff !important;
 }
-.home-greeting *{color:#4b0b16 !important}
+.home-greeting *{color:#ffffff !important}
 button,.btn,.action,[role="button"],input[type="submit"]{
-  border-color:#ffffff !important;
+  border-color:#000000 !important;
   transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
 }
 button:hover,.btn:hover,.action:hover,[role="button"]:hover{
   filter:brightness(1.12);
 }
-:focus-visible{outline:2px solid #ffffff !important;outline-offset:3px}
+:focus-visible{outline:2px solid #000000 !important;outline-offset:3px}
 input:not([type="checkbox"]):not([type="radio"]),textarea,select{
-  background:#ffffff !important;
-  color:#3b080f !important;
-  border:1px solid rgba(255,255,255,.8) !important;
+  background:#000000 !important;
+  color:#ffffff !important;
+  border:1px solid rgba(0,0,0,.9) !important;
 }
-input::placeholder,textarea::placeholder{color:#76545a !important}
+input::placeholder,textarea::placeholder{color:#c9c9c9 !important}
 input:focus,textarea:focus,select:focus{
-  border-color:#ffffff !important;
-  box-shadow:0 0 0 3px rgba(255,255,255,.2) !important;
+  border-color:#000000 !important;
+  box-shadow:0 0 0 3px rgba(0,0,0,.3) !important;
 }
 /* Keep the coding workspace readable and preserve its editor/preview surfaces. */
 pre,code,.CodeMirror,.monaco-editor,.editor,.code-editor,

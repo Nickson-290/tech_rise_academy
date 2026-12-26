@@ -18,9 +18,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Verify browser runner
-        run: node --version && npm --version && npx playwright --version
+      - name: Verify Node and npm
+        run: node --version && npm --version
       - run: npm install --no-audit --no-fund
+      - name: Verify Playwright package
+        run: npx playwright --version
       - name: Run desktop and mobile browser checks
         run: npm run test:e2e
         env:

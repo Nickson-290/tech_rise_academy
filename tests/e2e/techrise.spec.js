@@ -35,7 +35,7 @@ for (const [path, label] of pages) {
     expect(dimensions.content, `${path} has horizontal overflow at ${dimensions.viewport}px`).toBeLessThanOrEqual(dimensions.viewport + 2);
     const contrastIssues = await page.evaluate(() => {
       const parse = value => {
-        const m = value.match(/rgba?\\((\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+)/i);
+        const m = value.match(/rgba?\((\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
         return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
       };
       const luminance = rgb => {
@@ -60,7 +60,7 @@ for (const [path, label] of pages) {
           const ps = getComputedStyle(parent);
           if (ps.backgroundImage !== "none") break;
           const parsed = parse(ps.backgroundColor);
-          if (parsed && !/rgba?\\(\\s*0\\s*,\\s*0\\s*,\\s*0\\s*,\\s*0\\s*\\)/i.test(ps.backgroundColor)) bg = parsed;
+          if (parsed && !/rgba?\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)/i.test(ps.backgroundColor)) bg = parsed;
           parent = parent.parentElement;
         }
         if (!bg) bg = parse(getComputedStyle(document.body).backgroundColor) || [16,28,58];

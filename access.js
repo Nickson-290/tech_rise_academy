@@ -52,7 +52,7 @@
       <div class="tca-brand">TECH<span>RISE</span> ACADEMY</div>
       <div class="tca-kicker">Your 12-week journey starts here</div>
       <h1 id="tca-title">Sign in to enter TechRise.</h1>
-      <p>Sign in or create your learner account using your email and password, or continue securely with Google.</p>
+      <p>Sign in or create your learner account using your email address and password.</p>
       <form id="tca-login-form">
         <label for="tca-email">Email address</label>
         <input id="tca-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254">
@@ -61,14 +61,12 @@
         <button class="tca-btn" id="tca-login-submit" type="submit">Sign in with password</button>
       </form>
       <button class="tca-btn" id="tca-create-account" type="button" style="background:#fff;color:#202447;border:1px solid #202447">Create account with email</button>
-      <button class="tca-btn" id="tca-google-signin" type="button" style="background:#fff;color:#202447;border:1px solid #202447">Continue with Google</button>
       <button id="tca-forgot-password" type="button" style="display:block;margin:12px auto 0;border:0;background:transparent;color:#202447;text-decoration:underline;cursor:pointer">Forgot password?</button>
       <div class="tca-status ${isError?"tca-error":""}" id="tca-login-status" ${message?"":"hidden"}>${escapeHtml(message||"")}</div>
-      <div class="tca-privacy">Use a strong, unique password. Google sign-in requires the Google provider to be enabled in the TechRise Supabase authentication settings.</div>
+      <div class="tca-privacy">Use a strong, unique password to protect your learner account.</div>
     </section>`;
     node.querySelector("#tca-login-form").addEventListener("submit", signInWithPassword);
     node.querySelector("#tca-create-account").addEventListener("click", createPasswordAccount);
-    node.querySelector("#tca-google-signin").addEventListener("click", signInWithGoogle);
     node.querySelector("#tca-forgot-password").addEventListener("click", sendPasswordReset);
     const email=node.querySelector("#tca-email"); if(email) email.focus();
   }
@@ -106,19 +104,6 @@
       status.textContent="Your account was created. Check your email to confirm it, then return here to sign in. Email confirmation is controlled by the TechRise authentication settings.";
     } catch(err) {
       busy=false;button.disabled=false;button.textContent="Create a new learner account";status.className="tca-status tca-error";status.textContent="Account creation failed. "+(err?.message||"Check your connection and try again.");
-    }
-  }
-  async function signInWithGoogle() {
-    if(busy) return;
-    const button=root.querySelector("#tca-google-signin"),status=root.querySelector("#tca-login-status");
-    setLoginBusy(button,status,"Connecting to Google…");
-    try {
-      const {error}=await db.auth.signInWithOAuth({provider:"google",options:{redirectTo:PRODUCTION_REDIRECT}});
-      if(error) throw error;
-    } catch(err) {
-      busy=false;button.disabled=false;button.textContent="Continue with Google";
-      status.className="tca-status tca-error";
-      status.textContent="Google sign-in could not start. The Google provider may not yet be configured for TechRise. "+(err?.message||"Please try again.");
     }
   }
   async function sendPasswordReset() {

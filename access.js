@@ -252,8 +252,7 @@
       headers: { "Add-Padding": "true" }, cache: "no-store", referrerPolicy: "no-referrer"
     });
     if (!response.ok) throw new Error("The password safety service is temporarily unavailable. Please try again.");
-    return (await response.text()).split(/\r?
-/).some(row => {
+    return (await response.text()).split(/\r?\n/).some(row => {
       const parts = row.trim().split(":");
       return parts[0]?.toUpperCase() === suffix && Number(parts[1]) > 0;
     });

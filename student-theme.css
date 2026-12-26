@@ -259,3 +259,45 @@ body{
 .mission-card :where(h1,h2,h3,h4,h5,h6,p,span,div,strong,b,em,small,label,a){
   color:#000000 !important;
 }
+
+
+/* Convert white UI surfaces to black while preserving the red page background. */
+:where(
+  .white-bar,.bg-white,.background-white,.white-background,
+  .feature-band,#about,.mission-card,
+  .white-panel,.white-card,.light-panel,.light-card,
+  .surface-white,.bg-light,.panel-light
+){
+  background:#000000 !important;
+  background-image:none !important;
+  color:#ffffff !important;
+  border-color:#000000 !important;
+}
+:where(
+  .white-bar,.bg-white,.background-white,.white-background,
+  .feature-band,#about,.mission-card,
+  .white-panel,.white-card,.light-panel,.light-card,
+  .surface-white,.bg-light,.panel-light
+) :where(h1,h2,h3,h4,h5,h6,p,span,div,strong,b,em,small,label,a,li){
+  color:#ffffff !important;
+}
+[style*="background-color: white" i],
+[style*="background: white" i],
+[style*="background-color:#fff" i],
+[style*="background:#fff" i],
+[style*="background-color: #fff" i],
+[style*="background: #fff" i]{
+  background:#000000 !important;
+  background-image:none !important;
+  color:#ffffff !important;
+}
+[style*="background-color: white" i] *,
+[style*="background: white" i] *,
+[style*="background-color:#fff" i] *,
+[style*="background:#fff" i] *,
+[style*="background-color: #fff" i] *,
+[style*="background: #fff" i] *{
+  color:#ffffff !important;
+}
+/* Keep the lighter red background and existing sky-blue interactive controls. */
+html,body{background-color:#8f2638 !important}

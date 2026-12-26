@@ -71,13 +71,13 @@ export default {
     if (isProtectedApiPost) {
       if (!origin || !isAllowedOrigin(origin)) return respond({ error: "This service only accepts authenticated requests from TechRise Academy." }, 403);
       const authorization = request.headers.get("Authorization") || "";
-      const tokenMatch = authorization.match(/^Bearer\\s+(.+)$/i);
+      const tokenMatch = authorization.match(/^Bearer\s+(.+)$/i);
       if (!tokenMatch || !env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) {
         return respond({ error: "Sign in to TechRise Academy before using its AI services." }, 401);
       }
       let learner;
       try {
-        const authResponse = await fetch(env.SUPABASE_URL.replace(/\\/$/, "") + "/auth/v1/user", {
+        const authResponse = await fetch(env.SUPABASE_URL + "/auth/v1/user", {
           headers: { "apikey": env.SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + tokenMatch[1] },
           cache: "no-store",
           signal: AbortSignal.timeout(8000)

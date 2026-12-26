@@ -7,10 +7,13 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 SUPABASE_URL = "https://pcwyvxomogqhjlqssaop.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_5PTpCIu5Ys6Ra_mT5SL1lQ__E0YC_7G"
 
-[[ratelimits]]
-name = "USER_RATE_LIMITER"
-namespace_id = "731902"
+[[durable_objects.bindings]]
+name = "GLOBAL_GUARD"
+class_name = "GlobalGuard"
 
-[ratelimits.simple]
-limit = 20
-period = 60
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GlobalGuard"]
+
+[secrets]
+required = ["GEMINI_API_KEY"]

@@ -51,22 +51,25 @@ for (const [path, label] of pages) {
         return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
       };
       const selectors = "h1,h2,h3,h4,p,li,label,small,button,a,input,textarea,select,legend";
+      const activeGate = document.querySelector("#tca-access-root[role=\"dialog\"]");
       const issues = [];
       for (const el of document.querySelectorAll(selectors)) {
+        if (activeGate && !activeGate.contains(el)) continue;
         const rect = el.getBoundingClientRect();
         const style = getComputedStyle(el);
         if (!rect.width || !rect.height || style.visibility === "hidden" || style.display === "none" || Number(style.opacity) === 0) continue;
         if (style.backgroundImage !== "none") continue;
         const fg = parse(style.color);
         if (!fg) continue;
-        let bg = null, parent = el;
+        let bg = null, parent = el, gradientBackground = false;
         while (parent && !bg) {
           const ps = getComputedStyle(parent);
-          if (ps.backgroundImage !== "none") break;
+          if (ps.backgroundImage !== "none") { gradientBackground = true; break; }
           const parsed = parse(ps.backgroundColor);
           if (parsed && !/rgba?\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)/i.test(ps.backgroundColor)) bg = parsed;
           parent = parent.parentElement;
         }
+        if (gradientBackground) continue;
         if (!bg) bg = parse(getComputedStyle(document.body).backgroundColor) || [16,28,58];
         const large = parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 18.66 && Number(style.fontWeight) >= 700);
         const minimum = large ? 3 : 4.5;

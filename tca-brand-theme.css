@@ -73,3 +73,33 @@ body :is(.visual,.tutor-intro) :is(.visual-kicker,.big span){color:var(--accent)
 #tca-bottom-navigation a{color:#E2E8F0!important}
 #tca-bottom-navigation a[aria-current=page]{background:#1E3A5F!important;color:#FBBF24!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Mobile-only responsive layout. Existing desktop styling remains unchanged. */
+@media(max-width:700px){
+  html,body{width:100%;max-width:100%;overflow-x:clip}
+  body{font-size:16px!important;line-height:1.65;padding-bottom:18px!important}
+  body :is(main,section,article,aside,header,footer,.wrap,.container,.shell,.content,.grid,.card,.panel){min-width:0;max-width:100%}
+  body :is(.wrap,.container,.shell,.content){padding-left:clamp(12px,4vw,18px);padding-right:clamp(12px,4vw,18px)}
+  body :is(h1){font-size:clamp(1.75rem,7vw,2.5rem);line-height:1.15}
+  body :is(h2){font-size:clamp(1.35rem,5.5vw,1.9rem);line-height:1.2}
+  body :is(h3){font-size:clamp(1.15rem,4.5vw,1.45rem)}
+  body :is(p,li,label,input,textarea,select,button){font-size:16px}
+  body :is(section,article,.panel,.card,.feature-card,.lesson-card,.project,.space){margin-block:12px}
+  body :is(.grid,.cards,.features,.metrics,.workspace-grid,.project-grid,.feature-grid,.content-grid){grid-template-columns:minmax(0,1fr)!important;gap:14px}
+  body :is(.product-grid,.products-grid,.product-cards){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}
+  body :is(button,.btn,.action,[role="button"],input[type="submit"],.links a,.space a){min-height:44px}
+  body :is(button,.btn,.action,[role="button"],input[type="submit"]){padding:10px 14px}
+  body :is(a){overflow-wrap:anywhere}
+  body :is(img,video,iframe,canvas,svg){height:auto;max-width:100%}
+  body :is(iframe,video){width:100%}
+  body :is(pre,code,.code-editor,.editor textarea){max-width:100%;overflow-x:auto;white-space:pre}
+  body :is(table){display:block;width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  body :is(.toolbar,.lab-toolbar,.top,.topbar,.header-actions,.links,.actions){flex-wrap:wrap;gap:10px}
+  body :is(input,textarea,select){width:100%;max-width:100%;min-height:44px}
+  #tca-primary-navigation .tca-nav-inner{min-height:56px}
+  #tca-primary-navigation .tca-brand{font-size:1rem}
+}
+@media(max-width:379px){
+  body :is(.product-grid,.products-grid,.product-cards){grid-template-columns:minmax(0,1fr)!important}
+  #tca-primary-navigation .tca-brand{font-size:.92rem}
+}

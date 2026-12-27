@@ -174,7 +174,7 @@ test("password recovery validates email and requests the production reset redire
   await expect(page.locator("#tca-login-status")).toContainText("Enter your account email first.");
   await page.locator("#tca-email").fill("tca-reset-test@example.invalid");
   await page.getByRole("button", { name: /forgot password/i }).click();
-  await expect(page.locator("#tca-login-status")).toContainText("password reset email has been requested", { timeout: 10000 });
+  await expect(page.locator("#tca-login-status")).toContainText("a reset link has been requested", { timeout: 10000 });
   expect(requests).toHaveLength(1);
   expect(requests[0].body.email).toBe("tca-reset-test@example.invalid");
   const requestUrl = new URL(requests[0].url);

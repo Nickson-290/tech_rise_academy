@@ -91,7 +91,7 @@ jobs:
               "access.js", "techrise-guide.js"
           ]}
           checks = {
-              "student guide is loaded": "techrise-guide.js" in files["index.html"],
+              "home stays a clean welcome page": "techrise-guide.js" not in files["index.html"] and "Continue learning" not in files["index.html"] and "Open Coding" not in files["index.html"],
               "guide stays outside academic teaching": "does not teach academic subjects" in files["techrise-guide.js"],
               "student notices are supported": "techrise_student_notices" in files["techrise-guide.js"],
               "moderator notice publishing": "Publish an official student notice" in files["moderator.html"],

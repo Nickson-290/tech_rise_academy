@@ -197,7 +197,7 @@ async function signInTestLearner(page) {
     if (root.querySelector("#tca-onboarding-form")) return "onboarding";
     if (root.querySelector("#tca-password-update")) return "password-update";
     const status = root.querySelector("#tca-login-status");
-    if (status && !status.hidden && status.textContent.trim()) return "login-error";
+    if (status && !status.hidden && status.classList.contains("tca-error")) return "login-error";
     return "pending";
   }), { timeout: 30000 }).not.toBe("pending");
 

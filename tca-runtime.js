@@ -136,8 +136,6 @@
     #tca-mobile-menu-button{display:none;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px 12px;border:1px solid #64748B;border-radius:10px;background:#1E3A5F;color:#fff;font:inherit;font-size:22px;cursor:pointer;list-style:none}
     #tca-mobile-menu-button::-webkit-details-marker{display:none}
     #tca-mobile-menu{position:absolute;top:calc(100% + 8px);left:auto;right:0;z-index:70;min-width:190px;gap:6px;padding:10px;background:#fff;border:1px solid #CBD5E1;border-radius:14px;box-shadow:0 16px 40px #0F1E3D2b}
-    #tca-mobile-menu-details:not([open]) #tca-mobile-menu{display:none!important}
-    #tca-mobile-menu-details[open] #tca-mobile-menu{display:grid!important}
     #tca-mobile-menu a{display:flex;align-items:center;min-height:48px;padding:10px 14px;border-radius:9px;color:#0F1E3D;text-decoration:none;font-size:16px;font-weight:700}
     #tca-mobile-menu a[aria-current=page]{background:#EFF6FF;color:#2563EB}
     @media(min-width:701px){#tca-mobile-menu-details{display:none!important}}
@@ -155,8 +153,9 @@
   const mobileMenu=header.querySelector("#tca-mobile-menu"),menuButton=header.querySelector("#tca-mobile-menu-button");
   mobileMenu.innerHTML=routes.map(([href,label])=>'<a href="'+href+'" '+(active===href?'aria-current="page"':'')+'>'+label+'</a>').join("");
   const menuDetails=header.querySelector("#tca-mobile-menu-details");
+  mobileMenu.style.display="none";
   menuButton.addEventListener("click",event=>{event.preventDefault();menuDetails.open=!menuDetails.open;});
-  menuDetails.addEventListener("toggle",()=>{const open=menuDetails.open;menuButton.setAttribute("aria-expanded",String(open));menuButton.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");menuButton.textContent=open?"×":"☰";});
+  menuDetails.addEventListener("toggle",()=>{const open=menuDetails.open;mobileMenu.style.display=open?"grid":"none";menuButton.setAttribute("aria-expanded",String(open));menuButton.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");menuButton.textContent=open?"×":"☰";});
   body.appendChild(nav);
   const bell=header.querySelector(".tca-bell"),panel=header.querySelector("#tca-notification-panel");
   bell.addEventListener("click",()=>{const open=panel.hidden;panel.hidden=!open;bell.setAttribute("aria-expanded",String(open));});

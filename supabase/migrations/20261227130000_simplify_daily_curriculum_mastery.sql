@@ -35,7 +35,7 @@ BEGIN
   IF new.user_id <> old.user_id OR new.day_index <> old.day_index OR new.lesson_date <> old.lesson_date THEN
     RAISE EXCEPTION 'The learner and lesson date cannot be changed.';
   END IF;
-  IF old.status IN ('quiz_failed','activity_failed','completed') THEN
+  IF old.status IN ('quiz_failed','completed') THEN
     RAISE EXCEPTION 'This daily attempt is locked. Return on the next day for a new attempt.';
   END IF;
   IF old.quiz_score IS NOT NULL AND new.quiz_score IS DISTINCT FROM old.quiz_score THEN
@@ -57,3 +57,6 @@ BEGIN
   RETURN new;
 END;
 $function$;
+
+-- Prior learners who already passed the quiz now satisfy the simplified curriculum rule.
+UPDATE public.student_daily_lessons SET updated_at = now() WHERE quiz_score >= 8 AND status <> 'completed';

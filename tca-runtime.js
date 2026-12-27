@@ -151,7 +151,7 @@
   nav.innerHTML=routes.map(([href,label,icon])=>'<a href="'+href+'" '+(active===href?'aria-current="page"':'')+'><span class="tca-nav-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></a>').join("");
   const mobileMenu=header.querySelector("#tca-mobile-menu"),menuButton=header.querySelector("#tca-mobile-menu-button");
   mobileMenu.innerHTML=routes.map(([href,label])=>'<a href="'+href+'" '+(active===href?'aria-current="page"':'')+'>'+label+'</a>').join("");
-  menuButton.addEventListener("click",()=>{const open=mobileMenu.hidden;mobileMenu.hidden=!open;menuButton.setAttribute("aria-expanded",String(open));menuButton.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");menuButton.textContent=open?"×":"☰";});
+  menuButton.onclick=(event)=>{event.stopPropagation();const open=mobileMenu.hasAttribute("hidden");mobileMenu.toggleAttribute("hidden",!open);menuButton.setAttribute("aria-expanded",String(open));menuButton.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");menuButton.textContent=open?"×":"☰";};
   body.appendChild(nav);
   const bell=header.querySelector(".tca-bell"),panel=header.querySelector("#tca-notification-panel");
   bell.addEventListener("click",()=>{const open=panel.hidden;panel.hidden=!open;bell.setAttribute("aria-expanded",String(open));});

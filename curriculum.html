@@ -176,6 +176,11 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
 @media(max-width:800px){.journey-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.journey-tab:last-child{grid-column:1/-1}.flow-auth-card{grid-template-columns:1fr}.flow-auth-card #classSignOut{grid-column:auto;grid-row:auto}.flow-auth-form{grid-template-columns:1fr}.flow-feedback-wall{grid-template-columns:1fr}}
 @media(max-width:540px){.journey-tabs{grid-template-columns:1fr}.journey-tab:last-child{grid-column:auto}.flow-score-grid{grid-template-columns:1fr}.flow-score-grid b{font-size:1.7rem}}
 
+
+#curriculum-teacher-view[hidden],#curriculum-list-view[hidden]{display:none!important}
+.classroom-workspace{margin:22px 0;padding:clamp(14px,3vw,24px)}
+.week{min-height:150px}.day-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.day-card{display:flex;flex-direction:column;gap:5px;min-width:0}.day-card button{margin-top:8px;align-self:flex-start}
+@media(max-width:560px){.day-grid{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
 </style>
 
 <style id="tca-access-guard">html:not([data-tca-access="ready"]) body{visibility:hidden}</style>
@@ -187,73 +192,25 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
 </head>
 <body><a class="skip-link" href="#home">Skip to main content</a><div class="wrap">
 <header class="top"><a class="brand" href="index.html" style="text-decoration:none">TECH<span>RISE</span> ACADEMY</a><nav class="nav"><a href="index.html">Home</a><a href="#curriculum">Curriculum</a><a href="tutor-v2.html">AI Tutor</a><a href="help.html">TechRise Help</a><a href="skills-check.html">Skills Check</a><a href="learner-pilot.html">Try TechRise</a><a href="coding-lab.html">Coding Lab</a><a href="help.html">Help</a><a href="community-challenge.html">Community Challenge</a><a href="project-showcase.html">Project Showcase</a><a href="certificate.html">Certificates</a><a href="#about">About</a></nav></header>
-<main id="home"><div class="notice" style="padding:10px 0"><a href="index.html">← Back to TechRise home</a> · Your learning workspace · Each feature has its own space and progress</div>
-<section class="hero"><div><div class="eyebrow">A launchpad for the next generation of creators</div><h1>Don’t just use technology.<br><span style="color:#6556a8">Rise by building it.</span></h1><p>TechRise Academy turns curious beginners into confident creators. Learn practical digital skills, experiment in a real coding lab, solve problems around you and share projects you can be proud of.</p><div class="actions"><a class="btn" href="#curriculum">Start learning free</a><a class="btn alt" href="coding-lab.html">Build in the Coding Lab</a><a class="btn alt" href="project-showcase.html">See student creations</a><a class="btn alt" href="learner-pilot.html">Test TechRise & give feedback</a></div><div class="hero-proof"><span>Beginner-friendly</span><span>84 guided sessions</span><span>Build as you learn</span></div></div><div class="visual" aria-label="The TechRise learning method: learn, build, test and share"><div><div class="visual-kicker">THE TECHRISE METHOD</div><div class="big">Ideas into<br><span>impact.</span></div><p class="visual-copy">A clear path from your first lesson to a project that helps someone.</p></div><div class="visual-steps"><div><b>01</b><span>Learn</span></div><div><b>02</b><span>Build</span></div><div><b>03</b><span>Test</span></div><div><b>04</b><span>Share</span></div></div></div></section>
-<section class="stats"><div class="stat"><b>12</b><span>guided learning weeks</span></div><div class="stat"><b>84</b><span>daily learning sessions</span></div><div class="stat"><b>1 goal</b><span>help you start creating</span></div></section>
-<section class="pathway" aria-labelledby="pathwayTitle"><div class="eyebrow">From first lesson to real-world action</div><h2 id="pathwayTitle">Don't just learn technology. Use it to solve something.</h2><p>TechRise connects beginner-friendly lessons to a practical project journey. Learners practise skills, build a prototype, listen to feedback and explain what changed.</p><div class="pathway-grid"><div class="pathway-step"><b>01 · Learn</b><span>Follow daily lessons and build digital confidence at your own pace.</span></div><div class="pathway-step"><b>02 · Build</b><span>Experiment in the browser-based Coding Lab and make a working prototype.</span></div><div class="pathway-step"><b>03 · Test</b><span>Use the Community Challenge to define a problem and collect honest feedback.</span></div><div class="pathway-step"><b>04 · Share</b><span>Publish a reviewed project story and learn from other student creators.</span></div></div></section><section class="stat" style="margin:22px 0 38px"><b>See your skills grow</b><span>Take a short digital-skills check before and after your learning journey. Compare your scores privately in your TechRise account and export an honest learning record.</span><div class="actions"><a class="btn" href="skills-check.html">Take the Skills Check</a></div></section><section id="curriculum" class="classroom-workspace">
- <div class="section-head"><div><div class="eyebrow">THE TECHRISE LEARNING SYSTEM</div><h2>Your five-stage classroom</h2></div><p>One lesson at a time. Learn with your AI teacher, prove your understanding, share feedback and submit practical evidence.</p></div>
- <section class="flow-auth-card" aria-label="Your TechRise account">
-  <div><div class="teacher-label">YOUR TECHRISE ACCOUNT</div><h3 id="classAccountHeading">Your account is connected</h3><p id="classSignedIn" class="flow-muted">Your student account, daily lesson records and saved learning progress use the sign-in you completed before entering the homepage.</p></div>
-  <p class="notice" id="classAuthStatus" role="status">Checking your saved learner progress…</p>
- </section>
- <nav class="journey-tabs" aria-label="Five learning stages" role="tablist">
-  <button class="journey-tab active" type="button" data-stage="1" role="tab" aria-selected="true">1. Daily Curriculum</button>
-  <button class="journey-tab" type="button" data-stage="2" role="tab" aria-selected="false" disabled>2. AI Teacher</button>
-  <button class="journey-tab" type="button" data-stage="3" role="tab" aria-selected="false" disabled>3. Class Feedback</button>
-  <button class="journey-tab" type="button" data-stage="4" role="tab" aria-selected="false" disabled>4. Class Activity</button>
-  <button class="journey-tab" type="button" data-stage="5" role="tab" aria-selected="false">5. Results &amp; Progress</button>
- </nav>
- <section class="journey-stage active" id="journey-stage-1" role="tabpanel">
-  <div class="curriculum-command"><article><div class="eyebrow">ACADEMIC STANDARD</div><h3>Learn it. Prove it. Use it.</h3><p>Every daily lesson includes a live teacher conversation, a 10-question examination, a class reflection and practical evidence.</p></article><article><div class="eyebrow">DAILY MASTERY RULE</div><h3>One lesson per day</h3><p>Pass the quiz with at least 8/10, publish your feedback and earn at least 7/10 on your activity. Your next day opens tomorrow.</p></article></div>
-  <div id="progressText">0 of 84 days completed</div><div class="progress"><div id="progressBar"></div></div>
-  <div class="section-head"><div><div class="eyebrow">12 WEEKS · 84 DAILY LESSONS</div><h2>Choose your current week</h2></div><p>Future weeks stay locked until you complete the required lesson in sequence.</p></div>
-  <div class="grid" id="weeks"></div><article class="daily-panel show" id="dailyPanel" aria-live="polite"></article>
-  <p id="stageOneStatus" class="notice" role="status">Your TechRise account is connected. Select your current week and day to begin class.</p>
- </section>
- <section class="journey-stage" id="journey-stage-2" role="tabpanel">
-  <div id="dayContent" class="day-content"><div class="flow-start"><h3>Your AI classroom is ready.</h3><p>Select your current week to open today's class.</p></div></div>
- </section>
- <section class="journey-stage" id="journey-stage-3" role="tabpanel">
-  <div class="flow-stage-head"><div class="eyebrow">STAGE 3 · REFLECT AND SHARE</div><h2>How did today's class go?</h2><p id="feedbackPrompt">After passing your quiz, write a thoughtful reflection. Your public nickname and feedback will appear on the class wall so other learners can learn from your experience.</p></div>
-  <form id="classFeedbackForm" class="flow-form">
-   <label for="classNickname">Public nickname</label><input id="classNickname" maxlength="40" minlength="2" placeholder="Choose a nickname — not your full name" required>
-   <label for="classFeedbackText">Your class feedback</label><textarea id="classFeedbackText" rows="5" maxlength="700" minlength="30" placeholder="What did you understand? What was difficult? How did the AI teacher help? What would you improve?" required></textarea>
-   <label class="flow-consent"><input id="feedbackConsent" type="checkbox" required> I understand this reflection will be visible to other TechRise learners under my public nickname.</label><p class="notice">Do not include your full name, phone number, email, home address, school timetable or another person's private information. Feedback is public to other TechRise learners.</p>
-   <button class="btn" type="submit">Publish my class feedback</button><p id="feedbackStatus" class="notice" role="status"></p>
-  </form>
-  <div class="section-head"><div><div class="eyebrow">LEARN FROM EACH OTHER</div><h2>Class feedback wall</h2></div><p>Published reflections from TechRise learners.</p></div>
-  <div id="classFeedbackWall" class="flow-feedback-wall"><p class="notice">Loading published reflections…</p></div>
- </section>
- <section class="journey-stage" id="journey-stage-4" role="tabpanel">
-  <div class="flow-stage-head"><div class="eyebrow">STAGE 4 · SHOW WHAT YOU BUILT</div><h2 id="activityHeading">Today's class activity</h2><p>Complete the practical task, take a clear photograph of your actual work and submit it for AI examination. Your activity is worth 10 marks.</p></div>
-  <article class="flow-task-card"><div class="teacher-label">TODAY'S PRACTICAL TASK</div><p id="activityTask">Your activity will appear here after you pass the quiz and publish feedback.</p></article>
-  <div class="flow-form">
-   <label for="activityExplanation">Explain what you made and how it works</label><textarea id="activityExplanation" rows="3" maxlength="500" placeholder="Describe what you completed, the steps you took and how it meets today’s task."></textarea><label for="classActivityPhoto">Photograph of your completed work</label><input id="classActivityPhoto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
-   <img id="activityPreview" class="activity-preview" alt="Preview of your class activity photo" hidden>
-   <p class="notice">Upload only a photograph of the work. Avoid faces, identity cards, phone numbers, addresses and other personal information. Image limit: 3.5 MB after compression.</p>
-   <button class="btn" type="button" id="submitActivity">Submit for AI examination · 10 marks</button>
-   <p id="activityStatus" class="notice" role="status"></p>
-   <article id="activityReview" class="flow-review" hidden></article>
-  </div>
- </section>
- <section class="journey-stage" id="journey-stage-5" role="tabpanel">
-  <div class="flow-stage-head"><div class="eyebrow">STAGE 5 · YOUR ACADEMIC RECORD</div><h2 id="resultsHeading">Your learning results</h2><p>Your daily result combines the knowledge examination and the practical activity.</p></div>
-  <div class="flow-score-grid"><article><span>Quiz score</span><b id="quizMark">—</b><small>10 marks · pass at 8/10</small></article><article><span>Activity score</span><b id="activityMark">—</b><small>10 marks · pass at 7/10</small></article><article><span>Total score</span><b id="totalMark">—</b><small>20 marks available</small></article></div>
-  <article class="flow-result-card"><h3>Progress decision</h3><p id="resultsMessage">Start your current lesson to see your results.</p></article>
-  <button class="btn alt" type="button" onclick="switchClassroomStage(1)">Back to Daily Curriculum</button>
+<main id="home">
+<section id="curriculum" class="classroom-workspace">
+ <header class="section-head" style="margin-top:0">
+  <div><div class="eyebrow">TECHRISE LEARNING</div><h1 style="font-size:clamp(1.8rem,4vw,2.5rem);margin:4px 0">Your curriculum</h1><p class="flow-muted">12 weeks · 84 daily lessons</p></div>
+ </header>
+ <p id="classAuthStatus" class="notice" role="status">Loading your learning progress…</p>
+ <div id="classAccountHeading" hidden></div><div id="classSignedIn" hidden></div><input id="classNickname" type="hidden" value="">
+ <div id="curriculum-list-view">
+  <div class="progress" aria-label="Course progress"><div id="progressBar"></div></div>
+  <p id="progressText" class="notice">0 of 84 days completed</p>
+  <div class="grid" id="weeks"></div>
+  <article class="daily-panel show" id="dailyPanel" aria-live="polite"></article>
+  <p id="stageOneStatus" class="notice" role="status">Choose your current week to see its days.</p>
+ </div>
+ <section id="curriculum-teacher-view" hidden>
+  <button class="btn alt" type="button" onclick="switchClassroomStage(1)">← Back to weeks and days</button>
+  <div id="dayContent" class="day-content"><p class="notice">Your AI Teacher is getting ready…</p></div>
  </section>
 </section>
-<section id="about" style="margin-top:54px"><div class="eyebrow">Why TechRise exists</div><div class="section-head"><h2>Opportunity should have no postcode.</h2><p>We believe where a young person lives should not determine what they can learn, build or become.</p></div><div class="stat"><b>Our mission</b><span>To make technology learning more accessible by giving beginners a clear starting point, a structured path and the confidence to explore the digital world.</span></div></section>
-<section class="stat" style="margin-top:24px"><b>Ready to create something useful?</b><span>Turn what you learn into a real project for your school or community. Plan a problem, build a prototype, test it and prepare a showcase.</span><div class="actions"><a class="btn" href="community-challenge.html">Open the Community Challenge</a></div></section>
-
-
-<section class="stat" style="margin-top:24px">
- <div class="eyebrow">Celebrate your progress</div><b>Earn your TechRise completion certificate</b>
- <span>Complete all 84 daily learning sessions, then enter your name to create a printable certificate of completion.</span>
- <div class="actions"><a class="btn" href="certificate.html">View certificate eligibility</a></div>
- <p class="notice">Certificates are generated from learning progress saved in this browser and are not independently verified or an accredited qualification.</p>
-</section>
-<nav class="mobile-quick" aria-label="Quick access"><a href="#curriculum">Learn</a><a href="tutor-v2.html">AI Tutor</a><a href="coding-lab.html">Build</a></nav>
 </main>
 <footer class="foot"><b>TechRise Academy</b><br>Learn Technology. Build Your Future.<div class="notice">Your classroom results, lesson reflections and learning conversations are saved privately to your TechRise account.</div></footer>
 </div>

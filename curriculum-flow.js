@@ -52,7 +52,7 @@ async function loadProgress(){
  refresh();renderWeek();
  updateTabLocks();
  if(record){
-   if(record.status==="quiz_failed"){showLockedToday(record.status);}
+   if(record.status==="quiz_failed"||record.status==="activity_failed"){showLockedToday(record.status);}
    else if(record.status==="completed"){showCompletedToday();}
    else if(localStorage.getItem("techrise-flow-started-"+record.id)==="yes"){lessonStarted=true;thread=loadThread();switchStage(2);renderDay();if(!thread.length)await askTeacher("Continue today’s lesson for this learner. Begin with the first teaching explanation and use a fresh worked example. Do not repeat the welcome.",false);}
    else{lessonStarted=false;thread=loadThread();switchStage(2);renderDay();}
@@ -316,7 +316,7 @@ function renderWeek(){
  $("dailyPanel").classList.add("show");
  $("dailyPanel").innerHTML='<div class="eyebrow">YOUR NEXT REQUIRED CLASS</div><h2>Week '+(w+1)+' · '+escapeHtml(curriculum[w][0])+'</h2><p>'+escapeHtml(curriculum[w][1])+'</p><div class="day-grid">'+dayTitles[w].map((t,i)=>{
   const idx=w*7+i,done=completedDays.has(idx),isCurrent=idx===current;
-  return '<article class="day-card '+(done?"done ":"")+(isCurrent?"active":"")+'"><small>DAY '+(i+1)+(done?" · COMPLETED":isCurrent?" · AVAILABLE":" · LOCKED")+'</small><b>'+escapeHtml(t)+'</b><span class="notice">'+(done?"Mastered":isCurrent?(record?.lesson_date===today()&&record?.status==="quiz_failed"?"Try again tomorrow":record?.status==="completed"?"Completed today":"Ready to begin"):"Complete the previous day first")+'</span>'+(isCurrent&&!done&&!(record?.lesson_date===today()&&["quiz_failed","completed"].includes(record.status))?'<button class="quiz-start" type="button" onclick="openDay('+i+')">Start</button>':'')+'</article>';
+  return '<article class="day-card '+(done?"done ":"")+(isCurrent?"active":"")+'"><small>DAY '+(i+1)+(done?" · COMPLETED":isCurrent?" · AVAILABLE":" · LOCKED")+'</small><b>'+escapeHtml(t)+'</b><span class="notice">'+(done?"Mastered":isCurrent?(record?.lesson_date===today()&&record?.status==="quiz_failed"?"Quiz not passed · try tomorrow":record?.lesson_date===today()&&record?.status==="activity_failed"?"Activity not passed · try tomorrow":record?.status==="completed"?"Completed today":"Ready to begin"):"Complete the previous day first")+'</span>'+(isCurrent&&!done&&!(record?.lesson_date===today()&&["quiz_failed","activity_failed","completed"].includes(record.status))?'<button class="quiz-start" type="button" onclick="openDay('+i+')">Start</button>':'')+'</article>';
  }).join("")+'</div><p class="notice">Select the current week above to enter the AI classroom. Only one daily lesson is available per day.</p>';
 }
 window.renderWeek=renderWeek;

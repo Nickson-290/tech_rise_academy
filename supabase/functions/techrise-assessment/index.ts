@@ -103,7 +103,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "submit-activity") {
-      if (!lesson.quiz_passed || String(lesson.feedback_text || "").trim().length < 20) return json(origin, { error: "Pass the quiz and publish class feedback first." }, 403);
+      if (!lesson.quiz_passed) return json(origin, { error: "Pass today’s quiz before submitting the practical activity." }, 403);
       if (lesson.activity_score !== null) return json(origin, { error: "This activity has already been assessed." }, 409);
       const path = String(body.activityPath || "");
       if (!path.startsWith(user.id + "/" + lesson.id + "/") || path.includes("..") || path.length > 500) return json(origin, { error: "Invalid evidence file path." }, 400);

@@ -112,6 +112,8 @@
 /* Simplified four-destination navigation shared by every learner page. */
 (function(){
   if(document.getElementById("tca-primary-navigation")) return;
+  const body=document.body;
+  if(!body){window.setTimeout(mountNavigation,0);return;}
   const style=document.createElement("style");
   style.textContent=`
     .top nav,.top .nav,.top>a:not(.brand){display:none!important}
@@ -134,13 +136,13 @@
   const header=document.createElement("div");
   header.id="tca-primary-navigation";
   header.innerHTML='<div class="tca-nav-inner"><a class="tca-brand" href="index.html">TECH<span>RISE</span></a><button class="tca-bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="tca-notification-panel">♧</button></div><section id="tca-notification-panel" hidden><strong>Notifications</strong><p style="margin:8px 0 0;color:#DCE7F5">You are all caught up. New learning updates will appear here.</p></section>';
-  document.body.insertBefore(header,document.body.firstChild);
+  body.insertBefore(header,body.firstChild);
   const routes=[["index.html","Home","⌂"],["curriculum.html","Learning","▤"],["coding.html","Coding","⌘"],["profile.html","Profile","◉"]];
   const current=location.pathname.split("/").pop()||"index.html";
   const active=current==="tutor-v2.html"?"curriculum.html":current==="coding-lab.html"||current==="community-challenge.html"||current==="project-showcase.html"||current==="learner-pilot.html"?"coding.html":current==="certificate.html"?"profile.html":current;
   const nav=document.createElement("nav");nav.id="tca-bottom-navigation";nav.setAttribute("aria-label","Main navigation");
   nav.innerHTML=routes.map(([href,label,icon])=>'<a href="'+href+'" '+(active===href?'aria-current="page"':'')+'><span class="tca-nav-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></a>').join("");
-  document.body.appendChild(nav);
+  body.appendChild(nav);
   const bell=header.querySelector(".tca-bell"),panel=header.querySelector("#tca-notification-panel");
   bell.addEventListener("click",()=>{const open=panel.hidden;panel.hidden=!open;bell.setAttribute("aria-expanded",String(open));});
   document.addEventListener("click",e=>{if(!header.contains(e.target)){panel.hidden=true;bell.setAttribute("aria-expanded","false");}});

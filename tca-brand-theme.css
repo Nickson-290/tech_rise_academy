@@ -1,0 +1,75 @@
+/* TechRise Academy brand palette — applied consistently across every page. */
+:root{
+  color-scheme:light;
+  --primary:#0F1E3D;
+  --secondary:#2563EB;
+  --accent:#F59E0B;
+  --success:#15803D;
+  --background:#F8FAFC;
+  --surface:#FFFFFF;
+  --text:#1E293B;
+  --text-muted:#64748B;
+  --tca-bg:var(--background);
+  --tca-surface:var(--surface);
+  --tca-surface-raised:#EFF6FF;
+  --tca-text:var(--text);
+  --tca-muted:var(--text-muted);
+  --tca-cyan:var(--secondary);
+  --tca-orange:var(--accent);
+  --tca-border:#CBD5E1;
+  --tca-focus:0 0 0 3px rgba(37,99,235,.22);
+  --bg:var(--background);
+  --ink:var(--text);
+  --muted:var(--text-muted);
+  --navy:var(--primary);
+  --purple:var(--secondary);
+  --gold:var(--accent);
+  --card:var(--surface);
+  --line:#E2E8F0;
+  --soft:#EFF6FF;
+}
+html,body{background:var(--background)!important;color:var(--text)!important;color-scheme:light}
+body :is(h1,h2,h3,h4,h5,h6,strong,b,th){color:var(--primary)}
+body :is(p,li,dd,dt,label,small,figcaption,td,th,.muted,.subtitle,.description,.helper-text,.hint,.caption){color:var(--text-muted)}
+body :is(.wrap,.container,.shell,.content,main){color:var(--text)}
+body :is(.card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,.feature-card,.info-card,.tool-card,.daily-panel,.day-card,.tutor-section,.lesson-step,.classroom-chat,.classroom-messages,.quiz-area,.learning-search,.resume-card,.assessment-question,.classroom-workspace,.flow-form,.flow-feedback-card,.flow-score-grid,.flow-lock,.flow-success,.mission-card,.help-panel,.editor,.preview,.tabs,.preview-head,.lab-roadmap,.lab-progress,.code-chat,.code-chat-messages,.code-chat-msg,.output,.faq details,.project,.warning,.notice,.status,.certificate,.stat,.lesson,.lab-toolbar,.lab-tabs,.lab-task,.teacher-note,.ready-panel,.chat-context,.classroom-message,.lesson-visual,.teacher-question,.chat-heading,.chat-msg,.quiz-feedback,.chat-box,.chat-messages,.chat-online,.lesson-example,.search-result,.pathway-step,.tutor-intro,.lab-hint,.lab-feedback,.week,.space,.day-content,.day-card,.daily-panel,.tutor-shell,.tutor-section){
+  color:var(--text)!important;background:var(--surface)!important;border-color:var(--tca-border)!important;
+}
+body :is(a,a:visited){color:var(--secondary)}
+body :is(a:hover,a:focus-visible){color:var(--primary)}
+body :is(input,textarea,select){
+  color:var(--text)!important;background:#fff!important;border:1px solid #94A3B8!important;
+}
+body :is(input,textarea,select)::placeholder{color:var(--text-muted)!important;opacity:1}
+body :is(button,.btn,.action,[role="button"],input[type="submit"]){
+  color:#fff!important;background:var(--secondary)!important;border:1px solid var(--secondary)!important;
+}
+body :is(button,.btn,.action,[role="button"],input[type="submit"]):hover:not(:disabled){background:#1D4ED8!important}
+body :is(button.primary,.btn-primary,.action-primary,.cta,a.primary,[data-variant="primary"],input[type="submit"],.btn:not(.alt),.action.primary,.toolbar .run){
+  color:var(--primary)!important;background:var(--accent)!important;border-color:var(--accent)!important;font-weight:800;
+}
+body :is(button,.btn,.action,[role="button"],a,input,textarea,select):focus-visible{outline:3px solid var(--secondary)!important;outline-offset:3px;box-shadow:var(--tca-focus)!important}
+body :is(.done,.completed,.success,.flow-success,.progress>div,.progress div){border-color:var(--success)!important}
+body :is(.done,.completed,.success,.flow-success){background:#F0FDF4!important;color:var(--success)!important}
+body :is(.progress>div,.progress div){background:var(--success)!important}
+body :is(.pill,.badge,.eyebrow,.week small){color:var(--primary)!important}
+body :is(.visual,.tutor-intro){background:var(--primary)!important;color:#fff!important}
+body :is(.visual,.tutor-intro) :is(h1,h2,h3,p,span,b,strong,small){color:#fff!important}
+body :is(.visual,.tutor-intro) :is(.visual-kicker,.big span){color:var(--accent)!important}
+#tca-access-root{background:var(--background)!important;color:var(--text)!important}
+#tca-access-root .tca-shell{background:#fff!important;color:var(--text)!important;border-color:var(--tca-border)!important}
+#tca-access-root :is(h1,p,label,.tca-kicker,.tca-privacy,.tca-brand,.tca-brand span){color:var(--text)!important}
+#tca-access-root :is(input,textarea,select){background:#fff!important;color:var(--text)!important;border-color:#94A3B8!important}
+#tca-access-root .tca-btn{background:var(--accent)!important;color:var(--primary)!important;border-color:var(--accent)!important}
+#tca-access-root .tca-choice,#tca-access-root .tca-status{background:#EFF6FF!important;color:var(--text)!important;border-color:#BFDBFE!important}
+#tca-primary-navigation{background:var(--primary)!important;border-color:#334155!important;color:#fff!important}
+#tca-primary-navigation .tca-brand{color:#fff!important}
+#tca-primary-navigation .tca-brand span{color:var(--accent)!important}
+#tca-primary-navigation .tca-bell{background:#1E3A5F!important;border-color:#64748B!important;color:#fff!important}
+#tca-notification-panel{background:#fff!important;color:var(--text)!important;border-color:var(--tca-border)!important}
+#tca-notification-panel strong{color:var(--primary)!important}
+#tca-notification-panel p{color:var(--text-muted)!important}
+#tca-bottom-navigation{background:var(--primary)!important;border-color:#334155!important}
+#tca-bottom-navigation a{color:#E2E8F0!important}
+#tca-bottom-navigation a[aria-current=page]{background:#1E3A5F!important;color:#FBBF24!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}

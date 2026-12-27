@@ -3,6 +3,7 @@ const crypto = require("node:crypto");
 const pages = [
   ["/", "TechRise"],
   ["/curriculum.html", "Curriculum"],
+  ["/coding.html", "Coding"],
   ["/coding-lab.html", "Coding Lab"],
   ["/tutor-v2.html", "Tutor"],
   ["/help.html", "Help"],
@@ -10,6 +11,7 @@ const pages = [
   ["/community-challenge.html", "Challenge"],
   ["/project-showcase.html", "Project"],
   ["/certificate.html", "Certificate"],
+  ["/profile.html", "Profile"],
   ["/learner-pilot.html", "Pilot"],
   ["/moderator.html", "Moderator"]
 ];
@@ -256,4 +258,40 @@ test("optional authenticated learner can run and save a Coding Lab project", asy
   await page.locator("#save").click();
   await page.reload();
   await expect(page.locator("#htmlCode")).toHaveValue(html);
+});
+
+
+test("responsive layouts fit the five required viewport widths", async ({ page }) => {
+  test.setTimeout(120000);
+  const widths = [320, 375, 414, 768, 1024];
+  const routes = pages.map(([path]) => path);
+  for (const path of routes) {
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      await expect(page.locator("#tca-primary-navigation")).toHaveCount(1);
+      const layout = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth,
+        fontSize: Number.parseFloat(getComputedStyle(document.body).fontSize)
+      }));
+      expect(layout.document, path + " document overflow at " + width + "px").toBeLessThanOrEqual(width + 2);
+      expect(layout.body, path + " body overflow at " + width + "px").toBeLessThanOrEqual(width + 2);
+      expect(layout.fontSize, path + " body text is below 16px at " + width + "px").toBeGreaterThanOrEqual(16);
+      if (width <= 414) {
+        const menuButton = page.locator("#tca-mobile-menu-button");
+        await expect(menuButton).toBeVisible();
+        // The sign-in dialog intentionally blocks navigation until authentication.\n        // Remove only the test gate to exercise the navigation UI itself.\n        await page.locator("#tca-access-root").evaluate(node => node.remove());\n        await menuButton.click();
+        const menu = page.locator("#tca-mobile-menu");
+        await expect(menu).toBeVisible();
+        await expect(menu.getByRole("link")).toHaveCount(4);
+        await page.keyboard.press("Escape");
+        await expect(menu).toBeHidden();
+      } else {
+        await expect(page.locator("#tca-mobile-menu-button")).toBeHidden();
+        await expect(page.locator("#tca-bottom-navigation")).toBeVisible();
+      }
+    }
+  }
 });

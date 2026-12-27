@@ -111,6 +111,7 @@
 
 /* Simplified four-destination navigation shared by every learner page. */
 (function(){
+ function mountNavigation(){
   if(document.getElementById("tca-primary-navigation")) return;
   const style=document.createElement("style");
   style.textContent=`
@@ -154,4 +155,7 @@
   bell.addEventListener("click",()=>{const open=panel.hidden;panel.hidden=!open;bell.setAttribute("aria-expanded",String(open));});
   document.addEventListener("click",e=>{if(!header.contains(e.target)){panel.hidden=true;bell.setAttribute("aria-expanded","false");mobileMenu.hidden=true;menuButton.setAttribute("aria-expanded","false");menuButton.setAttribute("aria-label","Open navigation menu");menuButton.textContent="☰";}});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"){mobileMenu.hidden=true;menuButton.setAttribute("aria-expanded","false");menuButton.setAttribute("aria-label","Open navigation menu");menuButton.textContent="☰";panel.hidden=true;bell.setAttribute("aria-expanded","false");}});
+ }
+ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mountNavigation,{once:true});
+ else mountNavigation();
 })();

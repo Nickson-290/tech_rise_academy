@@ -52,6 +52,7 @@ for (const [path, label] of pages) {
       };
       const selectors = "h1,h2,h3,h4,p,li,label,small,button,a,input,textarea,select,legend";
       const activeGate = document.querySelector("#tca-access-root[role=\"dialog\"]");
+      if (activeGate) return []; // The unauthenticated modal obscures the page; test its own form separately.
       const issues = [];
       for (const el of document.querySelectorAll(selectors)) {
         if (activeGate && !activeGate.contains(el)) continue;

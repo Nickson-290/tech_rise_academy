@@ -62,7 +62,7 @@ for (const [path, label] of pages) {
         const fg = parse(style.color);
         if (!fg) continue;
         const gateSurface = activeGate && el.closest("#tca-access-root .tca-shell");
-        let bg = gateSurface ? [255,255,255] : null, parent = el, gradientBackground = false;
+        let bg = null, parent = el, gradientBackground = false;
         while (parent && !bg) {
           const ps = getComputedStyle(parent);
           if (ps.backgroundImage !== "none") { gradientBackground = true; break; }
@@ -71,6 +71,7 @@ for (const [path, label] of pages) {
           parent = parent.parentElement;
         }
         if (gradientBackground) continue;
+        if (!bg && gateSurface) bg = parse(getComputedStyle(gateSurface).backgroundColor) || [255,255,255];
         if (!bg) bg = parse(getComputedStyle(document.body).backgroundColor) || [16,28,58];
         const large = parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 18.66 && Number(style.fontWeight) >= 700);
         const minimum = large ? 3 : 4.5;

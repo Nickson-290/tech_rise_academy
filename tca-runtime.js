@@ -155,12 +155,12 @@
   const mobileMenu=header.querySelector("#tca-mobile-menu"),menuButton=header.querySelector("#tca-mobile-menu-button");
   mobileMenu.innerHTML=routes.map(([href,label])=>'<a href="'+href+'" '+(active===href?'aria-current="page"':'')+'>'+label+'</a>').join("");
   const menuDetails=header.querySelector("#tca-mobile-menu-details");
-  menuDetails.addEventListener("toggle",()=>{const open=menuDetails.open;menuButton.setAttribute("aria-expanded",String(open));menuButton.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");menuButton.textContent=open?"×":"☰";});
+  menuDetails.addEventListener("toggle",()=>{const open=menuDetails.open;mobileMenu.hidden=!open;mobileMenu.style.display=open?"grid":"none";menuButton.setAttribute("aria-expanded",String(open));menuButton.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");menuButton.textContent=open?"×":"☰";});
   body.appendChild(nav);
   const bell=header.querySelector(".tca-bell"),panel=header.querySelector("#tca-notification-panel");
   bell.addEventListener("click",()=>{const open=panel.hidden;panel.hidden=!open;bell.setAttribute("aria-expanded",String(open));});
   document.addEventListener("click",e=>{if(!header.contains(e.target)){panel.hidden=true;bell.setAttribute("aria-expanded","false");menuDetails.open=false;menuButton.setAttribute("aria-expanded","false");menuButton.setAttribute("aria-label","Open navigation menu");menuButton.textContent="☰";}});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"){mobileMenu.hidden=true;menuButton.setAttribute("aria-expanded","false");menuButton.setAttribute("aria-label","Open navigation menu");menuButton.textContent="☰";panel.hidden=true;bell.setAttribute("aria-expanded","false");}});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"){menuDetails.open=false;mobileMenu.hidden=true;mobileMenu.style.display="none";menuButton.setAttribute("aria-expanded","false");menuButton.setAttribute("aria-label","Open navigation menu");menuButton.textContent="☰";panel.hidden=true;bell.setAttribute("aria-expanded","false");}});
  }
  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mountNavigation,{once:true});
  else mountNavigation();

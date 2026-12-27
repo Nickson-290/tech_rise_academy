@@ -114,7 +114,7 @@
   if(document.getElementById("tca-primary-navigation")) return;
   const style=document.createElement("style");
   style.textContent=`
-    .top nav,.top .nav,.top>a:not(.brand){display:none!important}
+    .top nav,.top .nav,.top>a:not(.brand),header nav,header .nav,header>a:not(.brand),header a:not(.brand):not(.tca-brand){display:none!important}
     #tca-primary-navigation{position:sticky;top:0;z-index:40;background:#101C3A;border-bottom:1px solid #385078;color:#fff}
     #tca-primary-navigation .tca-nav-inner{max-width:1120px;margin:auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
     #tca-primary-navigation .tca-brand{font-weight:900;letter-spacing:-.04em;color:#fff;text-decoration:none}

@@ -89,7 +89,8 @@ body :is(.visual,.tutor-intro) :is(.visual-kicker,.big span){color:var(--accent)
   body :is(.product-grid,.products-grid,.product-cards){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px}
   body :is(button,.btn,.action,[role="button"],input[type="submit"],.links a,.space a){min-height:44px}
   body :is(button,.btn,.action,[role="button"],input[type="submit"]){padding:10px 14px}
-  body :is(a){overflow-wrap:anywhere}
+  body :is(a){overflow-wrap:anywhere;max-width:100%}
+  body a:not(.tca-brand){display:inline-flex;align-items:center;min-height:44px;padding:8px 2px}
   body :is(img,video,iframe,canvas,svg){height:auto;max-width:100%}
   body :is(iframe,video){width:100%}
   body :is(pre,code,.code-editor,.editor textarea){max-width:100%;overflow-x:auto;white-space:pre}

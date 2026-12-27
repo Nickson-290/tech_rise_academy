@@ -189,7 +189,45 @@ async function signInTestLearner(page) {
   await page.locator("#tca-email").fill(process.env.TCA_E2E_EMAIL);
   await page.locator("#tca-password").fill(process.env.TCA_E2E_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.locator("#tca-access-root")).toHaveCount(0, { timeout: 30000 });
+
+  const gate = page.locator("#tca-access-root");
+  await expect.poll(async () => page.evaluate(() => {
+    const root = document.querySelector("#tca-access-root");
+    if (!root) return "signed-in";
+    if (root.querySelector("#tca-onboarding-form")) return "onboarding";
+    if (root.querySelector("#tca-password-update")) return "password-update";
+    const status = root.querySelector("#tca-login-status");
+    if (status && !status.hidden && status.textContent.trim()) return "login-error";
+    return "pending";
+  }), { timeout: 30000 }).not.toBe("pending");
+
+  const state = await page.evaluate(() => {
+    const root = document.querySelector("#tca-access-root");
+    if (!root) return { state: "signed-in" };
+    if (root.querySelector("#tca-onboarding-form")) return { state: "onboarding" };
+    if (root.querySelector("#tca-password-update")) return { state: "password-update" };
+    return { state: "login-error", message: root.querySelector("#tca-login-status")?.textContent?.trim() || "Sign-in did not complete." };
+  });
+
+  if (state.state === "login-error") {
+    throw new Error("The E2E learner could not sign in: " + state.message);
+  }
+  if (state.state === "password-update") {
+    throw new Error("The E2E learner password is subject to the required password update. Set a unique, unbreached password of at least 12 characters in the dedicated test account, then update the TCA_E2E_PASSWORD Actions secret.");
+  }
+  if (state.state === "onboarding") {
+    await page.locator("#tca-name").fill("TCA E2E Learner");
+    await page.locator("#tca-referral").selectOption({ label: "Other" });
+    await page.locator("#tca-referral-detail").fill("Automated browser regression account");
+    await page.locator("#tca-producer").selectOption({ label: "No" });
+    await page.locator("#tca-role").selectOption({ label: "Student" });
+    await page.locator('input[name="interest_areas"]').first().check();
+    await page.locator("#tca-experience").selectOption({ label: "Know a little" });
+    await page.locator("#tca-goal").fill("Complete automated browser regression checks for the TechRise learner experience.");
+    await page.locator("#tca-onboarding-submit").click();
+    await expect(gate).toHaveCount(0, { timeout: 30000 });
+  }
+
   await expect(page.locator("#tca-account-chip")).toBeVisible();
 }
 

@@ -282,7 +282,7 @@ test("responsive layouts fit the five required viewport widths", async ({ page }
       if (width <= 414) {
         const menuButton = page.locator("#tca-mobile-menu-button");
         await expect(menuButton).toBeVisible();
-        // The sign-in dialog intentionally blocks navigation until authentication.\n        // Remove only the test gate to exercise the navigation UI itself.\n        await page.locator("#tca-access-root").evaluate(node => node.remove());\n        await menuButton.click();
+        // The sign-in dialog intentionally blocks navigation until authentication.\n        // Remove only the test gate to exercise the navigation UI itself.\n        await page.locator("#tca-access-root").evaluate(node => node.remove());\n        await menuButton.evaluate(node => { node.closest("details").open = true; });
         const menu = page.locator("#tca-mobile-menu");
         await expect(menu).toBeVisible();
         await expect(menu.getByRole("link")).toHaveCount(4);

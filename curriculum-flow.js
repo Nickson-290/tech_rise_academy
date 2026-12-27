@@ -250,6 +250,19 @@ function renderActivityStep(){
  $("submitActivity")?.addEventListener("click",submitActivityEvidence);
  switchStage(2);
 }
+function compressImage(file){
+ return new Promise((resolve,reject)=>{
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+   const scale=Math.min(1,1200/Math.max(img.width,img.height)),canvas=document.createElement("canvas");
+   canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+   const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);
+   canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not prepare the image.")),"image/jpeg",.68);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("The image could not be opened."))};
+  img.src=url;
+ });
+}
 async function submitActivityEvidence(){
  if(working||!record?.quiz_passed||record.activity_score!==null&&record.activity_score!==undefined)return;
  const explanation=$("activityExplanation").value.trim(),file=$("classActivityPhoto").files?.[0];

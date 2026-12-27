@@ -131,7 +131,7 @@
     @media(max-width:700px){#tca-primary-navigation .tca-nav-inner{padding:8px 14px}.wrap{padding-left:14px!important;padding-right:14px!important}#tca-bottom-navigation{display:none!important}#tca-mobile-menu-button{display:inline-flex!important}}
     #tca-mobile-menu-button{display:none;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px 12px;border:1px solid #64748B;border-radius:10px;background:#1E3A5F;color:#fff;font:inherit;font-size:22px;cursor:pointer}
     #tca-mobile-menu{position:absolute;top:calc(100% + 8px);left:12px;right:12px;z-index:70;gap:6px;padding:10px;background:#fff;border:1px solid #CBD5E1;border-radius:14px;box-shadow:0 16px 40px #0F1E3D2b}
-    #tca-mobile-menu[hidden]{display:none}
+    #tca-primary-navigation #tca-mobile-menu{display:grid!important}#tca-primary-navigation #tca-mobile-menu[hidden]{display:none!important}
     #tca-mobile-menu a{display:flex;align-items:center;min-height:48px;padding:10px 14px;border-radius:9px;color:#0F1E3D;text-decoration:none;font-size:16px;font-weight:700}
     #tca-mobile-menu a[aria-current=page]{background:#EFF6FF;color:#2563EB}
     @media(min-width:701px){#tca-mobile-menu{display:none!important}}
@@ -139,7 +139,7 @@
   document.head.appendChild(style);
   const header=document.createElement("div");
   header.id="tca-primary-navigation";
-  header.innerHTML='<div class="tca-nav-inner"><a class="tca-brand" href="index.html">TECH<span>RISE</span></a><div style="display:flex;align-items:center;gap:8px"><button id="tca-mobile-menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="tca-mobile-menu">☰</button><button class="tca-bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="tca-notification-panel">♧</button></div></div><nav id="tca-mobile-menu" aria-label="Mobile navigation" hidden></nav><section id="tca-notification-panel" hidden><strong>Notifications</strong><p style="margin:8px 0 0;color:#DCE7F5">You are all caught up. New learning updates will appear here.</p></section>';color:#DCE7F5">You are all caught up. New learning updates will appear here.</p></section>';
+  header.innerHTML='<div class="tca-nav-inner"><a class="tca-brand" href="index.html">TECH<span>RISE</span></a><div style="display:flex;align-items:center;gap:8px"><button id="tca-mobile-menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="tca-mobile-menu">☰</button><button class="tca-bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="tca-notification-panel">♧</button></div></div><nav id="tca-mobile-menu" aria-label="Mobile navigation" hidden></nav><section id="tca-notification-panel" hidden><strong>Notifications</strong><p style="margin:8px 0 0;color:#DCE7F5">You are all caught up. New learning updates will appear here.</p></section>';
   document.body.insertBefore(header,document.body.firstChild);
   const routes=[["index.html","Home","⌂"],["curriculum.html","Learning","▤"],["coding.html","Coding","⌘"],["profile.html","Profile","◉"]];
   const current=location.pathname.split("/").pop()||"index.html";

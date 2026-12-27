@@ -113,6 +113,8 @@
 (function(){
  function mountNavigation(){
   if(document.getElementById("tca-primary-navigation")) return;
+  const body=document.body;
+  if(!body){window.setTimeout(mountNavigation,0);return;}
   const style=document.createElement("style");
   style.textContent=`
     .top nav,.top .nav,.top>a:not(.brand),header nav,header .nav,header>a:not(.brand),header a:not(.brand):not(.tca-brand){display:none!important}
@@ -141,7 +143,7 @@
   const header=document.createElement("div");
   header.id="tca-primary-navigation";
   header.innerHTML='<div class="tca-nav-inner"><a class="tca-brand" href="index.html">TECH<span>RISE</span></a><div style="display:flex;align-items:center;gap:8px"><button id="tca-mobile-menu-button" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="tca-mobile-menu">☰</button><button class="tca-bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="tca-notification-panel">♧</button></div></div><nav id="tca-mobile-menu" aria-label="Mobile navigation" hidden></nav><section id="tca-notification-panel" hidden><strong>Notifications</strong><p style="margin:8px 0 0;color:#DCE7F5">You are all caught up. New learning updates will appear here.</p></section>';
-  document.body.insertBefore(header,document.body.firstChild);
+  body.insertBefore(header,body.firstChild);
   const routes=[["index.html","Home","⌂"],["curriculum.html","Learning","▤"],["coding.html","Coding","⌘"],["profile.html","Profile","◉"]];
   const current=location.pathname.split("/").pop()||"index.html";
   const active=current==="tutor-v2.html"?"curriculum.html":current==="coding-lab.html"||current==="community-challenge.html"||current==="project-showcase.html"||current==="learner-pilot.html"?"coding.html":current==="certificate.html"?"profile.html":current;
@@ -150,7 +152,7 @@
   const mobileMenu=header.querySelector("#tca-mobile-menu"),menuButton=header.querySelector("#tca-mobile-menu-button");
   mobileMenu.innerHTML=routes.map(([href,label])=>'<a href="'+href+'" '+(active===href?'aria-current="page"':'')+'>'+label+'</a>').join("");
   menuButton.addEventListener("click",()=>{const open=mobileMenu.hidden;mobileMenu.hidden=!open;menuButton.setAttribute("aria-expanded",String(open));menuButton.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");menuButton.textContent=open?"×":"☰";});
-  document.body.appendChild(nav);
+  body.appendChild(nav);
   const bell=header.querySelector(".tca-bell"),panel=header.querySelector("#tca-notification-panel");
   bell.addEventListener("click",()=>{const open=panel.hidden;panel.hidden=!open;bell.setAttribute("aria-expanded",String(open));});
   document.addEventListener("click",e=>{if(!header.contains(e.target)){panel.hidden=true;bell.setAttribute("aria-expanded","false");mobileMenu.hidden=true;menuButton.setAttribute("aria-expanded","false");menuButton.setAttribute("aria-label","Open navigation menu");menuButton.textContent="☰";}});

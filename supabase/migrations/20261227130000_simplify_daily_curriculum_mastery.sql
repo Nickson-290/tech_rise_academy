@@ -1,5 +1,5 @@
--- Simplify daily mastery: the AI Teacher lesson and server-graded quiz are the only required curriculum steps.
--- Feedback and practical projects remain available elsewhere, but no longer block curriculum progression.
+-- Daily curriculum mastery requires the AI lesson, a passing quiz and a submitted practical activity.
+-- Community reflections are optional and do not block learner progression.
 CREATE OR REPLACE FUNCTION public.techrise_guard_daily_lesson()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -35,7 +35,7 @@ BEGIN
   IF new.user_id <> old.user_id OR new.day_index <> old.day_index OR new.lesson_date <> old.lesson_date THEN
     RAISE EXCEPTION 'The learner and lesson date cannot be changed.';
   END IF;
-  IF old.status IN ('quiz_failed','completed') THEN
+  IF old.status IN ('quiz_failed','activity_failed','completed') THEN
     RAISE EXCEPTION 'This daily attempt is locked. Return on the next day for a new attempt.';
   END IF;
   IF old.quiz_score IS NOT NULL AND new.quiz_score IS DISTINCT FROM old.quiz_score THEN
@@ -49,14 +49,23 @@ BEGIN
   END IF;
 
   new.quiz_passed := COALESCE(new.quiz_score >= 8,false);
-  IF new.quiz_score IS NULL THEN new.status := 'in_progress';
-  ELSIF new.quiz_score < 8 THEN new.status := 'quiz_failed';
-  ELSE new.status := 'completed';
+  IF new.quiz_score IS NULL THEN
+    new.status := 'in_progress';
+  ELSIF new.quiz_score < 8 THEN
+    new.status := 'quiz_failed';
+  ELSIF new.activity_score IS NULL THEN
+    new.status := 'in_progress';
+  ELSIF new.activity_score < 7 THEN
+    new.status := 'activity_failed';
+  ELSE
+    new.status := 'completed';
   END IF;
   new.updated_at := now();
   RETURN new;
 END;
 $function$;
 
--- Prior learners who already passed the quiz now satisfy the simplified curriculum rule.
-UPDATE public.student_daily_lessons SET updated_at = now() WHERE quiz_score >= 8 AND status <> 'completed';
+-- Re-evaluate existing passed quizzes under the activity-required completion rule.
+UPDATE public.student_daily_lessons
+SET updated_at = now()
+WHERE quiz_score >= 8 AND status <> 'completed';

@@ -151,7 +151,7 @@
   nav.innerHTML=routes.map(([href,label,icon])=>'<a href="'+href+'" '+(active===href?'aria-current="page"':'')+'><span class="tca-nav-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></a>').join("");
   const mobileMenu=header.querySelector("#tca-mobile-menu"),menuButton=header.querySelector("#tca-mobile-menu-button");
   mobileMenu.innerHTML=routes.map(([href,label])=>'<a href="'+href+'" '+(active===href?'aria-current="page"':'')+'>'+label+'</a>').join("");
-  document.addEventListener("click",event=>{const trigger=event.target.closest("#tca-mobile-menu-button");if(!trigger)return;const menu=document.getElementById("tca-mobile-menu");if(!menu)return;const open=menu.hasAttribute("hidden");menu.toggleAttribute("hidden",!open);trigger.setAttribute("aria-expanded",String(open));trigger.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");trigger.textContent=open?"×":"☰";},true);
+  document.addEventListener("click",event=>{const trigger=event.target.closest("#tca-mobile-menu-button");if(!trigger)return;event.stopPropagation();const menu=document.getElementById("tca-mobile-menu");if(!menu)return;const open=menu.hasAttribute("hidden");if(open)menu.removeAttribute("hidden");else menu.setAttribute("hidden","");trigger.setAttribute("aria-expanded",String(open));trigger.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");trigger.textContent=open?"×":"☰";},true);
   body.appendChild(nav);
   const bell=header.querySelector(".tca-bell"),panel=header.querySelector("#tca-notification-panel");
   bell.addEventListener("click",()=>{const open=panel.hidden;panel.hidden=!open;bell.setAttribute("aria-expanded",String(open));});

@@ -59,7 +59,8 @@ for (const [path, label] of pages) {
         if (style.backgroundImage !== "none") continue;
         const fg = parse(style.color);
         if (!fg) continue;
-        let bg = null, parent = el, gradientBackground = false;
+        const gateSurface = activeGate && el.closest("#tca-access-root .tca-shell");
+        let bg = gateSurface ? [255,255,255] : null, parent = el, gradientBackground = false;
         while (parent && !bg) {
           const ps = getComputedStyle(parent);
           if (ps.backgroundImage !== "none") { gradientBackground = true; break; }

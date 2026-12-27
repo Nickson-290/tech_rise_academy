@@ -76,15 +76,13 @@
     const email=root.querySelector("#tca-email").value.trim();
     const password=root.querySelector("#tca-password").value;
     const button=root.querySelector("#tca-login-submit"),status=root.querySelector("#tca-login-status");
-    setLoginBusy(button,status,"Checking password safety…");
+    setLoginBusy(button,status,"Signing in…");
     try {
-      try {
-        const compromised = await isPwnedPassword(password);
-        forcePasswordChange = compromised || password.length < 12;
-      } catch {
-        forcePasswordChange = password.length < 12;
-      }
-      button.textContent="Signing in…";
+      // Do not make every learner wait for the external breach-check service
+      // before authentication. Breach checks run when a password is created
+      // or changed; existing short passwords are upgraded after sign-in.
+      forcePasswordChange = password.length < 12;
+      status.textContent="Connecting securely to your TechRise account…";
       const {error}=await db.auth.signInWithPassword({email,password});
       busy=false;button.disabled=false;button.textContent="Sign in";
       if(error){forcePasswordChange=false;status.className="tca-status tca-error";status.textContent=/invalid login credentials/i.test(error.message||"")?"Email or password is incorrect. Check your details and try again.":error.message;return;}
@@ -99,13 +97,26 @@
     const email=root.querySelector("#tca-email").value.trim();
     const status=root.querySelector("#tca-login-status");
     if(!email){status.hidden=false;status.className="tca-status tca-error";status.textContent="Enter your account email first.";return;}
-    busy=true;status.hidden=false;status.className="tca-status";status.textContent="Requesting a password reset email…";
+    const button=root.querySelector("#tca-forgot-password");
+    busy=true;button.disabled=true;button.textContent="Sending reset link…";
+    status.hidden=false;status.className="tca-status";status.textContent="Contacting the email service. This may take a few seconds…";
     try {
-      const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:PRODUCTION_REDIRECT+"?auth=reset"});
-      busy=false;
+      const request=db.auth.resetPasswordForEmail(email,{redirectTo:PRODUCTION_REDIRECT+"?auth=reset"});
+      const result=await Promise.race([
+        request,
+        new Promise((_,reject)=>window.setTimeout(()=>reject(new Error("The email service took too long to respond. Check your connection and try again.")),20000))
+      ]);
+      const {error}=result;
       status.className="tca-status"+(error?" tca-error":"");
-      status.textContent=error?"Password reset email could not be sent: "+error.message:"If an account exists for that address, a password reset email has been requested. Delivery depends on the configured email provider.";
-    } catch(err){busy=false;status.className="tca-status tca-error";status.textContent="Password reset failed: "+(err?.message||"");}
+      status.textContent=error
+        ?"We could not request the reset email: "+error.message
+        :"If an account exists for that address, a reset link has been requested. Check your inbox and spam folder. If it does not arrive, the email provider may be rate-limited or not fully configured.";
+    } catch(err){
+      status.className="tca-status tca-error";
+      status.textContent="Reset request failed: "+(err?.message||"Please try again.");
+    } finally {
+      busy=false;button.disabled=false;button.textContent="Forgot password?";
+    }
   }
   function renderOnboarding(user) {
     const node=ensureRoot();
@@ -298,13 +309,16 @@
         if(compromised){busy=false;button.disabled=false;button.textContent="Save password";status.className="tca-status tca-error";status.textContent="Do not use this password. It has appeared in known data breaches. Choose a different, unique password.";return;}
         button.textContent="Saving…";status.textContent="Password check passed. Updating your password securely…";
         const {error}=await db.auth.updateUser({password});
+        if(error){busy=false;button.disabled=false;button.textContent="Save password";status.className="tca-status tca-error";status.textContent="Could not update password: "+error.message;return;}
+        const {data: refreshedUser}=await db.auth.getUser();
+        activeUser=refreshedUser?.user||activeUser;
         busy=false;button.disabled=false;button.textContent="Save password";
-        if(error){status.className="tca-status tca-error";status.textContent="Could not update password: "+error.message;return;}
         forcePasswordChange=false;
-        status.textContent="Password saved. You can now use email and password to sign in.";
+        status.textContent="Password saved successfully. Preparing your TechRise account…";
         recoveryFlowActive=false;
         try{window.history.replaceState({},document.title,window.location.pathname);}catch{}
-        setTimeout(()=>handleSession({user:activeUser}),700);
+        if(activeUser) setTimeout(()=>handleSession({user:activeUser}),500);
+        else {status.className="tca-status tca-error";status.textContent="Your password was saved, but your session could not be restored. Please sign in with your new password.";}
       }catch(err){busy=false;button.disabled=false;button.textContent="Save password";status.className="tca-status tca-error";status.textContent="Could not update password: "+(err?.message||"");}
     });
   }
@@ -357,6 +371,9 @@
     // PASSWORD_RECOVERY before the UI is ready to receive it.
     db.auth.onAuthStateChange((event,session)=>{
       if(event==="PASSWORD_RECOVERY"){
+        // Supabase supplies the recovery session here. Preserve its user so
+        // the post-reset handoff can return to the learner's real account.
+        activeUser=session?.user||activeUser;
         recoveryFlowActive=true;
         setTimeout(()=>renderPasswordEditor("Reset your password","Choose a new password for your TechRise account."),0);
         return;

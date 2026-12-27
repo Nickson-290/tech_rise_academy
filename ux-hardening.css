@@ -41,7 +41,10 @@ body :is(.card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,
 .help-panel,.editor,.preview,.tabs,.preview-head,.lab-roadmap,.lab-progress,
 .code-chat,.code-chat-messages,.code-chat-msg,.output,.faq details,.project,
 .warning,.notice,.status,.certificate,.stat,.lesson,.lab-toolbar,.lab-tabs,
-.lab-task,.teacher-note,.ready-panel,.chat-context,.classroom-message){
+.lab-task,.teacher-note,.ready-panel,.chat-context,.classroom-message,
+.lesson-visual,.teacher-question,.chat-heading,.chat-msg,.quiz-feedback,
+.chat-box,.chat-messages,.chat-online,.lesson-example,.search-result,
+.pathway-step,.tutor-intro,.lab-hint,.lab-feedback){
   color:var(--tca-text);
   background-color:var(--tca-surface);
   border-color:var(--tca-border);
@@ -110,4 +113,22 @@ body :is(input,textarea,select){scroll-margin-bottom:120px}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+/* Mobile containment: preserve each page's own composition while preventing
+   fixed-width children, tables and media from forcing a sideways page scroll. */
+html,body{max-width:100%;overflow-x:clip}
+body :is(img,video,iframe,canvas,svg){max-width:100%}
+body :is(pre,code,.code-editor,.editor textarea){max-width:100%;overflow-x:auto}
+body :is(table){max-width:100%}
+@media(max-width:700px){
+  body :is(main,section,article,.container,.wrap,.shell,.content){min-width:0;max-width:100%}
+  body :is(.grid,.cards,.features,.metrics,.workspace-grid,.project-grid){grid-template-columns:minmax(0,1fr)!important}
+  body :is(.toolbar,.lab-toolbar,.top,.topbar,.header-actions){flex-wrap:wrap;gap:10px}
+  body :is(.editor,.preview,.code-chat,.chat-box){min-width:0;max-width:100%;overflow-x:auto}
+  body :is(.card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,.feature-card,.info-card,.tool-card,.daily-panel,.day-card,.feature-band,.mission-card,.help-panel){padding:clamp(12px,3.5vw,20px)}
+  body :is(h1){font-size:clamp(1.6rem,7vw,2.25rem)}
+  body :is(h2){font-size:clamp(1.25rem,5.5vw,1.75rem)}
+  body :is(button,.btn,.action,[role="button"],input[type="submit"]){min-height:44px}
+  body :is(table){display:block;overflow-x:auto}
 }

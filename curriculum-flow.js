@@ -73,8 +73,8 @@ async function ensureDailyRecord(){
 }
 function showLockedToday(status){
  lessonStarted=false;
- const title="You did not reach 8/10 today.";
- setStatus("stageOneStatus",title+" Your next attempt unlocks tomorrow. You can review the lesson, but cannot start another quiz today.");
+ const title=status==="activity_failed"?"Your practical activity needs improvement.":"You did not reach 8/10 on the quiz.";
+ setStatus("stageOneStatus",title+" Your next attempt unlocks tomorrow. You can review your progress, but cannot submit another attempt today.");
  switchStage(1);renderWeek();
 }
 function showCompletedToday(){
@@ -85,7 +85,7 @@ function showCompletedToday(){
 function refresh(){
  weeks.innerHTML=curriculum.map((w,i)=>{
    const count=Array.from({length:7},(_,d)=>completedDays.has(i*7+d)).filter(Boolean).length;
-   const dailyBlocked=record&&record.lesson_date===today()&&["quiz_failed","completed"].includes(record.status);
+   const dailyBlocked=record&&record.lesson_date===today()&&["quiz_failed","activity_failed","completed"].includes(record.status);
    const allowed=i===Math.floor(expectedDay/7)&&expectedDay<84&&!dailyBlocked;
    return '<article class="week '+(count===7?'done':'')+'"><small>WEEK '+String(i+1).padStart(2,"0")+(count===7?'<span class="pill">Completed</span>':'')+'</small><h3>'+escapeHtml(w[0])+'</h3><p>'+escapeHtml(w[1])+'</p><p><b>'+count+'/7 days completed</b></p><button class="btn '+(allowed?'':'alt')+'" type="button" '+(allowed?'':'disabled')+' onclick="openWeek('+i+')">'+(allowed?"View days":"Locked")+'</button></article>';
  }).join("");
@@ -103,7 +103,7 @@ window.openWeek=async function(i){
  updateTabLocks();
  if(record.status==="quiz_failed"||record.status==="activity_failed"){showLockedToday(record.status);return}
  if(record.status==="completed"){showCompletedToday();return}
- if(record.quiz_passed){updateTabLocks();switchStage(record.feedback_text?4:3);if(record.feedback_text)renderActivityStage();return}
+ if(record.quiz_passed){lessonStarted=true;thread=loadThread();switchStage(2);renderDay();return}
  lessonStarted=localStorage.getItem("techrise-flow-started-"+record.id)==="yes";
  thread=loadThread();
  switchStage(2);renderDay();
@@ -161,11 +161,12 @@ $("classroomChatForm")?.addEventListener("submit",e=>{
  e.preventDefault();const input=$("classroomReplyInput"),message=input.value.trim();if(!message||!lessonStarted)return;input.value="";askTeacher(message,true);
 });
 function renderDay(){
+ if(record?.quiz_passed){renderActivityStep();return}
  const topic=dayTitles[activeWeek][activeDay],guide=dailyGuides[activeWeek][activeDay];
- $("dayContent").innerHTML='<div class="eyebrow">AI CLASSROOM · WEEK '+(activeWeek+1)+' · DAY '+(activeDay+1)+'</div><h2>'+escapeHtml(topic)+'</h2><p class="flow-muted">Your AI teacher will teach this lesson. Ask questions, practise and complete the quiz when ready.</p>'+
+ $("dayContent").innerHTML='<div class="eyebrow">STEP 1 OF 3 · AI TEACHER</div><h2>'+escapeHtml(topic)+'</h2><p class="flow-muted">Learn with your teacher, then complete the quiz and practical activity.</p>'+
  '<section class="flow-start" id="lessonStartPanel" '+(lessonStarted?'hidden':'')+'><div class="teacher-label">YOUR TEACHER IS READY</div><h3>Welcome to class.</h3><p>Today’s learning focus: <b>'+escapeHtml(topic)+'</b>.</p><p>Your teacher will teach the lesson after you press Start. The class includes explanation, examples, guided practice and a difficult independent task.</p><button class="quiz-start" type="button" onclick="startClassroomLesson()">Start class</button></section>'+
  '<section class="classroom-chat" id="classroomChatPanel"><div class="chat-heading"><div><div class="teacher-label">LIVE AI TEACHER</div><h3>Ask, answer, challenge and learn</h3><p>Keep the conversation focused on today’s lesson. Your teacher can explain concepts in another way and work through examples with you.</p></div><span class="chat-online"><i></i> AI teacher</span></div><div class="chat-context"><b>Topic:</b> '+escapeHtml(topic)+'</div><div id="classroomMessages" class="classroom-messages" role="log" aria-live="polite"></div><form id="classroomChatForm" class="classroom-chat-form"><textarea id="classroomReplyInput" rows="2" maxlength="2000" placeholder="Ask your teacher or share your thinking…" aria-label="Message your AI teacher" '+(lessonStarted?'':'disabled')+'></textarea><div class="classroom-chat-actions"><span class="chat-input-hint">Enter to send · Shift + Enter for a new line</span><button class="chat-send" id="classroomSendButton" type="submit" '+(lessonStarted?'':'disabled')+'>Send</button></div></form><p id="classroomChatStatus" class="notice" role="status">Your conversation is saved privately to your TechRise account.</p></section>'+
- '<section class="ready-panel" id="readyForQuizPanel" '+(lessonStarted?'':'hidden')+'><h3>Are you ready for the 10-question challenge?</h3><p>Only continue when you can explain the topic and complete the practical task. You get one quiz attempt today. You need at least 8/10 to complete today’s lesson.</p><button id="readyForQuizButton" class="quiz-start" type="button">I am ready — generate my challenge</button></section><section id="flowQuizArea" class="quiz-area" hidden></section>';
+ '<div class="notice">Next: 2. Quiz · 3. Practical activity</div><section class="ready-panel" id="readyForQuizPanel" '+(lessonStarted?'':'hidden')+'><h3>Step 2 · Your quiz</h3><p>Answer 10 questions. You need at least 8/10 to unlock the practical activity.</p><button id="readyForQuizButton" class="quiz-start" type="button">Start the quiz</button></section><section id="flowQuizArea" class="quiz-area" hidden></section>';
  drawThread();
  if(lessonStarted){
   $("classroomChatForm")?.addEventListener("submit",e=>{e.preventDefault();const input=$("classroomReplyInput"),m=input.value.trim();if(m){input.value="";askTeacher(m,true)}});
@@ -174,7 +175,7 @@ function renderDay(){
 }
 window.renderDay=renderDay;
 async function generateQuiz(){
- if(!record||record.status!=="in_progress"||!lessonStarted||working)return;
+ if(!record||record.status!=="in_progress"||record.quiz_passed||!lessonStarted||working)return;
  const savedQuiz=localStorage.getItem(quizKey()),savedExam=localStorage.getItem(examKey());if(savedQuiz&&savedExam){try{quiz=JSON.parse(savedQuiz);examId=savedExam;quizAnswers=JSON.parse(localStorage.getItem(answersKey())||"{}");renderQuiz();return}catch{localStorage.removeItem(quizKey());localStorage.removeItem(examKey())}}
  const button=$("readyForQuizButton");button.disabled=true;button.textContent="Preparing 10 difficult questions…";
  const previous=rows.filter(r=>Number(r.day_index)===expectedDay).length;quizAttempt=previous+1;
@@ -205,16 +206,14 @@ async function submitQuiz(){
   if(error||data?.error)throw new Error(data?.error||error?.message||"The server could not grade this quiz.");
   const {score,passed,review,record:updated}=data;
   record=updated;rows=rows.map(r=>r.id===record.id?record:r);localStorage.removeItem(answersKey());
-  $("flowQuizArea").innerHTML='<div class="quiz-review"><h3>Assessment result: '+score+'/10</h3><p><b>'+(passed?"You passed. Today's lesson is complete.":"You did not reach 8/10 today. Your lesson is locked until tomorrow.")+'</b></p>'+review.map((r,i)=>'<article class="assessment-question"><b>'+(i+1)+'. '+escapeHtml(r.question)+'</b><p>'+(r.correct?"Correct":"Review this concept")+'</p><p>'+escapeHtml(r.explanation)+'</p></article>').join("")+'</div>';
+  $("flowQuizArea").innerHTML='<div class="quiz-review"><h3>Quiz result: '+score+'/10</h3><p><b>'+(passed?"Passed. Your practical activity is next.":"Not passed. You need 8/10. Return tomorrow to try again.")+'</b></p><details><summary>Review your answers</summary>'+review.map((r,i)=>'<article class="assessment-question"><b>'+(i+1)+'. '+escapeHtml(r.question)+'</b><p>'+(r.correct?"Correct":"Review this concept")+'</p><p>'+escapeHtml(r.explanation)+'</p></article>').join("")+'</details></div>';
   if(passed){
    localStorage.removeItem("techrise-flow-started-"+record.id);
-   await loadProgress();
-   setStatus("stageOneStatus","You passed "+score+"/10. Today's lesson is complete. Your next day unlocks tomorrow.");
-   switchStage(1);
+   lessonStarted=false;
+   renderActivityStep();
   }else{
-   setStatus("stageOneStatus","You scored "+score+"/10. You need at least 8/10. Return tomorrow to repeat this lesson with a fresh teacher session and new questions.");
-   switchStage(1);
-   renderWeek();
+   setStatus("stageOneStatus","Quiz not passed. Return tomorrow to repeat this lesson.");
+   switchStage(1);renderWeek();
   }
  }catch(e){setStatus("classroomChatStatus",e.message);$("submitFlowQuiz").disabled=false}
  finally{working=false}
@@ -238,52 +237,46 @@ $("classFeedbackForm")?.addEventListener("submit",async e=>{
  $("classFeedbackForm").querySelector("button[type=submit]").disabled=true;
  updateTabLocks();switchStage(4);renderActivityStage();
 });
-function renderActivityStage(){
- if(!record)return;
- $("activityTask").textContent=dailyGuides[activeWeek][activeDay][1];
- $("activityHeading").textContent="Class activity · "+dayTitles[activeWeek][activeDay];
- if(record.activity_score!==null&&record.activity_score!==undefined){
-  $("activityReview").hidden=false;$("activityReview").innerHTML='<h3>Activity result: '+record.activity_score+'/10</h3><p>'+escapeHtml(record.activity_review||"")+'</p>';
- }
-}
-$("classActivityPhoto")?.addEventListener("change",()=>{
- const file=$("classActivityPhoto").files?.[0];if(!file)return;
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)){setStatus("activityStatus","Choose a JPG, PNG or WebP image.");return}
- const preview=$("activityPreview");preview.src=URL.createObjectURL(file);preview.hidden=false;setStatus("activityStatus","Photo selected. Check that it clearly shows your work and contains no private personal information.");
-});
-function compressImage(file){
- return new Promise((resolve,reject)=>{
-  const img=new Image(),url=URL.createObjectURL(file);
-  img.onload=()=>{
-   const scale=Math.min(1,1200/Math.max(img.width,img.height)),canvas=document.createElement("canvas");
-   canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
-   const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);
-   canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Could not prepare the image.")),"image/jpeg",.68);
-  };img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("The image could not be opened."))};img.src=url;
+function renderActivityStep(){
+ if(!record||!record.quiz_passed)return;
+ const task=dailyGuides[activeWeek][activeDay][1];
+ $("dayContent").innerHTML='<div class="eyebrow">STEP 3 OF 3 · PRACTICAL ACTIVITY</div><h2>'+escapeHtml(dayTitles[activeWeek][activeDay])+'</h2><p class="flow-muted">Your quiz is passed. Complete the task below and submit your work to finish today’s lesson.</p><section class="lesson-step"><h3>Your task</h3><p id="activityTask">'+escapeHtml(task)+'</p></section><section class="lesson-step"><h3>Submit your work</h3><ol><li>Complete the task above.</li><li>Take a clear photo or screenshot of your finished work.</li><li>Briefly explain what you did.</li><li>Submit both below for assessment.</li></ol><label for="activityExplanation"><b>What did you do?</b></label><textarea id="activityExplanation" rows="3" maxlength="700" placeholder="Explain the steps you took and what your work shows." style="display:block;width:100%;margin:8px 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit"></textarea><label for="classActivityPhoto"><b>Photo or screenshot of your work</b></label><input id="classActivityPhoto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:block;margin:8px 0"><img id="activityPreview" alt="Preview of your submitted work" hidden style="max-width:100%;max-height:260px;border-radius:12px;margin-top:8px"><p class="notice">Accepted: JPG, PNG or WebP. Do not include passwords, phone numbers, addresses or other private information.</p><button id="submitActivity" class="quiz-start" type="button">Submit activity</button><p id="activityStatus" class="notice" role="status">You need at least 7/10 on this activity to complete today’s lesson.</p></section>';
+ const photo=$("classActivityPhoto");
+ photo?.addEventListener("change",()=>{
+  const file=photo.files?.[0];if(!file)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){photo.value="";setStatus("activityStatus","Choose a JPG, PNG or WebP image.");return}
+  const preview=$("activityPreview");preview.src=URL.createObjectURL(file);preview.hidden=false;
  });
+ $("submitActivity")?.addEventListener("click",submitActivityEvidence);
+ switchStage(2);
 }
-$("submitActivity")?.addEventListener("click",async()=>{
-  if(!record||!record.quiz_passed||!record.feedback_text){setStatus("activityStatus","Pass the quiz and publish your class feedback first.");return}
-  const explanation=$("activityExplanation").value.trim();if(explanation.length<20){setStatus("activityStatus","Explain your work in at least 20 characters so the examiner can assess your decisions.");return}
-  const file=$("classActivityPhoto").files?.[0];if(!file){setStatus("activityStatus","Take or choose a photo of your completed class activity.");return}
-  const btn=$("submitActivity");btn.disabled=true;setStatus("activityStatus","Preparing your photo for secure assessment…");
-  try{
-   const blob=await compressImage(file);if(blob.size>3500*1024)throw new Error("The photo is still too large after compression. Choose a smaller image.");
-   const path=user.id+"/"+record.id+"/"+Date.now()+".jpg";
-   const {error:uploadError}=await db.storage.from("class-activity-evidence").upload(path,blob,{contentType:"image/jpeg",upsert:false});
-   if(uploadError)throw new Error("Secure photo storage failed: "+uploadError.message);
-   setStatus("activityStatus","Server examiner is reviewing your uploaded evidence…");
-   const {data:activityData,error:activityError}=await db.functions.invoke("techrise-assessment",{body:{action:"submit-activity",recordId:record.id,activityPath:path,learnerExplanation:explanation,context:context()}});
-   if(activityError||activityData?.error)throw new Error(activityData?.error||activityError?.message||"The examiner could not assess this photo.");
-   const assessment=activityData.assessment;record=activityData.record;rows=rows.map(r=>r.id===record.id?record:r);
-   $("activityReview").hidden=false;
-   $("activityReview").innerHTML='<h3>AI activity mark: '+assessment.score+'/10</h3><p>'+escapeHtml(assessment.summary)+'</p><h4>What you did well</h4><ul>'+(assessment.strengths||[]).map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul><h4>What to improve</h4><ul>'+(assessment.improvements||[]).map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul><p class="notice">AI activity grading is server-verified and remains an initial visual review, not a substitute for a human teacher checking the original work.</p>';
-   if(assessment.score>=7){completedDays.add(Number(record.day_index));saveMastery();expectedDay=nextDayFromRows();refresh();renderWeek();setStatus("resultsMessage","You passed both assessments and completed today’s class. Your next daily lesson unlocks tomorrow.");}
-   else{setStatus("resultsMessage","Your activity scored "+assessment.score+"/10. You need at least 7/10. Return tomorrow to repeat the same topic and submit improved evidence.");}
-   updateTabLocks();switchStage(5);renderResults();
-  }catch(e){setStatus("activityStatus",e.message)}
-  finally{btn.disabled=false}
- });
+async function submitActivityEvidence(){
+ if(working||!record?.quiz_passed||record.activity_score!==null&&record.activity_score!==undefined)return;
+ const explanation=$("activityExplanation").value.trim(),file=$("classActivityPhoto").files?.[0];
+ if(explanation.length<20){setStatus("activityStatus","Please explain your work in at least 20 characters.");return}
+ if(!file){setStatus("activityStatus","Please add a photo or screenshot of your completed work.");return}
+ const btn=$("submitActivity");working=true;btn.disabled=true;setStatus("activityStatus","Preparing your submission…");
+ try{
+  const blob=await compressImage(file);if(blob.size>3500*1024)throw new Error("The image is too large. Choose a smaller photo or screenshot.");
+  const path=user.id+"/"+record.id+"/"+Date.now()+".jpg";
+  const {error:uploadError}=await db.storage.from("class-activity-evidence").upload(path,blob,{contentType:"image/jpeg",upsert:false});
+  if(uploadError)throw new Error("Could not upload your work: "+uploadError.message);
+  setStatus("activityStatus","Your work is being assessed…");
+  const {data,error}=await db.functions.invoke("techrise-assessment",{body:{action:"submit-activity",recordId:record.id,activityPath:path,learnerExplanation:explanation,context:context()}});
+  if(error||data?.error)throw new Error(data?.error||error?.message||"Your activity could not be assessed.");
+  record=data.record;rows=rows.map(r=>r.id===record.id?record:r);
+  const a=data.assessment;
+  $("dayContent").innerHTML='<div class="eyebrow">PRACTICAL ACTIVITY RESULT</div><h2>'+a.score+'/10</h2><p>'+escapeHtml(a.summary||"Your work has been assessed.")+'</p><p><b>'+(a.score>=7?"Activity passed. You have completed today’s lesson.":"You need at least 7/10. Your next attempt unlocks tomorrow.")+'</b></p><details><summary>View feedback</summary><p><b>What went well</b></p><ul>'+(a.strengths||[]).map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul><p><b>What to improve</b></p><ul>'+(a.improvements||[]).map(x=>'<li>'+escapeHtml(x)+'</li>').join("")+'</ul></details><p class="notice">Activity review is AI-assisted and may not replace a teacher’s review.</p><button class="btn alt" type="button" onclick="switchClassroomStage(1)">Back to curriculum</button>';
+  if(a.score>=7){
+   await loadProgress();
+   setStatus("stageOneStatus","You passed the quiz and activity. Today’s lesson is complete. Your next lesson unlocks tomorrow.");
+  }else{
+   await loadProgress();
+   setStatus("stageOneStatus","Activity not passed. Return tomorrow to repeat this lesson and submit improved work.");
+  }
+ }catch(e){setStatus("activityStatus",e.message);btn.disabled=false}
+ finally{working=false}
+}
 function updateFeedbackFormAccess(){
  const form=$("classFeedbackForm");if(!form)return;
  const canPost=!!(user&&record?.quiz_passed&&!record?.feedback_text);

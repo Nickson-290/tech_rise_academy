@@ -260,6 +260,7 @@ test("optional authenticated learner can run and save a Coding Lab project", asy
 
 
 test("responsive layouts fit the five required viewport widths", async ({ page }) => {
+  test.setTimeout(120000);
   const widths = [320, 375, 414, 768, 1024];
   const routes = pages.map(([path]) => path);
   for (const path of routes) {

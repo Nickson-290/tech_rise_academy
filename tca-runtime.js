@@ -155,6 +155,7 @@
   const mobileMenu=header.querySelector("#tca-mobile-menu"),menuButton=header.querySelector("#tca-mobile-menu-button");
   mobileMenu.innerHTML=routes.map(([href,label])=>'<a href="'+href+'" '+(active===href?'aria-current="page"':'')+'>'+label+'</a>').join("");
   const menuDetails=header.querySelector("#tca-mobile-menu-details");
+  menuButton.addEventListener("click",event=>{event.preventDefault();menuDetails.open=!menuDetails.open;});
   menuDetails.addEventListener("toggle",()=>{const open=menuDetails.open;menuButton.setAttribute("aria-expanded",String(open));menuButton.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");menuButton.textContent=open?"×":"☰";});
   body.appendChild(nav);
   const bell=header.querySelector(".tca-bell"),panel=header.querySelector("#tca-notification-panel");

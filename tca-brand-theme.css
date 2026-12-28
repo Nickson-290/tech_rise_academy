@@ -1,23 +1,24 @@
-/* TechRise Academy brand palette — applied consistently across every page. */
+/* TechRise Academy — premium black / red design system.
+   Shared across the academy. Keep page structure and learning behavior intact. */
 :root{
-  color-scheme:light;
-  --primary:#0F1E3D;
-  --secondary:#2563EB;
-  --accent:#F59E0B;
-  --success:#15803D;
-  --background:#F8FAFC;
-  --surface:#FFFFFF;
-  --text:#1E293B;
-  --text-muted:#475569;
+  color-scheme:dark;
+  --primary:#09090D;
+  --secondary:#E11D2E;
+  --accent:#FF3347;
+  --success:#22C55E;
+  --background:#09090D;
+  --surface:#141419;
+  --text:#F7F7FA;
+  --text-muted:#C2C2CC;
   --tca-bg:var(--background);
   --tca-surface:var(--surface);
-  --tca-surface-raised:#EFF6FF;
+  --tca-surface-raised:#1D1D25;
   --tca-text:var(--text);
   --tca-muted:var(--text-muted);
-  --tca-cyan:var(--secondary);
-  --tca-orange:var(--accent);
-  --tca-border:#CBD5E1;
-  --tca-focus:0 0 0 3px rgba(37,99,235,.22);
+  --tca-cyan:#FF5262;
+  --tca-orange:#FF3347;
+  --tca-border:#34343E;
+  --tca-focus:0 0 0 3px rgba(255,51,71,.28);
   --bg:var(--background);
   --ink:var(--text);
   --muted:var(--text-muted);
@@ -25,56 +26,128 @@
   --purple:var(--secondary);
   --gold:var(--accent);
   --card:var(--surface);
-  --line:#E2E8F0;
-  --soft:#EFF6FF;
+  --line:var(--tca-border);
+  --soft:#24151A;
 }
-html,body{background:var(--background)!important;color:var(--text)!important;color-scheme:light}
-body :is(h1,h2,h3,h4,h5,h6,strong,b,th){color:var(--primary)}
-body :is(p,li,dd,dt,label,small,figcaption,td,th,.muted,.subtitle,.description,.helper-text,.hint,.caption){color:var(--text-muted)}
+html{min-height:100%;background:var(--background);color:var(--text);scroll-behavior:smooth}
+html,body{max-width:100%;overflow-x:clip}
+body{
+  background:
+    radial-gradient(ellipse at 82% -12%,rgba(225,29,46,.14),transparent 36%),
+    radial-gradient(ellipse at 0% 42%,rgba(225,29,46,.055),transparent 34%),
+    var(--background)!important;
+  color:var(--text)!important;
+  color-scheme:dark;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+body :is(h1,h2,h3,h4,h5,h6,strong,b,th){color:var(--text)}
+body :is(p,li,dd,dt,label,small,figcaption,td,.muted,.subtitle,.description,.helper-text,.hint,.caption){color:var(--text-muted)}
 body :is(.wrap,.container,.shell,.content,main){color:var(--text)}
-body :is(.card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,.feature-card,.info-card,.tool-card,.daily-panel,.day-card,.tutor-section,.lesson-step,.classroom-chat,.classroom-messages,.quiz-area,.learning-search,.resume-card,.assessment-question,.classroom-workspace,.flow-form,.flow-feedback-card,.flow-score-grid,.flow-lock,.flow-success,.mission-card,.help-panel,.editor,.preview,.tabs,.preview-head,.lab-roadmap,.lab-progress,.code-chat,.code-chat-messages,.code-chat-msg,.output,.faq details,.project,.warning,.notice,.status,.certificate,.stat,.lesson,.lab-toolbar,.lab-tabs,.lab-task,.teacher-note,.ready-panel,.chat-context,.classroom-message,.lesson-visual,.teacher-question,.chat-heading,.chat-msg,.quiz-feedback,.chat-box,.chat-messages,.chat-online,.lesson-example,.search-result,.pathway-step,.tutor-intro,.lab-hint,.lab-feedback,.week,.space,.day-content,.day-card,.daily-panel,.tutor-shell,.tutor-section){
-  color:var(--text)!important;background:var(--surface)!important;border-color:var(--tca-border)!important;
+body :is(.card,.panel,.metric,.step,.notice-card,.lesson-card,.workspace-card,.feature-card,.info-card,.tool-card,.daily-panel,.day-card,.tutor-section,.lesson-step,.classroom-chat,.classroom-messages,.quiz-area,.learning-search,.resume-card,.assessment-question,.classroom-workspace,.flow-form,.flow-feedback-card,.flow-score-grid,.flow-lock,.flow-success,.mission-card,.help-panel,.editor,.preview,.tabs,.preview-head,.lab-roadmap,.lab-progress,.code-chat,.code-chat-messages,.code-chat-msg,.output,.faq details,.project,.warning,.notice,.status,.certificate,.stat,.lesson,.lab-toolbar,.lab-tabs,.lab-task,.teacher-note,.ready-panel,.chat-context,.classroom-message,.lesson-visual,.teacher-question,.chat-heading,.chat-msg,.quiz-feedback,.chat-box,.chat-messages,.chat-online,.lesson-example,.search-result,.pathway-step,.tutor-intro,.lab-hint,.lab-feedback,.week,.space,.day-content){
+  color:var(--text)!important;
+  background:var(--surface)!important;
+  border-color:var(--tca-border)!important;
 }
-body :is(a,a:visited){color:var(--secondary)}
-body :is(a:hover,a:focus-visible){color:var(--primary)}
+body :is(a,a:visited){color:#FF6572;text-underline-offset:3px}
+body :is(a:hover,a:focus-visible){color:#FFFFFF}
 body :is(input,textarea,select){
-  color:var(--text)!important;background:#fff!important;border:1px solid #94A3B8!important;
+  color:var(--text)!important;
+  background:#101015!important;
+  border:1px solid #50505C!important;
+  border-radius:11px;
 }
-body :is(input,textarea,select)::placeholder{color:var(--text-muted)!important;opacity:1}
+body :is(input,textarea,select)::placeholder{color:#A8A8B3!important;opacity:1}
 body :is(button,.btn,.action,[role="button"],input[type="submit"]){
-  color:#fff!important;background:var(--secondary)!important;border:1px solid var(--secondary)!important;
+  color:#fff!important;
+  background:#24242D!important;
+  border:1px solid #454550!important;
+  border-radius:11px;
+  font-weight:700;
+  transition:background-color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;
 }
-body :is(button,.btn,.action,[role="button"],input[type="submit"]):hover:not(:disabled){background:#1D4ED8!important}
+body :is(button,.btn,.action,[role="button"],input[type="submit"]):hover:not(:disabled){
+  background:#34343F!important;border-color:#FF5262!important;transform:translateY(-1px)
+}
 body :is(button.primary,.btn-primary,.action-primary,.cta,a.primary,[data-variant="primary"],input[type="submit"],.btn:not(.alt),.action.primary,.toolbar .run){
-  color:var(--primary)!important;background:var(--accent)!important;border-color:var(--accent)!important;font-weight:800;
+  color:#fff!important;background:var(--secondary)!important;border-color:var(--secondary)!important;font-weight:850;
+  box-shadow:0 7px 22px rgba(225,29,46,.2)
 }
-body :is(button,.btn,.action,[role="button"],a,input,textarea,select):focus-visible{outline:3px solid var(--secondary)!important;outline-offset:3px;box-shadow:var(--tca-focus)!important}
-body :is(.done,.completed,.success,.flow-success,.progress>div,.progress div){border-color:var(--success)!important}
-body :is(.done,.completed,.success,.flow-success){background:#F0FDF4!important;color:var(--success)!important}
-body :is(.progress>div,.progress div){background:var(--success)!important}
-body :is(.pill,.badge,.eyebrow,.week small){color:var(--primary)!important}
-body :is(.visual,.tutor-intro){background:var(--primary)!important;color:#fff!important}
-body :is(.visual,.tutor-intro) :is(h1,h2,h3,p,span,b,strong,small){color:#fff!important}
-body :is(.visual,.tutor-intro) :is(.visual-kicker,.big span){color:var(--accent)!important}
-#tca-access-root{background:var(--background)!important;color:var(--text)!important}
-#tca-access-root .tca-shell{background:#fff!important;color:var(--text)!important;border-color:var(--tca-border)!important}
-#tca-access-root :is(h1,p,label,.tca-kicker,.tca-privacy,.tca-brand,.tca-brand span){color:var(--text)!important}
-#tca-access-root :is(input,textarea,select){background:#fff!important;color:var(--text)!important;border-color:#94A3B8!important}
-#tca-access-root .tca-btn{background:var(--accent)!important;color:var(--primary)!important;border-color:var(--accent)!important}
-#tca-access-root .tca-choice,#tca-access-root .tca-status{background:#EFF6FF!important;color:var(--text)!important;border-color:#BFDBFE!important}
-#tca-primary-navigation{background:var(--primary)!important;border-color:#334155!important;color:#fff!important}
+body :is(button.primary,.btn-primary,.action-primary,.cta,a.primary,[data-variant="primary"],input[type="submit"],.btn:not(.alt),.action.primary,.toolbar .run):hover:not(:disabled){
+  color:#fff!important;background:#B91525!important;border-color:#FF5262!important;box-shadow:0 10px 28px rgba(225,29,46,.3)
+}
+body :is(button,.btn,.action,[role="button"],a,input,textarea,select):focus-visible{
+  outline:3px solid #FF5262!important;outline-offset:3px;box-shadow:var(--tca-focus)!important
+}
+body :is(button:disabled,input:disabled,select:disabled,textarea:disabled){opacity:.58;cursor:not-allowed}
+body :is(.done,.completed,.success,.flow-success){border-color:#27834A!important}
+body :is(.done,.completed,.success,.flow-success){background:#10251A!important;color:#B7F7C8!important}
+body :is(.progress>div,.progress div){background:linear-gradient(90deg,#B91525,#FF5262)!important}
+body :is(.pill,.badge,.eyebrow,.week small){color:#FF7B87!important}
+body :is(.visual,.tutor-intro,.pathway){
+  background:radial-gradient(circle at 90% 0,rgba(255,82,98,.28),transparent 42%),linear-gradient(145deg,#171014,#2A1017 65%,#171419)!important;
+  color:#fff!important;border:1px solid #54232C!important;
+}
+body :is(.visual,.tutor-intro,.pathway) :is(h1,h2,h3,p,span,b,strong,small){color:#fff!important}
+body :is(.visual,.tutor-intro,.pathway) :is(.visual-kicker,.big span,.eyebrow){color:#FF8B96!important}
+body :is(.visual-steps div,.pathway-step){background:#FFFFFF0D!important;border-color:#FFFFFF26!important}
+body :is(.hero-proof span){background:#1B171B!important;border-color:#3E3035!important;color:#FFD9DD!important}
+body :is(.section-head,.gallery-head){color:var(--text)}
+body :is(.card,.week,.project,.stat,.feature-band,.lesson,.daily-panel,.tutor-section,.lab,.pathway){
+  box-shadow:0 14px 38px rgba(0,0,0,.22)
+}
+body :is(.card,.week,.project,.stat,.feature-band,.lesson,.daily-panel,.tutor-section,.lab){
+  border-radius:18px
+}
+body :is(.card,.week,.project,.stat,.feature-band,.lesson,.daily-panel,.tutor-section,.lab):hover{
+  border-color:#5B3038
+}
+body :is(.showcase-tabs,.lab-tabs){background:#101015!important;border-color:#34343E!important}
+body .showcase-tabs button[aria-selected="true"],
+body .lab-tabs button[aria-selected="true"]{background:#E11D2E!important;color:#fff!important;border-color:#E11D2E!important}
+body :is(.showcase-tabs button,.lab-tabs button){color:#E4E4EA!important}
+body :is(.teacher-note,.lesson-visual,.day-content,.lab-task,.chat-messages,.lab-toolbar,.lab-hint){
+  background:#101015!important;border-color:#34343E!important
+}
+body :is(.teacher-note .teacher-label){color:#FF7B87!important}
+body :is(.teacher-question,.notice){background:#24151A!important;border-color:#65303A!important;color:#FFE1E4!important}
+body :is(.quiz-options button){background:#17171E!important;color:#F7F7FA!important;border-color:#454550!important}
+body :is(.quiz-options button:hover){border-color:#FF5262!important}
+body :is(.chat-msg.user){background:#8F1421!important;color:#fff!important}
+body :is(.chat-msg:not(.user)){background:#24242D!important;color:#fff!important}
+body :is(.empty){background:#101015!important;border-color:#454550!important;color:#C2C2CC!important}
+body :is(.foot,.footer){border-color:#34343E!important;color:#AFAFBA!important}
+#tca-access-root{
+  background:radial-gradient(ellipse at 80% 0,rgba(225,29,46,.18),transparent 40%),#09090D!important;
+  color:#F7F7FA!important
+}
+#tca-access-root .tca-shell{
+  background:#141419!important;color:#F7F7FA!important;border:1px solid #3D3035!important;
+  border-radius:24px!important;box-shadow:0 30px 100px rgba(0,0,0,.55)!important
+}
+#tca-access-root :is(h1,p,label,.tca-kicker,.tca-privacy,.tca-brand,.tca-brand span){color:#F7F7FA!important}
+#tca-access-root .tca-kicker{color:#FF7B87!important}
+#tca-access-root :is(input,textarea,select){background:#101015!important;color:#fff!important;border-color:#50505C!important}
+#tca-access-root :is(input,textarea,select)::placeholder{color:#A8A8B3!important}
+#tca-access-root .tca-btn{background:#E11D2E!important;color:#fff!important;border-color:#E11D2E!important}
+#tca-access-root .tca-choice,#tca-access-root .tca-status{background:#21171B!important;color:#F7F7FA!important;border-color:#493039!important}
+#tca-access-root .tca-error{background:#35171C!important;color:#FFD6DA!important}
+#tca-primary-navigation{background:#101015!important;border-color:#3A3034!important;color:#fff!important;box-shadow:0 10px 35px rgba(0,0,0,.3)!important}
 #tca-primary-navigation .tca-brand{color:#fff!important}
-#tca-primary-navigation .tca-brand span{color:var(--accent)!important}
-#tca-primary-navigation .tca-bell{background:#1E3A5F!important;border-color:#64748B!important;color:#fff!important}
-#tca-notification-panel{background:#fff!important;color:var(--text)!important;border-color:var(--tca-border)!important}
-#tca-notification-panel strong{color:var(--primary)!important}
-#tca-notification-panel p{color:var(--text-muted)!important}
-#tca-bottom-navigation{background:var(--primary)!important;border-color:#334155!important}
-#tca-bottom-navigation a{color:#E2E8F0!important}
-#tca-bottom-navigation a[aria-current=page]{background:#1E3A5F!important;color:#FBBF24!important}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
-
-/* Mobile-only responsive layout. Existing desktop styling remains unchanged. */
+#tca-primary-navigation .tca-brand span{color:#FF5262!important}
+#tca-primary-navigation .tca-bell{background:#24151A!important;border-color:#65303A!important;color:#fff!important}
+#tca-notification-panel{background:#17171E!important;color:#fff!important;border-color:#454550!important}
+#tca-notification-panel strong{color:#fff!important}
+#tca-notification-panel p{color:#C2C2CC!important}
+#tca-bottom-navigation{background:#101015!important;border-color:#3A3034!important}
+#tca-bottom-navigation a{color:#E4E4EA!important}
+#tca-bottom-navigation a[aria-current=page]{background:#3A1119!important;color:#FF7B87!important}
+#tca-account-chip{background:#1B171B!important;border:1px solid #563039!important;color:#fff!important;box-shadow:0 8px 26px rgba(0,0,0,.4)!important}
+body :is(img,video,iframe,canvas,svg){max-width:100%}
+body :is(pre,code,.code-editor,.editor textarea){max-width:100%;overflow-x:auto}
+body :is(table){max-width:100%;border-collapse:collapse}
+body :is(th,td){overflow-wrap:anywhere}
 @media(max-width:700px){
   html,body{width:100%;max-width:100%;overflow-x:clip}
   body{font-size:16px!important;line-height:1.65;padding-bottom:18px!important}
@@ -99,8 +172,14 @@ body :is(.visual,.tutor-intro) :is(.visual-kicker,.big span){color:var(--accent)
   body :is(input,textarea,select){width:100%;max-width:100%;min-height:44px}
   #tca-primary-navigation .tca-nav-inner{min-height:56px}
   #tca-primary-navigation .tca-brand{font-size:1rem}
+  body :is(.showcase-tabs){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:static}
+  body :is(.showcase-tabs button){font-size:.84rem}
 }
 @media(max-width:379px){
-  body :is(.product-grid,.products-grid,.product-cards){grid-template-columns:minmax(0,1fr)!important}
+  body :is(.product-grid,.products-grid,.product-cards){grid-template-columns:minmax(0,1fr)}
   #tca-primary-navigation .tca-brand{font-size:.92rem}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
 }

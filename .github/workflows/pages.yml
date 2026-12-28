@@ -1,3 +1,4 @@
+# Fresh Pages run marker: curriculum navigation deployment 2026-12-28
 name: Deploy TechRise Academy to GitHub Pages
 # Fresh workflow run avoids duplicate artifact metadata from a retried prior run.
 on:

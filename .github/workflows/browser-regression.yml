@@ -1,7 +1,7 @@
 name: TechRise browser regression tests
 on:
   push:
-    branches: [main]
+    branches: [main, feat/techrise-brand-palette]
   pull_request:
     branches: [main]
   workflow_dispatch:

@@ -18,7 +18,7 @@
   #tca-access-root h1{font-size:clamp(1.8rem,5vw,2.55rem);line-height:1.08;letter-spacing:-.055em;margin:5px 0 12px;color:#202447}
   #tca-access-root p{color:#b9bbc3;margin:8px 0 18px}
   #tca-access-root label{display:block;font-size:.9rem;font-weight:750;margin:14px 0 6px}
-  #tca-access-root input[type=email],#tca-access-root input[type=password],#tca-access-root input[type=text],#tca-access-root select,#tca-access-root textarea{width:100%;border:1px solid #444650;border-radius:11px;padding:12px 13px;font:inherit;color:#f5f5f6;background:#0e0f13}
+  #tca-access-root input[type=email],#tca-access-root input[type=text],#tca-access-root select,#tca-access-root textarea{width:100%;border:1px solid #444650;border-radius:11px;padding:12px 13px;font:inherit;color:#f5f5f6;background:#0e0f13}
   #tca-access-root textarea{min-height:112px;resize:vertical}
   #tca-access-root input:focus,#tca-access-root select:focus,#tca-access-root textarea:focus,#tca-access-root button:focus-visible{outline:3px solid #ef3340;outline-offset:2px}
   #tca-access-root .tca-btn{border:0;border-radius:12px;padding:13px 18px;background:#d71920;color:#fff;font:inherit;font-weight:800;cursor:pointer;width:100%;margin-top:17px}
@@ -195,7 +195,7 @@
   }
   let sessionCheckPromise=null, sessionCheckUserId=null;
   async function handleSession(session) {
-    if(!session?.user){activeUser=null;sessionCheckPromise=null;sessionCheckUserId=null;renderLogin("Sign in to unlock the academy.",false);return;}
+    if(!session?.user){activeUser=null;sessionCheckPromise=null;sessionCheckUserId=null;renderLogin("Enter your email to receive a secure sign-in code.",false);return;}
     const user=session.user;
     if(sessionCheckPromise && sessionCheckUserId===user.id) return sessionCheckPromise;
     activeUser=user;

@@ -379,20 +379,71 @@
     await syncFeatureProgress();
     closeGate(data.preferred_name,activeUser.email);
   }
+  async function loadSupabaseSdk() {
+    if (window.supabase && typeof window.supabase.createClient === "function") return window.supabase;
+    const sources = [
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+      "https://unpkg.com/@supabase/supabase-js@2"
+    ];
+    let lastError = null;
+    for (const source of sources) {
+      try {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          let settled = false;
+          const finish = (error) => {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(timer);
+            script.onload = null;
+            script.onerror = null;
+            if (error) { script.remove(); reject(error); }
+            else if (window.supabase && typeof window.supabase.createClient === "function") resolve();
+            else { script.remove(); reject(new Error("The authentication library loaded without its client API.")); }
+          };
+          const timer = window.setTimeout(() => finish(new Error("Authentication library request timed out.")), 15000);
+          script.async = true;
+          script.crossOrigin = "anonymous";
+          script.dataset.tcaSupabase = "true";
+          script.onload = () => finish();
+          script.onerror = () => finish(new Error("Could not load authentication library from " + new URL(source).hostname));
+          script.src = source;
+          document.head.appendChild(script);
+        });
+        return window.supabase;
+      } catch (error) { lastError = error; }
+    }
+    throw lastError || new Error("Authentication library unavailable.");
+  }
+
   async function init() {
     addStyle();
-    if(!window.supabase?.createClient){
-      renderLogin("Loading the secure account service…",false);
-      const existing=document.querySelector('script[data-tca-supabase]');
-      if(!existing){
-        const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";script.dataset.tcaSupabase="true";
-        script.onload=()=>init();script.onerror=()=>renderLogin("The secure account service could not load. Check your connection and refresh.",true);document.head.appendChild(script);
+    if (root) return;
+    try {
+      await loadSupabaseSdk();
+      if (!db) {
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            storage: window.localStorage,
+            storageKey: "techrise-academy-auth-v1"
+          },
+          global: { headers: { "X-Client-Info": "techrise-academy-web" } }
+        });
       }
+      if (!db || !db.auth || typeof db.auth.getSession !== "function" || typeof db.auth.signInWithPassword !== "function") {
+        db = null;
+        throw new Error("The authentication client did not initialize correctly.");
+      }
+    } catch (error) {
+      renderLogin("We couldn't load the secure sign-in service. Check your internet connection, then refresh this page. If the problem continues, try another network.", true);
+      if (window.TCARuntime?.report) window.TCARuntime.report("auth.initialization", error);
       return;
     }
-    if(!db) db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     window.techriseFetchAI = async function(path, body) {
-      if (!/^\/api\/(tutor|assessment|assess-project)$/.test(path)) throw new Error("Invalid TechRise AI route.");
+      if (!/^\\/api\\/(tutor|assessment|assess-project)$/.test(path)) throw new Error("Invalid TechRise AI route.");
       const {data,error}=await db.auth.getSession();
       if(error || !data.session?.access_token) throw new Error("Your sign-in session has expired. Please sign in again.");
       return fetch("https://techrise-ai-tutor.altigoalt.workers.dev"+path,{
@@ -401,12 +452,8 @@
         body:JSON.stringify(body)
       });
     };
-    // Register the listener BEFORE getSession() so Supabase cannot emit
-    // PASSWORD_RECOVERY before the UI is ready to receive it.
     db.auth.onAuthStateChange((event,session)=>{
       if(event==="PASSWORD_RECOVERY"){
-        // Supabase supplies the recovery session here. Preserve its user so
-        // the post-reset handoff can return to the learner's real account.
         activeUser=session?.user||activeUser;
         recoveryFlowActive=true;
         setTimeout(()=>renderPasswordEditor("Reset your password","Choose a new password for your TechRise account."),0);
@@ -420,7 +467,7 @@
       || recoveryUrl.searchParams.get("type")==="recovery"
       || new URLSearchParams(recoveryUrl.hash.replace(/^#/,"")).get("type")==="recovery";
     const {data,error}=await db.auth.getSession();
-    if(error){renderLogin(error.message,true);return;}
+    if(error){renderLogin("We couldn't restore your sign-in session. Please sign in again.",true);return;}
     if(recoveryMarker && data.session){
       recoveryFlowActive=true;
       renderPasswordEditor("Reset your password","Choose a new password for your TechRise account.");

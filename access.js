@@ -449,6 +449,14 @@
     try {
       await loadSupabaseSdk();
       if (!db) {
+        const sharedStorageKey = "techrise-academy-auth-v1";
+        if (!window.localStorage.getItem(sharedStorageKey)) {
+          const legacySession = window.localStorage.getItem("sb-pcwyvxomogqhjlqssaop-auth-token");
+          if (legacySession) {
+            try { JSON.parse(legacySession); window.localStorage.setItem(sharedStorageKey, legacySession); }
+            catch (_) { console.warn("[TechRise auth] Ignored malformed legacy session."); }
+          }
+        }
         db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
           auth: {
             persistSession: true,

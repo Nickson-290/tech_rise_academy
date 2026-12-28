@@ -1,4 +1,5 @@
 name: Deploy TechRise Academy to GitHub Pages
+# Fresh workflow run avoids duplicate artifact metadata from a retried prior run.
 on:
   push:
     branches:

@@ -4,15 +4,37 @@
 const API="https://techrise-ai-tutor.altigoalt.workers.dev";
 const SUPABASE_URL="https://pcwyvxomogqhjlqssaop.supabase.co";
 const SUPABASE_KEY="sb_publishable_5PTpCIu5Ys6Ra_mT5SL1lQ__E0YC_7G";
-const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{
- auth:{
-  persistSession:true,
-  autoRefreshToken:true,
-  detectSessionInUrl:true,
-  storage:window.localStorage,
-  storageKey:"techrise-academy-auth-v1"
+let db=null,authListenerAttached=false;
+async function ensureSupabaseClient(){
+ if(db?.auth?.getSession)return db;
+ if(!window.supabase?.createClient){
+  const sources=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"];
+  for(const src of sources){
+   try{
+    await new Promise((resolve,reject)=>{
+     const script=document.createElement("script");let settled=false;
+     const timer=setTimeout(()=>finish(new Error("Supabase SDK load timed out")),12000);
+     function finish(error){if(settled)return;settled=true;clearTimeout(timer);error?reject(error):resolve();}
+     script.src=src;script.onload=()=>finish();script.onerror=()=>finish(new Error("Could not load "+src));
+     document.head.appendChild(script);
+    });
+    if(window.supabase?.createClient)break;
+   }catch(error){console.warn("[TechRise auth] SDK source failed:",error);}
+  }
  }
-});
+ if(!window.supabase?.createClient)throw new Error("The secure sign-in service could not load. Check your connection and refresh.");
+ const storageKey="techrise-academy-auth-v1";
+ // Migrate a previous Supabase v2 default-key session into the shared academy key.
+ if(!localStorage.getItem(storageKey)){
+  const legacy=localStorage.getItem("sb-pcwyvxomogqhjlqssaop-auth-token");
+  if(legacy){try{JSON.parse(legacy);localStorage.setItem(storageKey,legacy);}catch(_){console.warn("[TechRise auth] Ignored malformed legacy session.");}}
+ }
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey},
+  global:{headers:{"X-Client-Info":"techrise-academy-curriculum"}}
+ });
+ return db;
+}
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
@@ -40,9 +62,10 @@ function switchStage(n){
 }
 window.switchClassroomStage=switchStage;
 async function syncAuth(){
- if(!db){setStatus("classAuthStatus","The secure account service could not load. Refresh the page.");return}
+ try{await ensureSupabaseClient();}
+ catch(error){setStatus("classAuthStatus",error.message||"The secure account service could not load. Refresh the page.");return;}
  const {data,error}=await db.auth.getSession();
- if(error){setStatus("classAuthStatus",error.message);return}
+ if(error){setStatus("classAuthStatus","We could not restore your saved sign-in: "+error.message+". Return to the homepage only if the problem continues.");return;}
  user=data.session?.user||null;
  if(user){
   const {data:profile}=await db.from("student_onboarding_profiles").select("public_nickname").eq("user_id",user.id).maybeSingle();
@@ -51,7 +74,7 @@ async function syncAuth(){
  updateTabLocks();
  if(user){$("classAccountHeading").textContent="Your TechRise account is connected";$("classSignedIn").textContent="Your learner identity, classroom results and progress are linked to the account you used before entering the homepage.";await loadProgress();if(location.hash==="#classFeedbackWall")switchStage(3);}
  else{$("classAccountHeading").textContent="Your account needs attention";setStatus("classAuthStatus","Return to the homepage and complete the single TechRise sign-in to access your student account.");}
- db.auth.onAuthStateChange((_event,session)=>{const nextUser=session?.user||null;const userChanged=nextUser?.id!==user?.id;user=nextUser;updateTabLocks();if(user){$("classAccountHeading").textContent="Your TechRise account is connected";if(userChanged)loadProgress();}else if(userChanged||record){record=null;rows=[];completedDays.clear();expectedDay=0;refresh();renderWeek(Math.floor(expectedDay/7));switchStage(1);setStatus("classAuthStatus","Your TechRise sign-in has ended. Return to the homepage to sign in again.");}});
+ if(!authListenerAttached){authListenerAttached=true;db.auth.onAuthStateChange((_event,session)=>{const nextUser=session?.user||null;const userChanged=nextUser?.id!==user?.id;user=nextUser;updateTabLocks();if(user){$("classAccountHeading").textContent="Your TechRise account is connected";if(userChanged)loadProgress();}else if(userChanged||record){record=null;rows=[];completedDays.clear();expectedDay=0;refresh();renderWeek(Math.floor(expectedDay/7));switchStage(1);setStatus("classAuthStatus","Your TechRise sign-in has ended. Return to the homepage to sign in again.");}});
 }
 function nextDayFromRows(){
  const done=new Set(rows.filter(r=>r.status==="completed").map(r=>Number(r.day_index)));

@@ -266,3 +266,27 @@ body .chat-online{background:#173322!important;color:#B9F5CC!important}
   body .classroom-chat>.notice{flex:0 0 auto;padding:0 14px 8px!important}
   body:has(.classroom-chat){padding-bottom:0!important;overflow:hidden!important}
 }
+
+
+/* Desktop classroom: use one page scrollbar and let the teacher fill the workspace. */
+@media (min-width:701px){
+  #curriculum-teacher-view,
+  #curriculum-teacher-view .day-content,
+  #curriculum-teacher-view .classroom-workspace,
+  #curriculum-teacher-view .classroom-chat{
+    width:100%!important;max-width:none!important;min-width:0!important;
+  }
+  #curriculum-teacher-view .classroom-chat{
+    overflow:visible!important;
+  }
+  #curriculum-teacher-view .classroom-messages{
+    height:auto!important;min-height:360px!important;max-height:none!important;
+    overflow:visible!important;overflow-y:visible!important;
+  }
+  #curriculum-teacher-view .classroom-message{
+    max-width:100%!important;
+  }
+  #curriculum-teacher-view .classroom-chat-form{
+    width:auto!important;
+  }
+}

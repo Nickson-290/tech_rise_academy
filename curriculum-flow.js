@@ -233,7 +233,8 @@ function renderDay(){
  drawThread();
  if(lessonStarted){
   $("classroomChatForm")?.addEventListener("submit",e=>{e.preventDefault();const input=$("classroomReplyInput"),m=input.value.trim();if(m){input.value="";askTeacher(m,true)}});
-  $("readyForQuizButton")?.addEventListener("click",finishClassAndStartQuiz);\n  startClassTimer();
+  $("readyForQuizButton")?.addEventListener("click",finishClassAndStartQuiz);
+  startClassTimer();
  }
 }
 window.renderDay=renderDay;

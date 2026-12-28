@@ -205,10 +205,10 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
   <p id="progressText" class="notice">0 of 84 days completed</p>
   <div class="grid" id="weeks"></div>
   <article class="daily-panel" id="dailyPanel" aria-live="polite"><p class="notice">Choose a week to see its seven days.</p></article>
-  <p id="stageOneStatus" class="notice" role="status">Choose your current week to see its days.</p>
+  <p id="stageOneStatus" class="notice" role="status">Choose a week to see its seven days.</p>
  </div>
  <section id="curriculum-teacher-view" hidden>
-  <button class="btn alt" type="button" onclick="switchClassroomStage(1)">← Back to weeks and days</button>
+  <button class="btn alt" type="button" onclick="switchClassroomStage(1)">← Back to Week days</button>
   <div id="dayContent" class="day-content"><p class="notice">Your AI Teacher is getting ready…</p></div>
  </section>
 </section>
@@ -272,24 +272,32 @@ function dailyAccessMessage(){const next=nextRequiredIndex();if(next>=84)return 
 let activeWeek=0,activeDay=0;
 function weekDone(i){return Array.from({length:7},(_,d)=>i*7+d).every(n=>completedDays.has(n));}
 function refresh(){
- weeks.innerHTML=curriculum.map((w,i)=>{const count=Array.from({length:7},(_,d)=>completedDays.has(i*7+d)).filter(Boolean).length;return '<article class="week '+(count===7?'done':'')+'"><small>WEEK '+String(i+1).padStart(2,"0")+(count===7?'<span class="pill">Completed</span>':'')+'</small><h3>'+w[0]+'</h3><p>'+w[1]+'</p><p><b>'+count+'/7 days completed</b></p><button class="btn alt" onclick="openWeek('+i+')">Open week</button></article>';}).join("");
+ weeks.innerHTML=curriculum.map((w,i)=>{const count=Array.from({length:7},(_,d)=>completedDays.has(i*7+d)).filter(Boolean).length;return '<article class="week '+(count===7?'done':'')+'"><small>WEEK '+String(i+1).padStart(2,"0")+(count===7?'<span class="pill">Completed</span>':'')+'</small><h3>'+w[0]+'</h3><p>'+w[1]+'</p><p><b>'+count+'/7 days completed</b></p><button class="btn alt" onclick="openWeek('+i+')">View days</button></article>';}).join("");
  document.getElementById("progressText").textContent=completedDays.size+" of 84 days completed";
  document.getElementById("progressBar").style.width=(completedDays.size/84*100)+"%";
 }
-function openWeek(i){
- const next=nextRequiredIndex();if(next>=84){i=11;}else{i=Math.min(Math.max(0,i),Math.floor(next/7));}
- activeWeek=i;activeDay=next<84&&Math.floor(next/7)===i?next%7:0;localStorage.setItem("techrise-last-lesson",JSON.stringify({week:activeWeek,day:activeDay}));const panel=document.getElementById("dailyPanel");panel.classList.add("show");
- renderWeek();panel.scrollIntoView({behavior:"smooth",block:"start"});
+function switchClassroomStage(stage){
+ const list=document.getElementById("curriculum-list-view"),teacher=document.getElementById("curriculum-teacher-view"),weeksView=document.getElementById("weeks"),progress=document.querySelector("#curriculum-list-view .progress"),progressText=document.getElementById("progressText"),status=document.getElementById("stageOneStatus"),panel=document.getElementById("dailyPanel");
+ if(stage===0){teacher.hidden=true;list.hidden=false;weeksView.hidden=false;progress.hidden=false;progressText.hidden=false;status.hidden=false;panel.classList.remove("show");document.getElementById("weeks").scrollIntoView({behavior:"smooth",block:"start"});return;}
+ if(stage===1){teacher.hidden=true;list.hidden=false;weeksView.hidden=true;progress.hidden=true;progressText.hidden=true;status.hidden=true;panel.classList.add("show");renderWeek();panel.scrollIntoView({behavior:"smooth",block:"start"});return;}
+ list.hidden=true;teacher.hidden=false;
 }
-
+function openWeek(i){
+ const next=nextRequiredIndex();activeWeek=Math.min(Math.max(0,i),11);activeDay=Math.floor(next/7)===activeWeek?next%7:0;
+ localStorage.setItem("techrise-last-lesson",JSON.stringify({week:activeWeek,day:activeDay}));
+ switchClassroomStage(1);
+}
 function goToLesson(index){const week=Math.floor(index/7),day=index%7;openWeek(week);openDay(day);document.getElementById("dayContent").scrollIntoView({behavior:"smooth",block:"start"});}
 
 function renderWeek(){
  const w=curriculum[activeWeek],panel=document.getElementById("dailyPanel");
- const required=nextRequiredIndex();panel.innerHTML='<div class="eyebrow">WEEK '+(activeWeek+1)+' • SEVEN DAILY LESSONS</div><h2>'+w[0]+'</h2><p>'+w[1]+'</p><p class="callout">'+dailyAccessMessage()+'</p><div class="day-grid">'+dayTitles[activeWeek].map((t,d)=>{const idx=activeWeek*7+d,done=completedDays.has(idx),locked=idx>required||idx<required;return '<button class="day-card '+(done?'done ':'')+(d===activeDay?'active':'')+'" '+(idx!==required?'disabled':'')+' onclick="openDay('+d+')"><small>DAY '+(d+1)+(done?' • MASTERED':locked?' • LOCKED':' • CURRENT')+'</small><b>'+t+'</b><span class="notice">'+(done?'Score passed':idx===required?'Your lesson today':'Complete the previous lesson first')+'</span></button>';}).join("")+'</div><div id="dayContent" class="day-content"></div>';
- renderDay();
+ const required=nextRequiredIndex();panel.innerHTML='<button class="btn alt" type="button" onclick="switchClassroomStage(0)">← All weeks</button><div class="eyebrow">WEEK '+(activeWeek+1)+' • SEVEN DAILY LESSONS</div><h2>'+w[0]+'</h2><p>'+w[1]+'</p><p class="callout">'+dailyAccessMessage()+'</p><div class="day-grid">'+dayTitles[activeWeek].map((t,d)=>{const idx=activeWeek*7+d,done=completedDays.has(idx),locked=idx!==required;return '<button class="day-card '+(done?'done ':'')+(d===activeDay?'active':'')+'" '+(locked?'disabled':'')+' onclick="openDay('+d+')"><small>DAY '+(d+1)+(done?' • MASTERED':locked?' • LOCKED':' • CURRENT')+'</small><b>'+t+'</b><span class="notice">'+(done?'Score passed':idx===required?'Open classroom':'Complete the previous lesson first')+'</span><span class="day-open">'+(locked?'Locked':'Enter classroom →')+'</span></button>';}).join("")+'</div>';
 }
-function openDay(d){const next=nextRequiredIndex();if(next>=84){activeWeek=11;activeDay=6;}else{activeWeek=Math.floor(next/7);activeDay=next%7;}localStorage.setItem("techrise-last-lesson",JSON.stringify({week:activeWeek,day:activeDay}));renderWeek();}
+function openDay(d){
+ const idx=activeWeek*7+d,next=nextRequiredIndex();if(idx!==next||completedDays.has(idx))return;
+ activeDay=d;localStorage.setItem("techrise-last-lesson",JSON.stringify({week:activeWeek,day:activeDay}));
+ switchClassroomStage(2);renderDay();document.getElementById("dayContent").scrollIntoView({behavior:"smooth",block:"start"});
+}
 const dailyGuides=[
 [
 ["A computer follows a cycle: input, processing, output and storage.","Draw the cycle for a student typing and saving an assignment."],

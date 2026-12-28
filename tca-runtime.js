@@ -137,6 +137,7 @@
     #tca-mobile-menu-button::-webkit-details-marker{display:none}
     #tca-mobile-menu{position:absolute;top:calc(100% + 8px);left:auto;right:0;z-index:70;min-width:190px;gap:6px;padding:10px;background:#fff;border:1px solid #CBD5E1;border-radius:14px;box-shadow:0 16px 40px #0F1E3D2b}
     #tca-mobile-menu{display:none!important}
+    #tca-mobile-menu:not([hidden]){display:grid!important}
     #tca-mobile-menu-details[open] #tca-mobile-menu{display:grid!important}
     #tca-mobile-menu a{display:flex;align-items:center;min-height:48px;padding:10px 14px;border-radius:9px;color:#0F1E3D;text-decoration:none;font-size:16px;font-weight:700}
     #tca-mobile-menu a[aria-current=page]{background:#EFF6FF;color:#2563EB}

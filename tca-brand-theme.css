@@ -204,6 +204,18 @@ body .brand span{color:#FF5262!important}
 @media(max-width:379px){#tca-primary-navigation .tca-brand{font-size:1rem!important}}
 
 
+/* Keep classroom navigation reachable above the full-screen mobile chat. */
+.classroom-mobile-back{display:none}
+@media(max-width:700px){
+  #curriculum-teacher-view>.btn.alt{display:none!important}
+  body .classroom-chat .classroom-mobile-back{
+    display:inline-flex!important;align-self:flex-start;flex:0 0 auto;
+    min-height:36px;padding:6px 10px!important;margin:0 0 8px;
+    border:1px solid #65303A;border-radius:9px;background:#24151A;color:#fff;
+    font-size:13px!important;font-weight:750;cursor:pointer
+  }
+  body .classroom-chat .chat-heading{align-items:flex-start}
+}
 /* Classroom readability: enforce high-contrast lesson and teacher content. */
 body :is(.classroom-workspace,.classroom-lesson,.teacher-note,.lesson-step,.lesson-visual,.teacher-question,.classroom-chat,.chat-heading,.chat-context,.classroom-messages,.classroom-message,.flow-start,.flow-task-card,.flow-result-card,.flow-form,.flow-review,.assessment-question,.quiz-area,.quiz-review,.mastery-standard){
   color:#F7F7FA!important;

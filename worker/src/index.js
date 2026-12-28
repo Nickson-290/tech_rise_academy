@@ -36,7 +36,15 @@ export default {
     const origin = request.headers.get("Origin");
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
-    const respond = (data, status = 200) => json(data, status, origin);
+    const respond = (data, status = 200) => {
+      const response = json(data, status, origin);
+      if (status === 429 && Number.isInteger(data?.retryAfterSeconds) && data.retryAfterSeconds > 0) {
+        const headers = new Headers(response.headers);
+        headers.set("Retry-After", String(data.retryAfterSeconds));
+        return new Response(response.body, { status: response.status, headers });
+      }
+      return response;
+    };
 
     // Keep a dedicated API route while accepting the old root route during migration.
     const isTutorRoute = path === "/api/tutor";
@@ -99,7 +107,7 @@ export default {
             body: JSON.stringify({ userId: learner.id, delta })
           });
           const limit = await limited.json();
-          if (!limited.ok) return respond({ error: limit.error || "AI usage is temporarily limited. Try again later." }, limited.status);
+          if (!limited.ok) return respond({ error: limit.error || "AI usage is temporarily limited. Try again later.", code: limit.code || "AI_USAGE_LIMIT", retryAfterSeconds: limit.retryAfterSeconds }, limited.status);
         } catch {
           return respond({ error: "The global AI protection service is temporarily unavailable. Please try again." }, 503);
         }
@@ -290,6 +298,7 @@ export default {
               : "Gemini could not answer the request. Please try again.";
         return respond({
           error: userMessage,
+          code: status === 429 ? "GEMINI_RATE_LIMIT" : "GEMINI_PROVIDER_ERROR",
           detail: providerMessage,
           providerStatus: status,
           retryable: status === 408 || status === 500 || status === 502 || status === 503 || status === 504,
@@ -340,9 +349,12 @@ export class GlobalGuard {
         const global = await txn.get(globalKey) || { units: 0 };
         if (user.minute !== minute) { user.minute = minute; user.minuteUnits = 0; }
         if (user.day !== day) { user.day = day; user.dayUnits = 0; }
-        if (user.minuteUnits + delta > 10) return { ok: false, status: 429, error: "You have reached the AI limit of 10 usage units per minute. Please wait a little." };
-        if (user.dayUnits + delta > 60) return { ok: false, status: 429, error: "You have reached your daily AI allowance. Please return tomorrow." };
-        if (global.units + delta > 500) return { ok: false, status: 429, error: "TechRise's shared daily AI allowance has been reached. AI access will resume after the daily reset." };
+        const nowDate = new Date(now);
+        if (user.minuteUnits + delta > 10) return { ok: false, status: 429, code: "USER_MINUTE_LIMIT", retryAfterSeconds: Math.max(1, Math.ceil((60000 - (now % 60000)) / 1000)), error: "You have reached the AI limit of 10 usage units per minute. Please wait for the displayed countdown to finish." };
+        const nextUtcDay = Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth(), nowDate.getUTCDate() + 1);
+        const dailyRetryAfter = Math.max(1, Math.ceil((nextUtcDay - now) / 1000));
+        if (user.dayUnits + delta > 60) return { ok: false, status: 429, code: "USER_DAILY_LIMIT", retryAfterSeconds: dailyRetryAfter, error: "You have used your daily AI allowance of 60 units. It resets at 00:00 UTC; please return after the reset." };
+        if (global.units + delta > 500) return { ok: false, status: 429, code: "GLOBAL_DAILY_LIMIT", retryAfterSeconds: dailyRetryAfter, error: "TechRise has reached its shared daily AI allowance. Access resumes after 00:00 UTC." };
         user.minuteUnits += delta; user.dayUnits += delta; global.units += delta;
         await txn.put(userKey, user); await txn.put(globalKey, global);
         return { ok: true };

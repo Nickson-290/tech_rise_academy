@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker from "../worker/src/index.js";
+import worker, { GlobalGuard } from "../worker/src/index.js";
 
 const origin = "https://nickson-290.github.io";
 const request = (body = {}) => new Request("https://worker.example/api/tutor", {
@@ -95,4 +95,30 @@ test("falls back to a supported model when the configured model ID returns 404",
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test("minute quota returns a precise reset duration instead of a generic 60-second guess", async () => {
+  const values = new Map();
+  const storage = {
+    transaction: async callback => callback({
+      get: async key => values.get(key),
+      put: async (key, value) => values.set(key, value)
+    })
+  };
+  const guard = new GlobalGuard({ storage }, {});
+  for (let i = 0; i < 10; i++) {
+    const ok = await guard.fetch(new Request("https://guard/consume", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: "learner-1", delta: 1 })
+    }));
+    assert.equal(ok.status, 200);
+  }
+  const limited = await guard.fetch(new Request("https://guard/consume", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId: "learner-1", delta: 1 })
+  }));
+  const data = await limited.json();
+  assert.equal(limited.status, 429);
+  assert.equal(data.code, "USER_MINUTE_LIMIT");
+  assert.ok(data.retryAfterSeconds >= 1 && data.retryAfterSeconds <= 60);
 });

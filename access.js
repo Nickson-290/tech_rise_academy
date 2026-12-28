@@ -7,7 +7,6 @@
   const INTERESTS = ["Web development", "Artificial intelligence", "Game development", "Data and analytics", "Cybersecurity", "UI/UX and digital design", "Robotics and hardware"];
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   let db, activeUser, root, chip, busy = false, pendingEmail = "";
-  const PRODUCTION_REDIRECT = "https://nickson-290.github.io/tech_rise_academy/";
 
   const styles = `
   #tca-access-root{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 85% 0,#3b0b10,transparent 38%),#08090c;overflow:auto;color:#f5f5f6;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -21,7 +20,7 @@
   #tca-access-root label{display:block;font-size:.9rem;font-weight:750;margin:14px 0 6px}
   #tca-access-root input[type=email],#tca-access-root input[type=password],#tca-access-root input[type=text],#tca-access-root select,#tca-access-root textarea{width:100%;border:1px solid #444650;border-radius:11px;padding:12px 13px;font:inherit;color:#f5f5f6;background:#0e0f13}
   #tca-access-root textarea{min-height:112px;resize:vertical}
-  #tca-access-root input:focus,#tca-access-root select:focus,#tca-access-root textarea:focus,#tca-access-root button:focus-visible{outline:3px solid #b8a8ee;outline-offset:2px}
+  #tca-access-root input:focus,#tca-access-root select:focus,#tca-access-root textarea:focus,#tca-access-root button:focus-visible{outline:3px solid #ef3340;outline-offset:2px}
   #tca-access-root .tca-btn{border:0;border-radius:12px;padding:13px 18px;background:#d71920;color:#fff;font:inherit;font-weight:800;cursor:pointer;width:100%;margin-top:17px}
   #tca-access-root .tca-btn:disabled{opacity:.55;cursor:wait}
   #tca-access-root .tca-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:8px}
@@ -29,7 +28,7 @@
   #tca-access-root .tca-choice input{margin-top:4px;accent-color:#ef3340}
   #tca-access-root .tca-status{border-radius:11px;background:#2a1519;padding:12px 14px;color:#ffdadd;font-size:.9rem;margin-top:14px;overflow-wrap:anywhere}
   #tca-access-root .tca-error{background:#3b171b;color:#ffc4c8}
-  #tca-access-root .tca-privacy{font-size:.8rem;color:#68708d;margin-top:13px}
+  #tca-access-root .tca-privacy{font-size:.8rem;color:#aeb1ba;margin-top:13px}
   #tca-account-chip{position:fixed;right:14px;bottom:14px;z-index:2147482000;background:#d71920;color:#fff;border-radius:999px;padding:7px 10px 7px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 5px 22px #20244730;font:12px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;max-width:calc(100vw - 28px)}
   #tca-account-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
   #tca-account-chip button{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:999px;padding:6px 9px;font:inherit;font-weight:750;cursor:pointer}

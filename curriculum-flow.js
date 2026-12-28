@@ -35,7 +35,7 @@ function switchStage(n){
  progressText?.toggleAttribute("hidden",!showWeeks);
  status?.toggleAttribute("hidden",showClassroom);
  if(showDays)panel?.classList.add("show");else panel?.classList.remove("show");
- window.scrollTo({top:$("curriculum").getBoundingClientRect().top+window.scrollY-12,behavior:"smooth"});
+ window.scrollTo({top:$("curriculum").getBoundingClientRect().top+window.scrollY-12,behavior:"auto"});
 }
 window.switchClassroomStage=switchStage;
 async function syncAuth(){
@@ -50,7 +50,7 @@ async function syncAuth(){
  updateTabLocks();
  if(user){$("classAccountHeading").textContent="Your TechRise account is connected";$("classSignedIn").textContent="Your learner identity, classroom results and progress are linked to the account you used before entering the homepage.";await loadProgress();if(location.hash==="#classFeedbackWall")switchStage(3);}
  else{$("classAccountHeading").textContent="Your account needs attention";setStatus("classAuthStatus","Return to the homepage and complete the single TechRise sign-in to access your student account.");}
- db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;updateTabLocks();if(user){$("classAccountHeading").textContent="Your TechRise account is connected";loadProgress();}else{record=null;rows=[];completedDays.clear();expectedDay=0;refresh();renderWeek(Math.floor(expectedDay/7));switchStage(1);setStatus("classAuthStatus","Your TechRise sign-in has ended. Return to the homepage to sign in again.");}});
+ db.auth.onAuthStateChange((_event,session)=>{const nextUser=session?.user||null;const userChanged=nextUser?.id!==user?.id;user=nextUser;updateTabLocks();if(user){$("classAccountHeading").textContent="Your TechRise account is connected";if(userChanged)loadProgress();}else if(userChanged||record){record=null;rows=[];completedDays.clear();expectedDay=0;refresh();renderWeek(Math.floor(expectedDay/7));switchStage(1);setStatus("classAuthStatus","Your TechRise sign-in has ended. Return to the homepage to sign in again.");}});
 }
 function nextDayFromRows(){
  const done=new Set(rows.filter(r=>r.status==="completed").map(r=>Number(r.day_index)));
@@ -122,7 +122,7 @@ window.openWeek=function(i){
  if(i<0||i>currentWeek||i>=curriculum.length){setStatus('stageOneStatus','That week is locked. Complete the earlier lessons first.');return}
  selectedWeek=i;activeWeek=i;activeDay=Math.max(0,Math.min(6,expectedDay-i*7));renderWeek(i);
  switchStage(2);
- $('dailyPanel')?.scrollIntoView({behavior:'smooth',block:'start'});
+ $('dailyPanel')?.scrollIntoView({behavior:'auto',block:'start'});
 };
 window.openDay=async function(d){
  const idx=selectedWeek*7+d;

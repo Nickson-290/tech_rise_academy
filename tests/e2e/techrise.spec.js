@@ -160,7 +160,7 @@ test("email OTP verification explains an expired code", async ({ page }) => {
 });
 
 async function signInTestLearner(page) {
-  test.skip(true, "Live learner journeys require a controlled email inbox to retrieve one-time codes; the OTP UI and error paths are covered by automated tests, with full account journeys awaiting mailbox integration.");
+  test.skip(true, "Live learner journeys require a controlled inbox to retrieve one-time codes. Automated tests cover OTP request, rate-limit and expired-code handling; full account journeys need mailbox integration.");
 }
 
 test("optional authenticated learner can sign in and open Curriculum", async ({ page }) => {

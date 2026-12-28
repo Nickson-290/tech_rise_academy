@@ -356,28 +356,55 @@
       }catch(err){busy=false;button.disabled=false;button.textContent="Save password";status.className="tca-status tca-error";status.textContent="Could not update password: "+(err?.message||"");}
     });
   }
+  let sessionCheckPromise=null, sessionCheckUserId=null;
   async function handleSession(session) {
-    if(!session?.user){activeUser=null;renderLogin("Sign in to unlock the academy.",false);return;}
-    activeUser=session.user;
-    if(forcePasswordChange){renderPasswordEditor("Update your password","Your current password needs an update before you can continue. Choose a unique password of at least 12 characters that has not appeared in known data breaches.");return;}
-    if(activeUser.app_metadata?.techrise_role==="moderator"){
-      ensureRoot();
-      closeGate("TechRise Moderator",activeUser.email);
-      return;
-    }
-    const node=ensureRoot();
-    node.innerHTML='<section class="tca-shell"><div class="tca-brand">TECH<span>RISE</span> ACADEMY</div><h1>Checking your learner account…</h1><p>One moment while we securely prepare your academy access.</p></section>';
-    const {data,error}=await db.from(TABLE).select("preferred_name").eq("user_id",activeUser.id).maybeSingle();
-    if(error){
-      node.innerHTML='<section class="tca-shell"><div class="tca-brand">TECH<span>RISE</span> ACADEMY</div><h1>We could not verify your learner profile.</h1><p id="tca-profile-error" class="tca-status tca-error"></p><button class="tca-btn" id="tca-retry-profile">Try again</button><button class="tca-btn" id="tca-profile-signout" style="background:#fff;color:#27305f;border:1px solid #e5e0f1">Sign out</button></section>';
-      node.querySelector("#tca-profile-error").textContent=error.message;
-      node.querySelector("#tca-retry-profile").addEventListener("click",()=>handleSession({user:activeUser}));
-      node.querySelector("#tca-profile-signout").addEventListener("click",()=>db.auth.signOut());
-      return;
-    }
-    if(!data){renderOnboarding(activeUser);return;}
-    await syncFeatureProgress();
-    closeGate(data.preferred_name,activeUser.email);
+    if(!session?.user){activeUser=null;sessionCheckPromise=null;sessionCheckUserId=null;renderLogin("Sign in to unlock the academy.",false);return;}
+    const user=session.user;
+    if(sessionCheckPromise && sessionCheckUserId===user.id) return sessionCheckPromise;
+    activeUser=user;
+    sessionCheckUserId=user.id;
+    sessionCheckPromise=(async()=>{
+      if(forcePasswordChange){renderPasswordEditor("Update your password","Your current password needs an update before you can continue. Choose a unique password of at least 12 characters that has not appeared in known data breaches.");return;}
+      if(user.app_metadata?.techrise_role==="moderator"){
+        ensureRoot();
+        closeGate("TechRise Moderator",user.email);
+        return;
+      }
+      const node=ensureRoot();
+      node.innerHTML='<section class="tca-shell"><div class="tca-brand">TECH<span>RISE</span> ACADEMY</div><h1>Checking your learner account…</h1><p>One moment while we securely prepare your academy access.</p></section>';
+      let profileResult;
+      try {
+        profileResult=await Promise.race([
+          db.from(TABLE).select("preferred_name").eq("user_id",user.id).maybeSingle(),
+          new Promise((_,reject)=>window.setTimeout(()=>reject(new Error("Learner profile verification timed out. Check your connection and try again.")),15000))
+        ]);
+      } catch(error) {
+        profileResult={data:null,error};
+      }
+      if(activeUser?.id!==user.id)return;
+      const {data,error}=profileResult;
+      if(error){
+        node.innerHTML='<section class="tca-shell"><div class="tca-brand">TECH<span>RISE</span> ACADEMY</div><h1>We could not verify your learner profile.</h1><p id="tca-profile-error" class="tca-status tca-error"></p><button class="tca-btn" id="tca-retry-profile">Try again</button><button class="tca-btn" id="tca-profile-signout" style="background:#fff;color:#27305f;border:1px solid #e5e0f1">Sign out</button></section>';
+        node.querySelector("#tca-profile-error").textContent=error.message;
+        node.querySelector("#tca-retry-profile").addEventListener("click",()=>handleSession({user}));
+        node.querySelector("#tca-profile-signout").addEventListener("click",()=>db.auth.signOut());
+        return;
+      }
+      if(!data){renderOnboarding(user);return;}
+      try {
+        await Promise.race([
+          syncFeatureProgress(),
+          new Promise((_,reject)=>window.setTimeout(()=>reject(new Error("Learner progress sync timed out.")),12000))
+        ]);
+      } catch(error) {
+        console.warn("TechRise learner progress sync will retry in the background:",error.message);
+        installProgressSync();
+      }
+      if(activeUser?.id!==user.id)return;
+      closeGate(data.preferred_name,user.email);
+    })();
+    try { await sessionCheckPromise; }
+    finally { if(sessionCheckUserId===user.id){sessionCheckPromise=null;sessionCheckUserId=null;} }
   }
   async function loadSupabaseSdk() {
     if (window.supabase && typeof window.supabase.createClient === "function") return window.supabase;

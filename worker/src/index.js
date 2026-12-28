@@ -60,7 +60,8 @@ export default {
       return respond({
         online: true,
         service: "TechRise AI Tutor",
-        model: env.GEMINI_MODEL || "gemini-3.8-flash",
+        model: env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+        apiKeyConfigured: Boolean(env.GEMINI_API_KEY),
         instruction: "Sign in to TechRise Academy to use the protected AI service."
       });
     }
@@ -249,25 +250,34 @@ export default {
         contents[contents.length - 1] = { role: "user", parts: [{ text: message }] };
       }
 
-      const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-      const providerResponse = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": env.GEMINI_API_KEY
-          },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents,
-            generationConfig: { maxOutputTokens: isLessonKickoff ? 1600 : 700, temperature: isLessonKickoff ? 0.65 : 0.5 }
-          }),
-          signal: AbortSignal.timeout(20000)
-        }
-      );
-
-      const providerData = await providerResponse.json().catch(() => ({}));
+      const configuredModel = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+      // A stale or misconfigured model ID must not take the whole classroom offline.
+      // Fall back only for a model-not-found response; quota/auth errors are not retried.
+      const modelCandidates = [...new Set([configuredModel, "gemini-3.8-flash", "gemini-3.5-flash-lite"])];
+      let model = configuredModel;
+      let providerResponse = null;
+      let providerData = {};
+      for (const candidate of modelCandidates) {
+        model = candidate;
+        providerResponse = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(candidate)}:generateContent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": env.GEMINI_API_KEY
+            },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents,
+              generationConfig: { maxOutputTokens: isLessonKickoff ? 1600 : 700, temperature: isLessonKickoff ? 0.65 : 0.5 }
+            }),
+            signal: AbortSignal.timeout(20000)
+          }
+        );
+        providerData = await providerResponse.json().catch(() => ({}));
+        if (providerResponse.ok || providerResponse.status !== 404) break;
+      }
       if (!providerResponse.ok) {
         const providerMessage = providerData?.error?.message || "The AI provider rejected the request.";
         const status = providerResponse.status;
@@ -282,6 +292,7 @@ export default {
           error: userMessage,
           detail: providerMessage,
           providerStatus: status,
+          retryable: status === 408 || status === 500 || status === 502 || status === 503 || status === 504,
           model
         }, status === 429 ? 429 : 502);
       }

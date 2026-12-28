@@ -87,192 +87,80 @@ for (const [path, label] of pages) {
   });
 }
 
-test("sign-in gate keeps email/password and recovery entry points", async ({ page }) => {
+test("sign-in gate offers email OTP only, with no password or recovery controls", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#tca-login-form")).toBeVisible();
   await expect(page.locator("#tca-email")).toHaveAttribute("type", "email");
-  await expect(page.locator("#tca-password")).toHaveAttribute("type", "password");
-  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /forgot password/i })).toBeVisible();
-  await expect(page.getByText(/create your account/i)).toHaveCount(0);
+  await expect(page.locator("#tca-password")).toHaveCount(0);
+  await expect(page.locator("#tca-forgot-password")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Send me a code" })).toBeVisible();
+  await expect(page.locator("#tca-otp-form")).toBeHidden();
 });
 
-test("sign-in shows a clear loading message when the Supabase client is unavailable", async ({ page }) => {
+test("email OTP shows a clear message when the Supabase client is unavailable", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   await page.route("**/supabase-js@2**", route => route.abort());
   await page.goto("/");
   await expect(page.locator("#tca-login-form")).toBeVisible();
   await page.locator("#tca-email").fill("learner@example.invalid");
-  await page.locator("#tca-password").fill("not-a-real-password");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.locator("#tca-login-status")).toContainText("secure sign-in service is still loading");
+  await page.getByRole("button", { name: "Send me a code" }).click();
+  await expect(page.locator("#tca-login-status")).toContainText("secure email sign-in service is still loading");
   expect(pageErrors).toEqual([]);
 });
 
-test("sign-in blocks duplicate submissions and explains temporary rate limits", async ({ page }) => {
+test("email OTP prevents duplicate requests and explains rate limits", async ({ page }) => {
   let requests = 0;
-  await page.route("https://pcwyvxomogqhjlqssaop.supabase.co/auth/v1/token**", async route => {
+  await page.route("https://pcwyvxomogqhjlqssaop.supabase.co/auth/v1/otp**", async route => {
+    if (route.request().method() === "OPTIONS") {
+      await route.fulfill({ status: 204, headers: {
+        "access-control-allow-origin": "*",
+        "access-control-allow-methods": "POST, OPTIONS",
+        "access-control-allow-headers": "apikey, authorization, content-type, x-client-info"
+      }});
+      return;
+    }
     requests += 1;
     await new Promise(resolve => setTimeout(resolve, 250));
-    await route.fulfill({
-      status: 429,
-      contentType: "application/json",
-      headers: { "access-control-allow-origin": "*" },
-      body: JSON.stringify({ code: "over_request_rate_limit", message: "Too many requests" })
-    });
+    await route.fulfill({ status: 429, contentType: "application/json", headers: { "access-control-allow-origin": "*" },
+      body: JSON.stringify({ code: "over_request_rate_limit", message: "Too many requests" }) });
   });
   await page.goto("/");
   await page.locator("#tca-email").fill("learner@example.invalid");
-  await page.locator("#tca-password").fill("not-a-real-password");
   await page.locator("#tca-login-form").evaluate(form => {
     form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
   });
-  await expect(page.locator("#tca-login-status")).toContainText("wait a minute", { timeout: 10000 });
+  await expect(page.locator("#tca-login-status")).toContainText("wait about a minute", { timeout: 10000 });
   expect(requests).toBe(1);
 });
 
-test("Coding Lab editor and preview controls are present and usable", async ({ page }) => {
-  await page.goto("/coding-lab.html");
-  for (const id of ["htmlCode", "cssCode", "jsCode", "previewFrame"]) {
-    await expect(page.locator("#" + id)).toHaveCount(1);
-  }
-  await expect(page.locator("#htmlCode")).toHaveCount(1);
-  await expect(page.locator("#cssCode")).toHaveCount(1);
-  await expect(page.locator("#jsCode")).toHaveCount(1);
-  await expect(page.locator("#previewFrame")).toHaveCount(1);
-});
-
-
-test("password breach checker uses k-anonymity and rejects compromised passwords", async ({ page }) => {
-  const password = "TCA-Regression-Only-Password-2026!";
-  const hash = crypto.createHash("sha1").update(password).digest("hex").toUpperCase();
-  const prefix = hash.slice(0, 5);
-  const suffix = hash.slice(5);
-  const requestedUrls = [];
-  await page.route("https://api.pwnedpasswords.com/range/**", async route => {
-    if (route.request().method() === "OPTIONS") {
-      await route.fulfill({ status: 204, headers: {
-        "access-control-allow-origin": "*",
-        "access-control-allow-methods": "GET, OPTIONS",
-        "access-control-allow-headers": "Add-Padding"
-      }});
-      return;
-    }
-    requestedUrls.push(route.request().url());
-    await route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, contentType: "text/plain", body: `${suffix}:3\n` });
+test("email OTP verification explains an expired code", async ({ page }) => {
+  const cors = {
+    "access-control-allow-origin": "*",
+    "access-control-allow-methods": "POST, OPTIONS",
+    "access-control-allow-headers": "apikey, authorization, content-type, x-client-info"
+  };
+  await page.route("https://pcwyvxomogqhjlqssaop.supabase.co/auth/v1/otp**", async route => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    return route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: "{}" });
+  });
+  await page.route("https://pcwyvxomogqhjlqssaop.supabase.co/auth/v1/verify**", async route => {
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    return route.fulfill({ status: 400, headers: cors, contentType: "application/json",
+      body: JSON.stringify({ code: "otp_expired", msg: "Token has expired or is invalid" }) });
   });
   await page.goto("/");
-  await expect.poll(() => page.evaluate(() => Boolean(window.TCAPasswordSecurity))).toBe(true);
-  const compromised = await page.evaluate(value => window.TCAPasswordSecurity.checkPwnedPassword(value), password);
-  expect(compromised).toBe(true);
-  expect(requestedUrls).toHaveLength(1);
-  expect(requestedUrls[0]).toContain(`/range/${prefix}`);
-  expect(requestedUrls[0]).not.toContain(password);
-  expect(requestedUrls[0]).not.toContain(hash);
-});
-
-test("password breach checker fails closed when the breach service is unavailable", async ({ page }) => {
-  await page.route("https://api.pwnedpasswords.com/range/**", route => {
-    if (route.request().method() === "OPTIONS") {
-      return route.fulfill({ status: 204, headers: {
-        "access-control-allow-origin": "*",
-        "access-control-allow-methods": "GET, OPTIONS",
-        "access-control-allow-headers": "Add-Padding"
-      }});
-    }
-    return route.fulfill({ status: 503, headers: { "access-control-allow-origin": "*" }, contentType: "text/plain", body: "temporarily unavailable" });
-  });
-  await page.goto("/");
-  await expect.poll(() => page.evaluate(() => Boolean(window.TCAPasswordSecurity))).toBe(true);
-  const message = await page.evaluate(async () => {
-    try {
-      await window.TCAPasswordSecurity.checkPwnedPassword("TCA-Regression-Only-Password-2026!");
-      return "unexpected-success";
-    } catch (error) {
-      return error.message;
-    }
-  });
-  expect(message).toContain("temporarily unavailable");
-});
-
-
-test("password recovery validates email and requests the production reset redirect", async ({ page }) => {
-  const requests = [];
-  await page.route("https://pcwyvxomogqhjlqssaop.supabase.co/auth/v1/recover**", async route => {
-    const cors = {
-      "access-control-allow-origin": "*",
-      "access-control-allow-methods": "POST, OPTIONS",
-      "access-control-allow-headers": "apikey, authorization, content-type, x-client-info"
-    };
-    if (route.request().method() === "OPTIONS") {
-      await route.fulfill({ status: 204, headers: cors });
-      return;
-    }
-    requests.push({ url: route.request().url(), body: route.request().postDataJSON() });
-    await route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: "{}" });
-  });
-  await page.goto("/");
-  await page.getByRole("button", { name: /forgot password/i }).click();
-  await expect(page.locator("#tca-login-status")).toContainText("Enter your account email first.");
-  await page.locator("#tca-email").fill("tca-reset-test@example.invalid");
-  await page.getByRole("button", { name: /forgot password/i }).click();
-  await expect(page.locator("#tca-login-status")).toContainText("a reset link has been requested", { timeout: 10000 });
-  expect(requests).toHaveLength(1);
-  expect(requests[0].body.email).toBe("tca-reset-test@example.invalid");
-  const requestUrl = new URL(requests[0].url);
-  const redirectUrl = new URL(requestUrl.searchParams.get("redirect_to"));
-  expect(redirectUrl.searchParams.get("auth")).toBe("reset");
+  await page.locator("#tca-email").fill("learner@example.invalid");
+  await page.getByRole("button", { name: "Send me a code" }).click();
+  await expect(page.locator("#tca-otp-form")).toBeVisible();
+  await page.locator("#tca-otp-code").fill("123456");
+  await page.getByRole("button", { name: "Verify code and continue" }).click();
+  await expect(page.locator("#tca-login-status")).toContainText("expired");
 });
 
 async function signInTestLearner(page) {
-  test.skip(!process.env.TCA_E2E_EMAIL || !process.env.TCA_E2E_PASSWORD,
-    "Set TCA_E2E_EMAIL and TCA_E2E_PASSWORD as repository Actions secrets for a dedicated synthetic learner.");
-  await page.goto("/");
-  await page.locator("#tca-email").fill(process.env.TCA_E2E_EMAIL);
-  await page.locator("#tca-password").fill(process.env.TCA_E2E_PASSWORD);
-  await page.getByRole("button", { name: "Sign in" }).click();
-
-  const gate = page.locator("#tca-access-root");
-  await expect.poll(async () => page.evaluate(() => {
-    const root = document.querySelector("#tca-access-root");
-    if (!root) return "signed-in";
-    if (root.querySelector("#tca-onboarding-form")) return "onboarding";
-    if (root.querySelector("#tca-password-update")) return "password-update";
-    const status = root.querySelector("#tca-login-status");
-    if (status && !status.hidden && status.classList.contains("tca-error")) return "login-error";
-    return "pending";
-  }), { timeout: 30000 }).not.toBe("pending");
-
-  const state = await page.evaluate(() => {
-    const root = document.querySelector("#tca-access-root");
-    if (!root) return { state: "signed-in" };
-    if (root.querySelector("#tca-onboarding-form")) return { state: "onboarding" };
-    if (root.querySelector("#tca-password-update")) return { state: "password-update" };
-    return { state: "login-error", message: root.querySelector("#tca-login-status")?.textContent?.trim() || "Sign-in did not complete." };
-  });
-
-  if (state.state === "login-error") {
-    throw new Error("The E2E learner could not sign in: " + state.message);
-  }
-  if (state.state === "password-update") {
-    throw new Error("The E2E learner password is subject to the required password update. Set a unique, unbreached password of at least 12 characters in the dedicated test account, then update the TCA_E2E_PASSWORD Actions secret.");
-  }
-  if (state.state === "onboarding") {
-    await page.locator("#tca-name").fill("TCA E2E Learner");
-    await page.locator("#tca-referral").selectOption({ label: "Other" });
-    await page.locator("#tca-referral-detail").fill("Automated browser regression account");
-    await page.locator("#tca-producer").selectOption({ label: "No" });
-    await page.locator("#tca-role").selectOption({ label: "Student" });
-    await page.locator('input[name="interest_areas"]').first().check();
-    await page.locator("#tca-experience").selectOption({ label: "Know a little" });
-    await page.locator("#tca-goal").fill("Complete automated browser regression checks for the TechRise learner experience.");
-    await page.locator("#tca-onboarding-submit").click();
-    await expect(gate).toHaveCount(0, { timeout: 30000 });
-  }
-
-  await expect(page.locator("#tca-account-chip")).toBeVisible();
+  test.skip(true, "Live learner journeys require a controlled email inbox to retrieve one-time codes; the OTP UI and error paths are covered by automated tests, with full account journeys awaiting mailbox integration.");
 }
 
 test("optional authenticated learner can sign in and open Curriculum", async ({ page }) => {

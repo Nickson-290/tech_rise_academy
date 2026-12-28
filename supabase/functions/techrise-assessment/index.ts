@@ -123,12 +123,23 @@ Deno.serve(async (req: Request) => {
         mimeType,
         imageBase64: base64(new Uint8Array(await photo.arrayBuffer()))
       }, token, origin);
-      const review = (assessment.summary || "") + " Strengths: " + (assessment.strengths || []).join("; ") + " Improvements: " + (assessment.improvements || []).join("; ");
+      const score = Number(assessment?.score);
+      if (!Number.isInteger(score) || score < 0 || score > 10) {
+        throw new Error("The AI assessor returned an invalid score. Your work was not marked; please try again.");
+      }
+      const summary = typeof assessment.summary === "string" ? assessment.summary.slice(0, 1200) : "";
+      const strengths = Array.isArray(assessment.strengths) ? assessment.strengths.filter((item: unknown) => typeof item === "string").slice(0, 8) : [];
+      const improvements = Array.isArray(assessment.improvements) ? assessment.improvements.filter((item: unknown) => typeof item === "string").slice(0, 8) : [];
+      if (!summary && strengths.length === 0 && improvements.length === 0) {
+        throw new Error("The AI assessor returned incomplete feedback. Your work was not marked; please try again.");
+      }
+      const normalizedAssessment = { ...assessment, score, summary, strengths, improvements };
+      const review = summary + " Strengths: " + strengths.join("; ") + " Improvements: " + improvements.join("; ");
       const { data: updated, error: updateError } = await admin.from("student_daily_lessons").update({
-        activity_path: path, activity_score: assessment.score, activity_review: review.slice(0, 3000)
+        activity_path: path, activity_score: score, activity_review: review.slice(0, 3000)
       }).eq("id", lesson.id).eq("user_id", user.id).select("*").single();
       if (updateError || !updated) return json(origin, { error: "The activity was reviewed but the result could not be saved." }, 500);
-      return json(origin, { assessment, record: updated });
+      return json(origin, { assessment: normalizedAssessment, record: updated });
     }
     return json(origin, { error: "Unknown assessment action." }, 400);
   } catch (error) {

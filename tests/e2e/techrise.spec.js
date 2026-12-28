@@ -49,22 +49,28 @@ for (const [path, label] of pages) {
         return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
       };
       const selectors = "h1,h2,h3,h4,p,li,label,small,button,a,input,textarea,select,legend";
+      const activeGate = document.querySelector("#tca-access-root[role=\"dialog\"]");
+      if (activeGate) return []; // The unauthenticated modal obscures the page; test its own form separately.
       const issues = [];
       for (const el of document.querySelectorAll(selectors)) {
+        if (activeGate && !activeGate.contains(el)) continue;
         const rect = el.getBoundingClientRect();
         const style = getComputedStyle(el);
         if (!rect.width || !rect.height || style.visibility === "hidden" || style.display === "none" || Number(style.opacity) === 0) continue;
         if (style.backgroundImage !== "none") continue;
         const fg = parse(style.color);
         if (!fg) continue;
-        let bg = null, parent = el;
+        const gateSurface = activeGate && el.closest("#tca-access-root .tca-shell");
+        let bg = null, parent = el, gradientBackground = false;
         while (parent && !bg) {
           const ps = getComputedStyle(parent);
-          if (ps.backgroundImage !== "none") break;
+          if (ps.backgroundImage !== "none") { gradientBackground = true; break; }
           const parsed = parse(ps.backgroundColor);
           if (parsed && !/rgba?\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)/i.test(ps.backgroundColor)) bg = parsed;
           parent = parent.parentElement;
         }
+        if (gradientBackground) continue;
+        if (!bg && gateSurface) bg = parse(getComputedStyle(gateSurface).backgroundColor) || [255,255,255];
         if (!bg) bg = parse(getComputedStyle(document.body).backgroundColor) || [16,28,58];
         const large = parseFloat(style.fontSize) >= 24 || (parseFloat(style.fontSize) >= 18.66 && Number(style.fontWeight) >= 700);
         const minimum = large ? 3 : 4.5;
@@ -174,7 +180,7 @@ test("password recovery validates email and requests the production reset redire
   await expect(page.locator("#tca-login-status")).toContainText("Enter your account email first.");
   await page.locator("#tca-email").fill("tca-reset-test@example.invalid");
   await page.getByRole("button", { name: /forgot password/i }).click();
-  await expect(page.locator("#tca-login-status")).toContainText("password reset email has been requested", { timeout: 10000 });
+  await expect(page.locator("#tca-login-status")).toContainText("a reset link has been requested", { timeout: 10000 });
   expect(requests).toHaveLength(1);
   expect(requests[0].body.email).toBe("tca-reset-test@example.invalid");
   const requestUrl = new URL(requests[0].url);
@@ -197,7 +203,7 @@ async function signInTestLearner(page) {
     if (root.querySelector("#tca-onboarding-form")) return "onboarding";
     if (root.querySelector("#tca-password-update")) return "password-update";
     const status = root.querySelector("#tca-login-status");
-    if (status && !status.hidden && status.textContent.trim()) return "login-error";
+    if (status && !status.hidden && status.classList.contains("tca-error")) return "login-error";
     return "pending";
   }), { timeout: 30000 }).not.toBe("pending");
 

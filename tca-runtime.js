@@ -107,3 +107,47 @@
     }
   }, { once: true });
 })(window, document);
+
+
+/* Simplified four-destination navigation shared by every learner page. */
+(function(){
+ function mountNavigation(){
+  if(document.getElementById("tca-primary-navigation")) return;
+  const body=document.body;
+  if(!body){window.setTimeout(mountNavigation,0);return;}
+  const style=document.createElement("style");
+  style.textContent=`
+    .top nav,.top .nav,.top>a:not(.brand){display:none!important}
+    #tca-primary-navigation{position:sticky;top:0;z-index:40;background:#101C3A;border-bottom:1px solid #385078;color:#fff}
+    #tca-primary-navigation .tca-nav-inner{max-width:1120px;margin:auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    #tca-primary-navigation .tca-brand{font-weight:900;letter-spacing:-.04em;color:#fff;text-decoration:none}
+    #tca-primary-navigation .tca-brand span{color:#00CFFF}
+    #tca-primary-navigation .tca-bell{position:relative;border:1px solid #385078;border-radius:12px;background:#17264A;color:#fff;min-width:44px;min-height:44px;font-size:20px;cursor:pointer}
+    #tca-notification-panel{position:absolute;right:max(16px,calc((100vw - 1120px)/2));top:58px;width:min(320px,calc(100vw - 28px));background:#17264A;border:1px solid #385078;border-radius:14px;padding:16px;box-shadow:0 16px 40px #0006;color:#fff}
+    #tca-notification-panel[hidden]{display:none}
+    #tca-bottom-navigation{position:fixed;z-index:60;left:0;right:0;bottom:0;background:#101C3A;border-top:1px solid #385078;padding:7px max(10px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+    #tca-bottom-navigation a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:10px;color:#DCE7F5;text-decoration:none;font-size:12px;font-weight:700}
+    #tca-bottom-navigation a[aria-current=page]{background:#1C315B;color:#00CFFF}
+    #tca-bottom-navigation .tca-nav-icon{font-size:19px;line-height:1.1}
+    body{padding-bottom:82px!important}
+    @media(min-width:760px){#tca-bottom-navigation{left:50%;right:auto;transform:translateX(-50%);width:min(520px,calc(100vw - 32px));border:1px solid #385078;border-bottom:0;border-radius:16px 16px 0 0}}
+    @media(max-width:520px){#tca-primary-navigation .tca-nav-inner{padding:8px 14px}.wrap{padding-left:14px!important;padding-right:14px!important}}
+  `;
+  document.head.appendChild(style);
+  const header=document.createElement("div");
+  header.id="tca-primary-navigation";
+  header.innerHTML='<div class="tca-nav-inner"><a class="tca-brand" href="index.html">TECH<span>RISE</span></a><button class="tca-bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="tca-notification-panel">♧</button></div><section id="tca-notification-panel" hidden><strong>Notifications</strong><p style="margin:8px 0 0;color:#DCE7F5">You are all caught up. New learning updates will appear here.</p></section>';
+  body.insertBefore(header,body.firstChild);
+  const routes=[["index.html","Home","⌂"],["curriculum.html","Learning","▤"],["coding.html","Coding","⌘"],["profile.html","Profile","◉"]];
+  const current=location.pathname.split("/").pop()||"index.html";
+  const active=current==="tutor-v2.html"?"curriculum.html":current==="coding-lab.html"||current==="community-challenge.html"||current==="project-showcase.html"||current==="learner-pilot.html"?"coding.html":current==="certificate.html"?"profile.html":current;
+  const nav=document.createElement("nav");nav.id="tca-bottom-navigation";nav.setAttribute("aria-label","Main navigation");
+  nav.innerHTML=routes.map(([href,label,icon])=>'<a href="'+href+'" '+(active===href?'aria-current="page"':'')+'><span class="tca-nav-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></a>').join("");
+  body.appendChild(nav);
+  const bell=header.querySelector(".tca-bell"),panel=header.querySelector("#tca-notification-panel");
+  bell.addEventListener("click",()=>{const open=panel.hidden;panel.hidden=!open;bell.setAttribute("aria-expanded",String(open));});
+  document.addEventListener("click",e=>{if(!header.contains(e.target)){panel.hidden=true;bell.setAttribute("aria-expanded","false");}});
+ }
+ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mountNavigation,{once:true});
+ else mountNavigation();
+})();

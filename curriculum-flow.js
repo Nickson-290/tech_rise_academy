@@ -38,7 +38,7 @@ async function ensureSupabaseClient(){
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
-let user=null,record=null,expectedDay=nextRequiredIndex(),rows=[],quiz=[],quizAnswers={},quizAttempt=1,examId="",lessonStarted=false,working=false;
+let user=null,record=null,expectedDay=nextRequiredIndex(),rows=[],quiz=[],quizAnswers={},quizAttempt=1,examId="",lessonStarted=false,working=false,pendingQuiz=false;
 let thread=[],selectedWeek=Math.floor(expectedDay/7),classTimerInterval=null;
 const CLASS_LESSON_MINUTES=30;
 const classStartedKey=()=> "techrise-flow-class-started-"+(record?.id||"none");
@@ -231,7 +231,7 @@ async function askTeacher(message,showStudent){
   appendMessage("I’m having trouble connecting to the AI teacher service. Your lesson has not been marked complete, and your progress is safe. Please try again.", "assistant");
   const retry=document.createElement("button");retry.type="button";retry.className="quiz-start";retry.textContent="Try teacher again";retry.addEventListener("click",()=>{retry.remove();askTeacher(message,false)},{once:true});$("classroomMessages")?.append(retry);
   console.warn("[TechRise classroom] AI teacher request failed after retry:",messageText);
- }finally{working=false;if(send)send.disabled=!lessonStarted}
+ }finally{working=false;if(send)send.disabled=!lessonStarted;if(pendingQuiz){pendingQuiz=false;Promise.resolve().then(()=>finishClassAndStartQuiz())}}
 }
 window.startClassroomLesson=async function(){
  if(!record||record.status!=="in_progress"||working)return;
@@ -266,23 +266,37 @@ function renderDay(){
 }
 window.renderDay=renderDay;
 function finishClassAndStartQuiz(){
- if(!record||record.status!=="in_progress"||record.quiz_passed||working)return;
+ if(!record||record.status!=="in_progress"||record.quiz_passed)return;
  if(classTimerInterval){clearInterval(classTimerInterval);classTimerInterval=null;}
- const button=$("readyForQuizButton");if(button){button.disabled=true;button.textContent="Preparing your mandatory quiz…";}
+ const button=$("readyForQuizButton");
+ if(working){pendingQuiz=true;if(button){button.disabled=true;button.textContent="Your teacher is finishing. Quiz will start automatically…";}return;}
+ if(button){button.disabled=true;button.textContent="Preparing your mandatory quiz…";}
  generateQuiz();
 }
 async function generateQuiz(){
  if(!record||record.status!=="in_progress"||record.quiz_passed||!lessonStarted||working)return;
- const savedQuiz=localStorage.getItem(quizKey()),savedExam=localStorage.getItem(examKey());if(savedQuiz&&savedExam){try{quiz=JSON.parse(savedQuiz);examId=savedExam;quizAnswers=JSON.parse(localStorage.getItem(answersKey())||"{}");renderQuiz();return}catch{localStorage.removeItem(quizKey());localStorage.removeItem(examKey())}}
- const button=$("readyForQuizButton");button.disabled=true;button.textContent="Preparing 10 difficult questions…";
- const previous=rows.filter(r=>Number(r.day_index)===expectedDay).length;quizAttempt=previous+1;
- const bankKey="techrise-flow-quiz-bank-day-"+expectedDay;
- let avoidQuestions=[];try{avoidQuestions=JSON.parse(localStorage.getItem(bankKey)||"[]")}catch{}
+ const button=$("readyForQuizButton");
  try{
+  const savedQuiz=localStorage.getItem(quizKey()),savedExam=localStorage.getItem(examKey());
+  if(savedQuiz&&savedExam){try{const cached=JSON.parse(savedQuiz);if(Array.isArray(cached)&&cached.length===10){quiz=cached;examId=savedExam;quizAnswers=JSON.parse(localStorage.getItem(answersKey())||"{}");renderQuiz();return;}}catch{}localStorage.removeItem(quizKey());localStorage.removeItem(examKey());}
+  if(!db?.functions?.invoke)throw new Error("Your secure classroom connection is still starting. Please try again.");
+  if(button){button.disabled=true;button.textContent="Preparing 10 difficult questions…";}
+  setStatus("classroomChatStatus","Building your 10-question mastery quiz…");
+  const previous=rows.filter(r=>Number(r.day_index)===expectedDay).length;quizAttempt=previous+1;
+  const bankKey="techrise-flow-quiz-bank-day-"+expectedDay;
+  let avoidQuestions=[];try{avoidQuestions=JSON.parse(localStorage.getItem(bankKey)||"[]")}catch{}
   const {data,error}=await db.functions.invoke("techrise-assessment",{body:{action:"create-quiz",recordId:record.id,context:context(),attemptNumber:quizAttempt,avoidQuestions:avoidQuestions.slice(-30)}});
-  if(error||data?.error)throw new Error(data?.error||error?.message||"Could not generate your quiz.");
-  quiz=data.questions;examId=data.examId;quizAnswers={};try{localStorage.setItem(bankKey,JSON.stringify(avoidQuestions.concat(quiz.map(q=>q.question)).slice(-30)));localStorage.setItem(quizKey(),JSON.stringify(quiz));localStorage.setItem(examKey(),examId);localStorage.setItem(answersKey(),"{}")}catch{}renderQuiz();
- }catch(e){setStatus("classroomChatStatus",e.message);button.disabled=false;button.textContent="Try generating the challenge again"}
+  if(error||data?.error)throw new Error(data?.error||error?.message||"The quiz service could not generate your questions.");
+  if(!Array.isArray(data?.questions)||data.questions.length!==10||!data.questions.every(q=>typeof q.question==="string"&&Array.isArray(q.options)&&q.options.length>=2))throw new Error("The quiz service returned an incomplete question set. Please try again.");
+  if(typeof data.examId!=="string"||!data.examId)throw new Error("The secure quiz session was not created. Please try again.");
+  quiz=data.questions;examId=data.examId;quizAnswers={};
+  try{localStorage.setItem(bankKey,JSON.stringify(avoidQuestions.concat(quiz.map(q=>q.question)).slice(-30)));localStorage.setItem(quizKey(),JSON.stringify(quiz));localStorage.setItem(examKey(),examId);localStorage.setItem(answersKey(),"{}")}catch{}
+  renderQuiz();setStatus("classroomChatStatus","Your mandatory quiz is ready. Answer all ten questions.");
+ }catch(e){
+  console.error("[TechRise quiz] Generation failed:",e);
+  setStatus("classroomChatStatus",e?.message||"Quiz generation failed. Please try again.");
+  if(button){button.disabled=false;button.textContent="Try generating the challenge again";}
+ }
 }
 function renderQuiz(){
  const area=$("flowQuizArea");area.hidden=false;$("readyForQuizPanel").hidden=true;

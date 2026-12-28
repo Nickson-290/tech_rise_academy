@@ -72,9 +72,9 @@ async function syncAuth(){
   if(profile?.public_nickname){$("classNickname").value=profile.public_nickname;localStorage.setItem("techrise_class_nickname",profile.public_nickname);}
  }
  updateTabLocks();
- if(user){$("classAccountHeading").textContent="Your TechRise account is connected";$("classSignedIn").textContent="Your learner identity, classroom results and progress are linked to the account you used before entering the homepage.";await loadProgress();if(location.hash==="#classFeedbackWall")switchStage(3);}
+ if(user){$("classAccountHeading").hidden=false;$("classSignedIn").hidden=false;$("classAccountHeading").textContent="Your TechRise account is connected";$("classSignedIn").textContent="Your learner identity, classroom results and progress are linked to the account you used before entering the homepage.";$("classAuthStatus").textContent="You are signed in. Your curriculum is ready.";await loadProgress();if(location.hash==="#classFeedbackWall")switchStage(3);}
  else{$("classAccountHeading").textContent="Your account needs attention";setStatus("classAuthStatus","Return to the homepage and complete the single TechRise sign-in to access your student account.");}
- if(!authListenerAttached){authListenerAttached=true;db.auth.onAuthStateChange((_event,session)=>{const nextUser=session?.user||null;const userChanged=nextUser?.id!==user?.id;user=nextUser;updateTabLocks();if(user){$("classAccountHeading").textContent="Your TechRise account is connected";if(userChanged)loadProgress();}else if(userChanged||record){record=null;rows=[];completedDays.clear();expectedDay=0;refresh();renderWeek(Math.floor(expectedDay/7));switchStage(1);setStatus("classAuthStatus","Your TechRise sign-in has ended. Return to the homepage to sign in again.");}});
+ if(!authListenerAttached){authListenerAttached=true;db.auth.onAuthStateChange((_event,session)=>{const nextUser=session?.user||null;const userChanged=nextUser?.id!==user?.id;user=nextUser;updateTabLocks();if(user){$("classAccountHeading").hidden=false;$("classSignedIn").hidden=false;$("classAccountHeading").textContent="Your TechRise account is connected";if(userChanged){$("classAuthStatus").textContent="You are signed in. Your curriculum is ready.";loadProgress();}}else if(userChanged||record){record=null;rows=[];completedDays.clear();expectedDay=0;refresh();renderWeek(Math.floor(expectedDay/7));switchStage(1);setStatus("classAuthStatus","Your TechRise sign-in has ended. Return to the homepage to sign in again.");}});
 }
 }
 function nextDayFromRows(){
@@ -397,6 +397,6 @@ $("classNickname").value=localStorage.getItem("techrise_class_nickname")||"";
 // Always render the curriculum landing stage immediately. Authentication and progress
 // restoration happen asynchronously and must never leave the page stuck on a hidden view.
 switchStage(1);
-if(db)syncAuth();else setStatus("classAuthStatus","Could not connect to the learner account service.");
+syncAuth();
 refresh();renderWeek();
 })();

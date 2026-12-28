@@ -400,3 +400,91 @@ html:has(body .classroom-chat)::-webkit-scrollbar,body:has(.classroom-chat)::-we
     margin:0 10px 10px!important;border:1px solid #555560!important;border-radius:14px!important;
   }
 }
+
+
+/* Restore normal, visible scrollbars. The quiz gets its own full-screen scroll. */
+html,body{scrollbar-width:auto!important;-ms-overflow-style:auto!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:block!important;width:auto!important;height:auto!important}
+body:has(#curriculum-teacher-view:not([hidden])){height:auto!important;overflow:auto!important}
+#curriculum-teacher-view:not([hidden]){
+  height:auto!important;max-height:none!important;overflow:visible!important;
+  scrollbar-width:auto!important;scrollbar-color:auto!important;
+}
+#curriculum-teacher-view:not([hidden])::-webkit-scrollbar{display:initial!important;width:auto!important}
+#curriculum-teacher-view .classroom-chat,
+#curriculum-teacher-view .classroom-messages{
+  overflow:visible!important;max-height:none!important;
+  scrollbar-width:auto!important;-ms-overflow-style:auto!important;
+}
+#curriculum-teacher-view .classroom-chat::-webkit-scrollbar,
+#curriculum-teacher-view .classroom-messages::-webkit-scrollbar{
+  display:initial!important;width:auto!important;height:auto!important;
+}
+html:has(body .classroom-chat),body:has(.classroom-chat){overflow:auto!important;scrollbar-width:auto!important;-ms-overflow-style:auto!important}
+html:has(body .classroom-chat)::-webkit-scrollbar,body:has(.classroom-chat)::-webkit-scrollbar{display:initial!important;width:auto!important;height:auto!important}
+
+/* One clean outline around the teacher area, not multiple nested side rails. */
+#curriculum-teacher-view .classroom-chat{border:1px solid #44444f!important;box-shadow:none!important}
+#curriculum-teacher-view .classroom-messages{border:0!important;box-shadow:none!important}
+#curriculum-teacher-view .classroom-chat-form{border:0!important;box-shadow:none!important}
+
+/* Full-screen mandatory quiz: teacher and lesson content leave the screen. */
+body.tca-quiz-fullscreen{overflow:hidden!important;background:#101014!important}
+body.tca-quiz-fullscreen #curriculum-teacher-view{
+  position:fixed!important;inset:0!important;z-index:10000!important;
+  width:100vw!important;height:100dvh!important;max-height:100dvh!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+  background:#101014!important;border:0!important;border-radius:0!important;
+}
+body.tca-quiz-fullscreen #curriculum-teacher-view #dayContent{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:none!important;margin:0!important;padding:0!important;
+}
+body.tca-quiz-fullscreen #curriculum-teacher-view #dayContent>*:not(#flowQuizArea){display:none!important}
+body.tca-quiz-fullscreen #curriculum-teacher-view #flowQuizArea{
+  display:block!important;position:fixed!important;inset:0!important;z-index:10001!important;
+  width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+  margin:0!important;padding:clamp(18px,3vw,42px)!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  background:#101014!important;color:#f7f7fa!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  scrollbar-width:auto!important;-ms-overflow-style:auto!important;
+}
+body.tca-quiz-fullscreen #flowQuizArea::-webkit-scrollbar{display:block!important;width:10px!important}
+body.tca-quiz-fullscreen #flowQuizArea::-webkit-scrollbar-thumb{background:#8e1b2a!important;border-radius:8px}
+body.tca-quiz-fullscreen #flowQuizArea>h3,
+body.tca-quiz-fullscreen #flowQuizArea>.teacher-label,
+body.tca-quiz-fullscreen #flowQuizArea>p,
+body.tca-quiz-fullscreen #flowQuizArea>.assessment-question,
+body.tca-quiz-fullscreen #flowQuizArea>.quiz-review,
+body.tca-quiz-fullscreen #flowQuizArea>.quiz-loading,
+body.tca-quiz-fullscreen #flowQuizArea>.quiz-error{
+  width:min(100%,1000px)!important;margin-left:auto!important;margin-right:auto!important;
+}
+body.tca-quiz-fullscreen #flowQuizArea>h3{font-size:clamp(1.5rem,3vw,2.2rem)!important}
+body.tca-quiz-fullscreen #flowQuizArea>p{font-size:1.05rem!important;line-height:1.65!important;color:#dedee5!important}
+body.tca-quiz-fullscreen #flowQuizArea .assessment-question{
+  display:block!important;margin:18px auto!important;padding:20px!important;
+  border:1px solid #454550!important;border-radius:14px!important;
+  background:#1b1b22!important;min-width:0!important;
+}
+body.tca-quiz-fullscreen #flowQuizArea .assessment-question legend,
+body.tca-quiz-fullscreen #flowQuizArea .assessment-question b{
+  color:#fff!important;font-size:clamp(1rem,1.8vw,1.2rem)!important;line-height:1.6!important;
+}
+body.tca-quiz-fullscreen #flowQuizArea .quiz-options{display:grid!important;gap:12px!important;margin-top:14px!important}
+body.tca-quiz-fullscreen #flowQuizArea .flow-option{
+  display:flex!important;align-items:flex-start!important;gap:12px!important;
+  padding:14px 16px!important;border:1px solid #50505c!important;border-radius:10px!important;
+  background:#25252e!important;color:#f4f4f7!important;font-size:1rem!important;line-height:1.55!important;
+}
+body.tca-quiz-fullscreen #flowQuizArea .flow-option input{flex:0 0 auto!important;margin-top:4px!important;accent-color:#d5283b!important}
+body.tca-quiz-fullscreen #flowQuizArea #submitFlowQuiz{display:block!important;width:min(100%,1000px)!important;margin:24px auto!important;padding:16px!important}
+body.tca-quiz-fullscreen #flowQuizArea .notice{color:#dedee5!important}
+body.tca-quiz-fullscreen #flowQuizArea .quiz-loading,
+body.tca-quiz-fullscreen #flowQuizArea .quiz-error{padding:clamp(22px,5vw,60px)!important;margin:10vh auto!important;border:1px solid #44444f!important;border-radius:16px!important;background:#1b1b22!important}
+@media(max-width:700px){
+ body.tca-quiz-fullscreen #curriculum-teacher-view #flowQuizArea{padding:14px!important}
+ body.tca-quiz-fullscreen #flowQuizArea .assessment-question{padding:14px!important;margin:12px auto!important}
+ body.tca-quiz-fullscreen #flowQuizArea .flow-option{padding:12px!important;font-size:.98rem!important}
+}

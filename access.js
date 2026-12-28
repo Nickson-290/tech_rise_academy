@@ -6,7 +6,7 @@
   const TABLE = "student_onboarding_profiles";
   const INTERESTS = ["Web development", "Artificial intelligence", "Game development", "Data and analytics", "Cybersecurity", "UI/UX and digital design", "Robotics and hardware"];
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  let db, activeUser, root, chip, busy = false, forcePasswordChange = false, recoveryFlowActive = false;
+  let db, activeUser, root, chip, busy = false, forcePasswordChange = false, recoveryFlowActive = false, pendingEmail = "";
   const PRODUCTION_REDIRECT = "https://nickson-290.github.io/tech_rise_academy/";
 
   const styles = `
@@ -48,26 +48,20 @@
   }
   function renderLogin(message, isError) {
     const node = ensureRoot();
-    node.innerHTML = `<section class="tca-shell" aria-labelledby="tca-title">
-      <div class="tca-brand">TECH<span>RISE</span> ACADEMY</div>
-      <div class="tca-kicker">Your 12-week journey starts here</div>
-      <h1 id="tca-title">Sign in to enter TechRise.</h1>
-      <p>Use your registered email address and password to sign in.</p>
-      <form id="tca-login-form">
-        <label for="tca-email">Email address</label>
-        <input id="tca-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254">
-        <label for="tca-password">Password</label>
-        <input id="tca-password" name="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" minlength="8" required>
-        <button class="tca-btn" id="tca-login-submit" type="submit">Sign in</button>
-      </form>
-      <button id="tca-forgot-password" type="button" style="display:block;margin:12px auto 0;border:0;background:transparent;color:#202447;text-decoration:underline;cursor:pointer">Forgot password?</button>
-      <div class="tca-status ${isError?"tca-error":""}" id="tca-login-status" ${message?"":"hidden"}>${escapeHtml(message||"")}</div>
-      <div class="tca-privacy">Use a strong, unique password to protect your learner account.</div>
-    </section>`;
-    node.querySelector("#tca-login-form").addEventListener("submit", signInWithPassword);
-    node.querySelector("#tca-forgot-password").addEventListener("click", sendPasswordReset);
-    const email=node.querySelector("#tca-email"); if(email) email.focus();
+    node.innerHTML = '<section class="tca-shell" aria-labelledby="tca-title"><div class="tca-brand">TECH<span>RISE</span> ACADEMY</div><div class="tca-kicker">Your 12-week journey starts here</div><h1 id="tca-title">Welcome to TechRise.</h1><p>Enter your email and we will send you a six-digit sign-in code. No password to create or remember.</p><form id="tca-login-form"><label for="tca-email">Email address</label><input id="tca-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required maxlength="254"><button class="tca-btn" id="tca-login-submit" type="submit">Send me a code</button></form><form id="tca-otp-form" hidden><label for="tca-otp-code">Six-digit email code</label><input id="tca-otp-code" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required><button class="tca-btn" id="tca-verify-submit" type="submit">Verify code and continue</button><button id="tca-change-email" type="button" style="display:block;margin:12px auto 0;border:0;background:transparent;color:#b91c1c;text-decoration:underline;cursor:pointer">Use a different email</button><button id="tca-resend-code" type="button" style="display:block;margin:10px auto 0;border:0;background:transparent;color:#b91c1c;text-decoration:underline;cursor:pointer">Resend code</button></form><div class="tca-status" id="tca-login-status" hidden></div><div class="tca-privacy">Your email secures your learner account. Your profile and learning progress are private.</div></section>';
+    const status=node.querySelector("#tca-login-status");
+    if(message){status.hidden=false;status.className="tca-status"+(isError?" tca-error":"");status.textContent=message;}
+    node.querySelector("#tca-login-form").addEventListener("submit",sendEmailOtp);
+    node.querySelector("#tca-otp-form").addEventListener("submit",verifyEmailOtp);
+    node.querySelector("#tca-change-email").addEventListener("click",function(){pendingEmail="";node.querySelector("#tca-otp-form").hidden=true;node.querySelector("#tca-login-form").hidden=false;node.querySelector("#tca-otp-code").value="";status.hidden=true;node.querySelector("#tca-email").focus();});
+    node.querySelector("#tca-resend-code").addEventListener("click",resendEmailOtp);
+    node.querySelector("#tca-email").focus();
   }
+  function showOtpStatus(message,isError){const status=root&&root.querySelector("#tca-login-status");if(!status)return;status.hidden=false;status.className="tca-status"+(isError?" tca-error":"");status.textContent=message;}
+  function otpErrorMessage(error){const m=String(error&&error.message||"").toLowerCase(),code=String(error&&error.code||"").toLowerCase();if(Number(error&&error.status)===429||code.includes("rate_limit")||/too many requests|rate limit/.test(m))return "Too many code requests. Please wait about a minute before trying again.";if(/expired|otp_expired/.test(m))return "That code has expired. Request a new code and try again.";if(/invalid.*(otp|token)|otp.*invalid|token.*invalid/.test(m))return "That code is not correct. Check the six digits in your email and try again.";if(/failed to fetch|network|load failed/.test(m))return "We could not reach the email sign-in service. Check your internet connection and try again.";return "We could not complete email sign-in. The email service may need configuration. Please try again later.";}
+  async function sendEmailOtp(event){if(event)event.preventDefault();if(busy)return;if(!db||!db.auth||typeof db.auth.signInWithOtp!=="function"){showOtpStatus("The secure email sign-in service is still loading. Wait a few seconds and try again.",true);return;}const email=String(root.querySelector("#tca-email").value||"").trim().toLowerCase();if(!email)return;const button=root.querySelector("#tca-login-submit");busy=true;button.disabled=true;button.textContent="Sending code…";showOtpStatus("Requesting a secure sign-in code…",false);try{const result=await db.auth.signInWithOtp({email:email,options:{shouldCreateUser:true}});if(result.error)throw result.error;pendingEmail=email;root.querySelector("#tca-login-form").hidden=true;root.querySelector("#tca-otp-form").hidden=false;root.querySelector("#tca-otp-code").focus();showOtpStatus("A six-digit code has been requested. Check your inbox and spam folder.",false);}catch(error){showOtpStatus(otpErrorMessage(error),true);}finally{busy=false;if(button){button.disabled=false;button.textContent="Send me a code";}}}
+  async function resendEmailOtp(){if(busy||!pendingEmail)return;const button=root.querySelector("#tca-resend-code");busy=true;button.disabled=true;button.textContent="Sending…";try{const result=await db.auth.signInWithOtp({email:pendingEmail,options:{shouldCreateUser:true}});if(result.error)throw result.error;showOtpStatus("A new code has been requested. Check your inbox. Only the latest code will work.",false);}catch(error){showOtpStatus(otpErrorMessage(error),true);}finally{busy=false;button.disabled=false;button.textContent="Resend code";}}
+  async function verifyEmailOtp(event){event.preventDefault();if(busy)return;const token=String(root.querySelector("#tca-otp-code").value||"").trim();if(!/^\d{6}$/.test(token)){showOtpStatus("Enter the six-digit code from your email.",true);return;}const button=root.querySelector("#tca-verify-submit");busy=true;button.disabled=true;button.textContent="Verifying…";showOtpStatus("Verifying your email code securely…",false);try{const result=await db.auth.verifyOtp({email:pendingEmail,token:token,type:"email"});if(result.error)throw result.error;if(!result.data||!result.data.session||!result.data.session.user)throw new Error("No learner session was returned.");showOtpStatus("Email verified. Preparing your learner account…",false);await handleSession(result.data.session);}catch(error){showOtpStatus(otpErrorMessage(error),true);}finally{busy=false;if(button){button.disabled=false;button.textContent="Verify code and continue";}}}
   function setLoginBusy(button,status,label) {
     busy=true;button.disabled=true;button.textContent=label;status.hidden=false;status.className="tca-status";status.textContent="Please wait while we securely process your request.";
   }

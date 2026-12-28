@@ -58,9 +58,9 @@ function startClassTimer(){
  tick();if(Date.now()<deadline)classTimerInterval=setInterval(tick,1000);
 }
 const threadKey=()=> "techrise-flow-thread-"+(record?.id||"none");
-const quizKey=()=> "techrise-flow-assessment-"+(record?.id||"none");
-const answersKey=()=> "techrise-flow-answers-"+(record?.id||"none");
-const examKey=()=> "techrise-flow-exam-"+(record?.id||"none");
+const quizKey=()=> "techrise-flow-assessment-v2-"+(record?.id||"none");
+const answersKey=()=> "techrise-flow-answers-v2-"+(record?.id||"none");
+const examKey=()=> "techrise-flow-exam-v2-"+(record?.id||"none");
 const setStatus=(id,msg)=>{const n=$(id);if(n)n.textContent=msg};
 function switchStage(n){
  const list=$("curriculum-list-view"),teacher=$("curriculum-teacher-view"),weeksView=$("weeks"),panel=$("dailyPanel");
@@ -291,7 +291,7 @@ async function generateQuiz(){
   if(typeof data.examId!=="string"||!data.examId)throw new Error("The secure quiz session was not created. Please try again.");
   quiz=data.questions;examId=data.examId;quizAnswers={};
   try{localStorage.setItem(bankKey,JSON.stringify(avoidQuestions.concat(quiz.map(q=>q.question)).slice(-30)));localStorage.setItem(quizKey(),JSON.stringify(quiz));localStorage.setItem(examKey(),examId);localStorage.setItem(answersKey(),"{}")}catch{}
-  renderQuiz();setStatus("classroomChatStatus","Your mandatory quiz is ready. Answer all ten questions.");
+  renderQuiz();setStatus("classroomChatStatus",data.fallback?"Your quiz is ready from the secure TechRise lesson question bank. Answer all ten questions.":"Your mandatory quiz is ready. Answer all ten questions.");
  }catch(e){
   console.error("[TechRise quiz] Generation failed:",e);
   setStatus("classroomChatStatus",e?.message||"Quiz generation failed. Please try again.");

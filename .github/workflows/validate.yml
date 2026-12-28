@@ -80,6 +80,8 @@ jobs:
           node --check tca-config.js
           node --check tests/e2e/techrise.spec.js
           node --check playwright.config.js
+      - name: Test AI Tutor Worker reliability
+        run: node --test tests/ai-tutor-worker.test.mjs
       - name: Verify independent learning spaces
         run: |
           python3 - <<'PY'

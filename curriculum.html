@@ -184,6 +184,8 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
 .classroom-workspace{margin:22px 0;padding:clamp(14px,3vw,24px)}
 .week{min-height:150px}.day-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.day-card{display:flex;flex-direction:column;gap:5px;min-width:0}.day-card button{margin-top:8px;align-self:flex-start}
 @media(max-width:560px){.day-grid{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+
+#curriculum-list-view[hidden],#curriculum-teacher-view[hidden],#weeks[hidden],#dailyPanel[hidden]{display:none!important}
 </style>
 
 <style id="tca-access-guard">html:not([data-tca-access="ready"]) body{visibility:hidden}</style>
@@ -613,5 +615,5 @@ dailyAssessmentQuestions = function(week, day){
 };
 
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="curriculum-flow.js?v=20261228-authrestore2"></script>
+<script src="curriculum-flow.js?v=20261228-authrestore3"></script>
 </body></html>

@@ -17,7 +17,7 @@ const baseEnv = (guardFetch = async () => Response.json({ ok: true })) => ({
   GEMINI_MODEL: "retired-model-id",
   SUPABASE_URL: "https://example.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "test-publishable-key",
-  GLOBAL_GUARD: { get: () => ({ fetch: guardFetch }) }
+  GLOBAL_GUARD: { idFromName: () => "test-guard-id", get: () => ({ fetch: guardFetch }) }
 });
 
 test("health endpoint reports configured model and key presence without exposing secrets", async () => {

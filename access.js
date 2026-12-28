@@ -443,7 +443,7 @@
       return;
     }
     window.techriseFetchAI = async function(path, body) {
-      if (!/^\\/api\\/(tutor|assessment|assess-project)$/.test(path)) throw new Error("Invalid TechRise AI route.");
+      if (!/^\/api\/(tutor|assessment|assess-project)$/.test(path)) throw new Error("Invalid TechRise AI route.");
       const {data,error}=await db.auth.getSession();
       if(error || !data.session?.access_token) throw new Error("Your sign-in session has expired. Please sign in again.");
       return fetch("https://techrise-ai-tutor.altigoalt.workers.dev"+path,{

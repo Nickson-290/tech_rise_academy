@@ -6,7 +6,7 @@ The website now uses email-only sign-in with a six-digit one-time code. There is
 
 In Supabase Dashboard, open **Authentication → Email Templates**.
 
-Update both templates below so the learner receives a numeric code rather than a magic link:
+In **Authentication → Sign In / Providers → Email**, make sure email sign-ups are enabled and **Confirm email** is on. Update both templates below so the learner receives a numeric code rather than a magic link:
 
 - **Magic Link or OTP**: include `{{ .Token }}` in the email body.
 - **Confirm signup**: include `{{ .Token }}` in the email body.

@@ -24,9 +24,17 @@ const answersKey=()=> "techrise-flow-answers-"+(record?.id||"none");
 const examKey=()=> "techrise-flow-exam-"+(record?.id||"none");
 const setStatus=(id,msg)=>{const n=$(id);if(n)n.textContent=msg};
 function switchStage(n){
- const curriculumView=n===1;
- $("curriculum-list-view")?.toggleAttribute("hidden",!curriculumView);
- $("curriculum-teacher-view")?.toggleAttribute("hidden",curriculumView);
+ const list=$("curriculum-list-view"),teacher=$("curriculum-teacher-view"),weeksView=$("weeks"),panel=$("dailyPanel");
+ const progress=list?.querySelector(".progress"),progressText=$("progressText"),status=$("stageOneStatus");
+ const showWeeks=n===1,showDays=n===2,showClassroom=n===3||n===4;
+ list?.toggleAttribute("hidden",showClassroom);
+ teacher?.toggleAttribute("hidden",!showClassroom);
+ weeksView?.toggleAttribute("hidden",!showWeeks);
+ panel?.toggleAttribute("hidden",!showDays);
+ progress?.toggleAttribute("hidden",!showWeeks);
+ progressText?.toggleAttribute("hidden",!showWeeks);
+ status?.toggleAttribute("hidden",showClassroom);
+ if(showDays)panel?.classList.add("show");else panel?.classList.remove("show");
  window.scrollTo({top:$("curriculum").getBoundingClientRect().top+window.scrollY-12,behavior:"smooth"});
 }
 window.switchClassroomStage=switchStage;
@@ -62,8 +70,8 @@ async function loadProgress(){
  if(record){
    if(record.status==="quiz_failed"||record.status==="activity_failed"){showLockedToday(record.status);}
    else if(record.status==="completed"){showCompletedToday();}
-   else if(localStorage.getItem("techrise-flow-started-"+record.id)==="yes"){lessonStarted=true;thread=loadThread();switchStage(2);renderDay();if(!thread.length)await askTeacher("Continue today’s lesson for this learner. Begin with the first teaching explanation and use a fresh worked example. Do not repeat the welcome.",false);}
-   else{lessonStarted=false;thread=loadThread();switchStage(2);renderDay();}
+   else if(localStorage.getItem("techrise-flow-started-"+record.id)==="yes"){lessonStarted=true;thread=loadThread();switchStage(3);renderDay();if(!thread.length)await askTeacher("Continue today’s lesson for this learner. Begin with the first teaching explanation and use a fresh worked example. Do not repeat the welcome.",false);}
+   else{lessonStarted=false;thread=loadThread();switchStage(3);renderDay();}
  } else {switchStage(1);}
 }
 async function ensureDailyRecord(){
@@ -107,6 +115,7 @@ window.openWeek=function(i){
  const currentWeek=Math.floor(expectedDay/7);
  if(i<0||i>currentWeek||i>=curriculum.length){setStatus('stageOneStatus','That week is locked. Complete the earlier lessons first.');return}
  selectedWeek=i;activeWeek=i;activeDay=Math.max(0,Math.min(6,expectedDay-i*7));renderWeek(i);
+ switchStage(2);
  $('dailyPanel')?.scrollIntoView({behavior:'smooth',block:'start'});
 };
 window.openDay=async function(d){
@@ -115,8 +124,8 @@ window.openDay=async function(d){
  activeWeek=selectedWeek;activeDay=d;record=await ensureDailyRecord();if(!record)return;updateTabLocks();
  if(record.status==='quiz_failed'||record.status==='activity_failed'){showLockedToday(record.status);return}
  if(record.status==='completed'){showCompletedToday();return}
- if(record.quiz_passed){lessonStarted=true;thread=loadThread();switchStage(2);renderDay();return}
- lessonStarted=localStorage.getItem('techrise-flow-started-'+record.id)==='yes';thread=loadThread();switchStage(2);renderDay();
+ if(record.quiz_passed){lessonStarted=true;thread=loadThread();switchStage(3);renderDay();return}
+ lessonStarted=localStorage.getItem('techrise-flow-started-'+record.id)==='yes';thread=loadThread();switchStage(3);renderDay();
  if(!lessonStarted&&!thread.length)await askTeacher('Welcome the learner to '+dayTitles[activeWeek][activeDay]+'. Ask them to press Start class; do not teach yet.',false);
 };
 window.resumeLearning=()=>openWeek(Math.floor(expectedDay/7));

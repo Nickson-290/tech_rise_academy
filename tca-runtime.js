@@ -155,7 +155,9 @@
   const mobileMenu=header.querySelector("#tca-mobile-menu"),menuButton=header.querySelector("#tca-mobile-menu-button");
   mobileMenu.innerHTML=routes.map(([href,label])=>'<a href="'+href+'" '+(active===href?'aria-current="page"':'')+'>'+label+'</a>').join("");
   const menuDetails=header.querySelector("#tca-mobile-menu-details");
-  menuDetails.addEventListener("toggle",()=>{const open=menuDetails.open;mobileMenu.hidden=!open;mobileMenu.style.display=open?"grid":"none";menuButton.setAttribute("aria-expanded",String(open));menuButton.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");menuButton.textContent=open?"×":"☰";});
+  function setMobileMenuOpen(open){menuDetails.open=Boolean(open);mobileMenu.hidden=!open;mobileMenu.style.display=open?"grid":"none";menuButton.setAttribute("aria-expanded",String(Boolean(open)));menuButton.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");menuButton.textContent=open?"×":"☰";}
+  menuButton.addEventListener("click",event=>{event.preventDefault();setMobileMenuOpen(!menuDetails.open);});
+  menuDetails.addEventListener("toggle",()=>setMobileMenuOpen(menuDetails.open));
   body.appendChild(nav);
   const bell=header.querySelector(".tca-bell"),panel=header.querySelector("#tca-notification-panel");
   bell.addEventListener("click",()=>{const open=panel.hidden;panel.hidden=!open;bell.setAttribute("aria-expanded",String(open));});

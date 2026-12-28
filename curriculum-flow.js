@@ -212,12 +212,12 @@ async function askTeacher(message,showStudent){
     if(attempt>0){pending.textContent="Connection interrupted. Reconnecting to your teacher… (attempt "+(attempt+1)+" of 3)";setStatus("classroomChatStatus","Reconnecting securely to your AI teacher…");await new Promise(resolve=>setTimeout(resolve,900*attempt));}
     const response=await window.techriseFetchAI("/api/tutor",{message:scopedTeacherMessage(message),context:context(),history:thread.slice(-12)});
     let payload={};try{payload=await response.json()}catch(_){throw new Error("The AI teacher returned an unreadable response.")}
-    if(!response.ok){const error=new Error(payload.error||"The AI teacher is temporarily unavailable.");error.status=response.status;throw error;}
+    if(!response.ok){const error=new Error(payload.error||"The AI teacher is temporarily unavailable.");error.status=response.status;error.retryable=payload.retryable;throw error;}
     if(typeof payload.reply!=="string"||!payload.reply.trim())throw new Error("The AI teacher returned an empty response. Please try again.");
     data=payload;lastError=null;break;
    }catch(error){
     lastError=error;
-    const retryable=!error.status||error.status===408||error.status===429||error.status>=500;
+    const retryable=error?.retryable===true||error?.code==="TCA_AI_TIMEOUT"||error instanceof TypeError||error.status===408||(error.status>=500&&error.retryable!==false);
     if(!retryable||attempt===2)throw error;
    }
   }
@@ -227,8 +227,12 @@ async function askTeacher(message,showStudent){
  }catch(e){
   pending.remove();
   const messageText=e?.message||"The AI teacher is temporarily unavailable.";
-  setStatus("classroomChatStatus","Your teacher could not connect after three attempts. Your lesson progress is safe. Press Try again to reconnect.");
-  appendMessage("I’m having trouble connecting to the AI teacher service. Your lesson has not been marked complete, and your progress is safe. Please try again.", "assistant");
+  const safeReason=String(messageText).slice(0,180);
+  const needsSignIn=e?.code==="TCA_AUTH_REQUIRED"||e?.status===401;
+  setStatus("classroomChatStatus",safeReason+" Your lesson progress is safe. "+(needsSignIn?"Please sign in again.":"You can continue with the saved lesson notes and retry the live teacher."));
+  const currentLesson=context();
+  const savedLessonFallback=needsSignIn?"":"\n\nSaved lesson notes:\n"+String(currentLesson.lessonExplanation||"").slice(0,1400)+"\n\nToday's practical activity:\n"+String(currentLesson.practicalActivity||"").slice(0,700);
+  appendMessage("I’m having trouble connecting to the live AI teacher: "+safeReason+" Your lesson has not been marked complete, and your progress is safe."+savedLessonFallback, "assistant");
   const retry=document.createElement("button");retry.type="button";retry.className="quiz-start";retry.textContent="Try teacher again";retry.addEventListener("click",()=>{retry.remove();askTeacher(message,false)},{once:true});$("classroomMessages")?.append(retry);
   console.warn("[TechRise classroom] AI teacher request failed after retry:",messageText);
  }finally{working=false;if(send)send.disabled=!lessonStarted}

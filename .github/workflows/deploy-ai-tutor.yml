@@ -62,3 +62,59 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: worker
           command: deploy
+      - name: Smoke-test deployed AI Tutor health endpoint
+        shell: bash
+        run: |
+          for attempt in {1..10}; do
+            if curl --fail --silent --show-error https://techrise-ai-tutor.altigoalt.workers.dev/api/health -o /tmp/techrise-ai-health.json; then
+              break
+            fi
+            if [[ "$attempt" == "10" ]]; then
+              echo "::error::AI Tutor health endpoint did not become available after deployment."
+              exit 1
+            fi
+            sleep 3
+          done
+          node -e '
+            const fs = require("fs");
+            const health = JSON.parse(fs.readFileSync("/tmp/techrise-ai-health.json", "utf8"));
+            if (health.online !== true || health.apiKeyConfigured !== true) {
+              console.error("AI Tutor health check failed: service or encrypted provider key is unavailable.");
+              process.exit(1);
+            }
+            console.log("AI Tutor health check passed. Provider key is configured; its value was not accessed.");
+          '
+      - name: Run a real authenticated AI Tutor smoke test
+        env:
+          TCA_E2E_EMAIL: ${{ secrets.TCA_E2E_EMAIL }}
+          TCA_E2E_PASSWORD: ${{ secrets.TCA_E2E_PASSWORD }}
+          SUPABASE_URL: https://pcwyvxomogqhjlqssaop.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_5PTpCIu5Ys6Ra_mT5SL1lQ__E0YC_7G
+          AI_TUTOR_URL: https://techrise-ai-tutor.altigoalt.workers.dev/api/tutor
+        shell: bash
+        run: |
+          if [[ -z "$TCA_E2E_EMAIL" || -z "$TCA_E2E_PASSWORD" ]]; then
+            echo "::error::A dedicated TCA_E2E_EMAIL and TCA_E2E_PASSWORD are required for the live AI Tutor smoke test."
+            exit 1
+          fi
+          curl --fail --silent --show-error "$SUPABASE_URL/auth/v1/token?grant_type=password" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            -H "Content-Type: application/json" \
+            --data "$(node -e 'process.stdout.write(JSON.stringify({email:process.env.TCA_E2E_EMAIL,password:process.env.TCA_E2E_PASSWORD}))')" \
+            -o /tmp/techrise-ai-session.json
+          ACCESS_TOKEN="$(node -e 'const s=require("/tmp/techrise-ai-session.json"); if(!s.access_token) process.exit(1); process.stdout.write(s.access_token)')"
+          curl --fail --silent --show-error "$AI_TUTOR_URL" \
+            -H "Origin: https://nickson-290.github.io" \
+            -H "Authorization: Bearer $ACCESS_TOKEN" \
+            -H "Content-Type: text/plain;charset=UTF-8" \
+            --data '{"message":"Reply with a short welcome to TechRise Academy.","context":{"week":1,"day":1,"lessonTitle":"AI teacher connection check","lessonGoal":"Confirm the teacher can respond.","lessonExplanation":"This is an automated service health check.","practicalActivity":"No activity."},"history":[]}' \
+            -o /tmp/techrise-ai-reply.json
+          node -e '
+            const fs = require("fs");
+            const result = JSON.parse(fs.readFileSync("/tmp/techrise-ai-reply.json", "utf8"));
+            if (typeof result.reply !== "string" || result.reply.trim().length < 5) {
+              console.error("Live AI Tutor test failed: no usable teacher reply was returned.");
+              process.exit(1);
+            }
+            console.log("Live AI Tutor test passed: authenticated request returned a teacher reply.");
+          '

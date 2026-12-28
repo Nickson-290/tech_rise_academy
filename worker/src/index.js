@@ -350,7 +350,7 @@ export class GlobalGuard {
         if (user.minute !== minute) { user.minute = minute; user.minuteUnits = 0; }
         if (user.day !== day) { user.day = day; user.dayUnits = 0; }
         const nowDate = new Date(now);
-        if (user.minuteUnits + delta > 10) return { ok: false, status: 429, code: "USER_MINUTE_LIMIT", retryAfterSeconds: Math.max(1, Math.ceil(60000 - (now % 60000)) / 1000), error: "You have reached the AI limit of 10 usage units per minute. Please wait for the displayed countdown to finish." };
+        if (user.minuteUnits + delta > 10) return { ok: false, status: 429, code: "USER_MINUTE_LIMIT", retryAfterSeconds: Math.max(1, Math.ceil((60000 - (now % 60000)) / 1000)), error: "You have reached the AI limit of 10 usage units per minute. Please wait for the displayed countdown to finish." };
         const nextUtcDay = Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth(), nowDate.getUTCDate() + 1);
         const dailyRetryAfter = Math.max(1, Math.ceil((nextUtcDay - now) / 1000));
         if (user.dayUnits + delta > 60) return { ok: false, status: 429, code: "USER_DAILY_LIMIT", retryAfterSeconds: dailyRetryAfter, error: "You have used your daily AI allowance of 60 units. It resets at 00:00 UTC; please return after the reset." };

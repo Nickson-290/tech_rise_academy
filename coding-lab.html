@@ -88,6 +88,20 @@ $("runAudit").addEventListener("click",runQualityAudit);
 document.addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key==="Enter"){event.preventDefault();$("run").click();}if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"){event.preventDefault();$("save").click();}});
 const CODE_TUTOR_API_URL="https://techrise-ai-tutor.altigoalt.workers.dev/api/tutor";
 const codeChatHistory=[];
+let codeCooldownUntil=0;
+let codeCooldownTimer=null;
+function startCodeCooldown(seconds=60){
+ codeCooldownUntil=Date.now()+Math.max(1,seconds)*1000;
+ const send=document.getElementById("codeChatSend");
+ if(codeCooldownTimer)clearInterval(codeCooldownTimer);
+ const update=()=>{
+  const remaining=Math.max(0,Math.ceil((codeCooldownUntil-Date.now())/1000));
+  if(remaining>0){send.disabled=true;send.textContent="Try again in "+remaining+"s";}
+  else{clearInterval(codeCooldownTimer);codeCooldownTimer=null;send.disabled=false;send.textContent="Ask Code Assistant";}
+ };
+ update();
+ codeCooldownTimer=setInterval(update,250);
+}
 function addCodeChatMessage(message,role){
  const box=document.getElementById("codeChatMessages"),node=document.createElement("div");
  node.className="code-chat-msg "+role;
@@ -115,14 +129,15 @@ async function askCodeTutor(message){
  try{
   const response=await fetch(CODE_TUTOR_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({message,context:codeTutorContext(),history:[...codeChatHistory,{role:"user",content:message}].slice(-10)})});
   const data=await response.json().catch(()=>({error:"The AI service returned an unreadable response."}));
+  if(response.status===429){const retryAfter=Number(response.headers.get("Retry-After"))||60;startCodeCooldown(retryAfter);throw new Error(data.error||"Too many code requests. Please wait about a minute before trying again.");}
   if(!response.ok)throw new Error(data.error||"The Code Assistant could not respond. Please try again.");
   const reply=data.reply||"I couldn't create a response. Please try again.";
   codeChatHistory.push({role:"user",content:message},{role:"assistant",content:reply});
   thinking.remove();addCodeChatMessage(reply,"assistant");
  }catch(error){thinking.remove();addCodeChatMessage(error.message,"assistant");}
- finally{send.disabled=false;send.textContent="Ask Code Assistant";}
+ finally{if(Date.now()>=codeCooldownUntil){send.disabled=false;send.textContent="Ask Code Assistant";}}
 }
-document.getElementById("codeChatForm").addEventListener("submit",async event=>{event.preventDefault();const input=document.getElementById("codeChatInput"),message=input.value.trim();if(!message)return;input.value="";await askCodeTutor(message);});
+document.getElementById("codeChatForm").addEventListener("submit",async event=>{event.preventDefault();if(Date.now()<codeCooldownUntil)return;const input=document.getElementById("codeChatInput"),message=input.value.trim();if(!message)return;input.value="";await askCodeTutor(message);});
 
 const CODING_LESSON_START=28,CODING_LESSON_COUNT=28;
 function readCodingMastery(){try{const value=JSON.parse(localStorage.getItem("techrise-mastery-v1")||"{}");return new Set(Array.isArray(value.passed)?value.passed.filter(n=>Number.isInteger(n)):[]);}catch{return new Set();}}

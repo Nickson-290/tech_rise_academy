@@ -13,6 +13,9 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
 @media(max-width:760px){.hero{grid-template-columns:1fr;padding:38px 0}.visual{min-height:270px}.visual-steps{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr 1fr}.nav{gap:10px}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:1.2rem}}
 @media(max-width:480px){.grid{grid-template-columns:1fr}.nav{font-size:.8rem}.top{align-items:flex-start}.hero h1{font-size:2.7rem}.stats{grid-template-columns:1fr 1fr 1fr}}
 
+/* Explicitly hide stage panels even when component display styles are present */
+#weeks[hidden],#dailyPanel[hidden]{display:none!important}
+
 /* Build-to-impact pathway */
 .pathway{margin:12px 0 48px;padding:clamp(20px,4vw,30px);background:linear-gradient(135deg,#303a72,#6556a8);border-radius:24px;color:#fff}
 .pathway h2{font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.1;letter-spacing:-.04em;margin:8px 0}

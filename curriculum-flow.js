@@ -59,7 +59,7 @@ function nextDayFromRows(){
 }
 async function loadProgress(){
  const {data,error}=await db.from("student_daily_lessons").select("*").order("lesson_date",{ascending:false});
- if(error){setStatus("classAuthStatus","Could not load your saved classroom record: "+error.message);return}
+ if(error){setStatus("classAuthStatus","Could not load your saved classroom record: "+error.message+" You can still view your curriculum while we reconnect.");switchStage(1);refresh();return}
  rows=data||[];expectedDay=nextDayFromRows();
  completedDays.clear();rows.filter(r=>r.status==="completed").forEach(r=>completedDays.add(Number(r.day_index)));
  mastery.passed=[...completedDays].sort((a,b)=>a-b);saveMastery();
@@ -364,6 +364,9 @@ function renderWeek(weekIndex=selectedWeek){
 }
 window.renderWeek=renderWeek;
 $("classNickname").value=localStorage.getItem("techrise_class_nickname")||"";
+// Always render the curriculum landing stage immediately. Authentication and progress
+// restoration happen asynchronously and must never leave the page stuck on a hidden view.
+switchStage(1);
 if(db)syncAuth();else setStatus("classAuthStatus","Could not connect to the learner account service.");
 refresh();renderWeek();
 })();

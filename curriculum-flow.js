@@ -262,7 +262,7 @@ function renderActivityStep(){
   const preview=$("activityPreview");preview.src=URL.createObjectURL(file);preview.hidden=false;
  });
  $("submitActivity")?.addEventListener("click",submitActivityEvidence);
- switchStage(2);
+ switchStage(3);
 }
 function compressImage(file){
  return new Promise((resolve,reject)=>{

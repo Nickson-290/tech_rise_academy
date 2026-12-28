@@ -293,6 +293,11 @@ test("optional authenticated learner follows Weeks to Days to Classroom without 
   await expect(page.locator("#classAccountHeading")).toBeVisible({ timeout: 45000 });
   await expect(page.locator("#classAccountHeading")).toContainText("Your TechRise account is connected");
   await expect(page.locator("#classAuthStatus")).not.toContainText(/sign in through the homepage/i);
+  // The introduction is the only curriculum stage shown on entry.
+  await expect(page.locator("#curriculum-overview")).toBeVisible();
+  await expect(page.locator("#curriculum-list-view")).toBeHidden();
+  await page.getByRole("button", { name: /start learning/i }).click();
+  await expect(page.locator("#curriculum-overview")).toBeHidden();
   await expect(page.locator("#curriculum-list-view")).toBeVisible();
   await expect(page.locator("#weeks .week")).toHaveCount(12);
   const requiredIndex = await page.evaluate(() => nextRequiredIndex());

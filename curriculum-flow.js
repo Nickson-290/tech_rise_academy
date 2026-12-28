@@ -63,18 +63,17 @@ const answersKey=()=> "techrise-flow-answers-v2-"+(record?.id||"none");
 const examKey=()=> "techrise-flow-exam-v2-"+(record?.id||"none");
 const setStatus=(id,msg)=>{const n=$(id);if(n)n.textContent=msg};
 function switchStage(n){
- const list=$("curriculum-list-view"),teacher=$("curriculum-teacher-view"),weeksView=$("weeks"),panel=$("dailyPanel");
- const progress=list?.querySelector(".progress"),progressText=$("progressText"),status=$("stageOneStatus");
- const showWeeks=n===1,showDays=n===2,showClassroom=n===3||n===4;
- list?.toggleAttribute("hidden",showClassroom);
+ const landing=$("curriculum-overview"),list=$("curriculum-list-view"),teacher=$("curriculum-teacher-view"),weeksView=$("weeks"),panel=$("dailyPanel");
+ const status=$("stageOneStatus");
+ const showLanding=n===0,showWeeks=n===1,showDays=n===2,showClassroom=n===3||n===4;
+ landing?.toggleAttribute("hidden",!showLanding);
+ list?.toggleAttribute("hidden",showLanding||showClassroom);
  teacher?.toggleAttribute("hidden",!showClassroom);
  weeksView?.toggleAttribute("hidden",!showWeeks);
  panel?.toggleAttribute("hidden",!showDays);
- progress?.toggleAttribute("hidden",!showWeeks);
- progressText?.toggleAttribute("hidden",!showWeeks);
  status?.toggleAttribute("hidden",showClassroom);
  if(showDays)panel?.classList.add("show");else panel?.classList.remove("show");
- const target=showDays?panel:showClassroom?teacher:list;
+ const target=showLanding?landing:showDays?panel:showClassroom?teacher:list;
  target?.scrollIntoView({behavior:"auto",block:"start"});
 }
 window.switchClassroomStage=switchStage;
@@ -91,7 +90,7 @@ async function syncAuth(){
  updateTabLocks();
  if(user){$("classAccountHeading").hidden=false;$("classSignedIn").hidden=false;$("classAccountHeading").textContent="Your TechRise account is connected";$("classSignedIn").textContent="Your learner identity, classroom results and progress are linked to the account you used before entering the homepage.";$("classAuthStatus").textContent="You are signed in. Your curriculum is ready.";await loadProgress();if(location.hash==="#classFeedbackWall")switchStage(3);}
  else{$("classAccountHeading").textContent="Your account needs attention";setStatus("classAuthStatus","Return to the homepage and complete the single TechRise sign-in to access your student account.");}
- if(!authListenerAttached){authListenerAttached=true;db.auth.onAuthStateChange((_event,session)=>{const nextUser=session?.user||null;const userChanged=nextUser?.id!==user?.id;user=nextUser;updateTabLocks();if(user){$("classAccountHeading").hidden=false;$("classSignedIn").hidden=false;$("classAccountHeading").textContent="Your TechRise account is connected";if(userChanged){$("classAuthStatus").textContent="You are signed in. Your curriculum is ready.";loadProgress();}}else if(userChanged||record){record=null;rows=[];completedDays.clear();expectedDay=0;refresh();renderWeek(Math.floor(expectedDay/7));switchStage(1);setStatus("classAuthStatus","Your TechRise sign-in has ended. Return to the homepage to sign in again.");}});
+ if(!authListenerAttached){authListenerAttached=true;db.auth.onAuthStateChange((_event,session)=>{const nextUser=session?.user||null;const userChanged=nextUser?.id!==user?.id;user=nextUser;updateTabLocks();if(user){$("classAccountHeading").hidden=false;$("classSignedIn").hidden=false;$("classAccountHeading").textContent="Your TechRise account is connected";if(userChanged){$("classAuthStatus").textContent="You are signed in. Your curriculum is ready.";loadProgress();}}else if(userChanged||record){record=null;rows=[];completedDays.clear();expectedDay=0;refresh();renderWeek(Math.floor(expectedDay/7));switchStage(0);setStatus("classAuthStatus","Your TechRise sign-in has ended. Return to the homepage to sign in again.");}});
 }
 }
 function nextDayFromRows(){
@@ -101,7 +100,7 @@ function nextDayFromRows(){
 }
 async function loadProgress(){
  const {data,error}=await db.from("student_daily_lessons").select("*").order("lesson_date",{ascending:false});
- if(error){setStatus("classAuthStatus","Could not load your saved classroom record: "+error.message+" You can still view your curriculum while we reconnect.");switchStage(1);refresh();return}
+ if(error){setStatus("classAuthStatus","Could not load your saved classroom record: "+error.message+" You can still view your curriculum while we reconnect.");switchStage(0);refresh();return}
  rows=data||[];expectedDay=nextDayFromRows();
  completedDays.clear();rows.filter(r=>r.status==="completed").forEach(r=>completedDays.add(Number(r.day_index)));
  mastery.passed=[...completedDays].sort((a,b)=>a-b);saveMastery();
@@ -117,13 +116,13 @@ async function loadProgress(){
      // The learner explicitly opens their current day to resume the classroom.
      lessonStarted=localStorage.getItem("techrise-flow-started-"+record.id)==="yes";
      thread=loadThread();
-     switchStage(1);
+     switchStage(0);
      setStatus("stageOneStatus","You have a lesson in progress today. Open your current week and day to resume your classroom.");
    }
- } else {switchStage(1);}
+ } else {switchStage(0);}
 }
 async function ensureDailyRecord(){
- if(!user){switchStage(1);setStatus("classAuthStatus","Sign in before starting your first lesson.");return null}
+ if(!user){switchStage(0);setStatus("classAuthStatus","Sign in before starting your first lesson.");return null}
  if(record&&record.lesson_date===today())return record;
  const next=expectedDay;
  if(next>=84){setStatus("stageOneStatus","You have completed all 84 lessons. Congratulations.");return null}
@@ -139,12 +138,12 @@ function showLockedToday(status){
  lessonStarted=false;
  const title=status==="activity_failed"?"Your practical activity needs improvement.":"You did not reach 8/10 on the quiz.";
  setStatus("stageOneStatus",title+" Your next attempt unlocks tomorrow. You can review your progress, but cannot submit another attempt today.");
- switchStage(1);renderWeek();
+ switchStage(0);renderWeek();
 }
 function showCompletedToday(){
  lessonStarted=false;
  setStatus("stageOneStatus","Lesson completed. Your next day unlocks tomorrow.");
- switchStage(1);renderWeek();
+ switchStage(0);renderWeek();
 }
 function refresh(){
  weeks.innerHTML=curriculum.map((w,i)=>{
@@ -159,7 +158,7 @@ function refresh(){
 }
 window.refresh=refresh;
 window.openWeek=function(i){
- if(!user){switchStage(1);setStatus('classAuthStatus','Sign in through the homepage before opening your curriculum.');return}
+ if(!user){switchStage(0);setStatus('classAuthStatus','Sign in through the homepage before opening your curriculum.');return}
  const currentWeek=Math.floor(expectedDay/7);
  if(i<0||i>currentWeek||i>=curriculum.length){setStatus('stageOneStatus','That week is locked. Complete the earlier lessons first.');return}
  selectedWeek=i;activeWeek=i;activeDay=Math.max(0,Math.min(6,expectedDay-i*7));renderWeek(i);
@@ -368,7 +367,7 @@ async function submitQuiz(){
    renderActivityStep();
   }else{
    setStatus("stageOneStatus","Quiz not passed. Return tomorrow to repeat this lesson.");
-   switchStage(1);renderWeek();
+   switchStage(0);renderWeek();
   }
  }catch(e){setStatus("classroomChatStatus",e.message);$("submitFlowQuiz").disabled=false}
  finally{working=false}
@@ -497,7 +496,7 @@ function renderWeek(weekIndex=selectedWeek){
  const w=Math.max(0,Math.min(curriculum.length-1,Number(weekIndex)||0));selectedWeek=w;activeWeek=w;
  const current=Math.min(expectedDay,83),currentWeek=Math.floor(current/7);
  const wi=visualFor(w,0);$('dailyPanel').classList.add('show');
- $('dailyPanel').innerHTML='<div class="eyebrow">WEEK '+(w+1)+' · '+(w<currentWeek?'COMPLETED CONTENT':w===currentWeek?'CURRENT WEEK':'LOCKED')+'</div><h2>Week '+(w+1)+' · '+escapeHtml(curriculum[w][0])+'</h2><p>'+escapeHtml(curriculum[w][1])+'</p><figure class="week-visual"><img src="'+wi[0]+'" alt="'+escapeHtml(wi[1])+'" loading="lazy"><figcaption>'+escapeHtml(wi[1])+'</figcaption></figure><div class="day-grid">'+dayTitles[w].map((t,i)=>{
+ $('dailyPanel').innerHTML='<button class="btn alt" type="button" onclick="switchClassroomStage(1)">← Back to weeks</button><div class="eyebrow">WEEK '+(w+1)+' · '+(w<currentWeek?'COMPLETED CONTENT':w===currentWeek?'CURRENT WEEK':'LOCKED')+'</div><h2>Week '+(w+1)+' · '+escapeHtml(curriculum[w][0])+'</h2><p>'+escapeHtml(curriculum[w][1])+'</p><figure class="week-visual"><img src="'+wi[0]+'" alt="'+escapeHtml(wi[1])+'" loading="lazy"><figcaption>'+escapeHtml(wi[1])+'</figcaption></figure><div class="day-grid">'+dayTitles[w].map((t,i)=>{
   const idx=w*7+i,done=completedDays.has(idx),available=idx===current,locked=idx>current,di=visualFor(w,i+1);
   const label=done?'COMPLETED':available?'AVAILABLE':'LOCKED';
   const detail=done?'Mastered':available?(record?.quiz_passed?'Quiz passed · activity due':'Ready to begin'):'Complete the previous day first';
@@ -508,7 +507,7 @@ window.renderWeek=renderWeek;
 $("classNickname").value=localStorage.getItem("techrise_class_nickname")||"";
 // Always render the curriculum landing stage immediately. Authentication and progress
 // restoration happen asynchronously and must never leave the page stuck on a hidden view.
-switchStage(1);
+switchStage(0);
 syncAuth();
 refresh();renderWeek();
 })();

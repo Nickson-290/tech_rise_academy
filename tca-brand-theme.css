@@ -653,3 +653,6 @@ body.tca-quiz-fullscreen{overflow:hidden!important}
 @media(prefers-reduced-motion:reduce){
  .overview-cta,#weeks .week,#dailyPanel .day-card{transition:none!important}
 }
+
+/* The introduction uses grid layout, so explicitly honour the hidden state during stage changes. */
+#curriculum-overview[hidden]{display:none!important}

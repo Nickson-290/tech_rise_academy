@@ -284,6 +284,7 @@
     if (root) return;
     try {
       await loadSupabaseSdk();
+      if (!db && window.TCASupabaseClient?.auth?.getSession) db = window.TCASupabaseClient;
       if (!db) {
         const sharedStorageKey = "techrise-academy-auth-v1";
         if (!window.localStorage.getItem(sharedStorageKey)) {
@@ -304,6 +305,7 @@
           global: { headers: { "X-Client-Info": "techrise-academy-web" } }
         });
       }
+      window.TCASupabaseClient = db;
       if (!db || !db.auth || typeof db.auth.getSession !== "function" || typeof db.auth.signInWithOtp !== "function" || typeof db.auth.verifyOtp !== "function") {
         db = null;
         throw new Error("The authentication client did not initialize correctly.");

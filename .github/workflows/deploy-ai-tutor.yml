@@ -62,3 +62,25 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: worker
           command: deploy
+      - name: Smoke-test deployed AI Tutor health endpoint
+        shell: bash
+        run: |
+          for attempt in {1..10}; do
+            if curl --fail --silent --show-error https://techrise-ai-tutor.altigoalt.workers.dev/api/health -o /tmp/techrise-ai-health.json; then
+              break
+            fi
+            if [[ "$attempt" == "10" ]]; then
+              echo "::error::AI Tutor health endpoint did not become available after deployment."
+              exit 1
+            fi
+            sleep 3
+          done
+          node -e '
+            const fs = require("fs");
+            const health = JSON.parse(fs.readFileSync("/tmp/techrise-ai-health.json", "utf8"));
+            if (health.online !== true || health.apiKeyConfigured !== true) {
+              console.error("AI Tutor health check failed: service or encrypted provider key is unavailable.");
+              process.exit(1);
+            }
+            console.log("AI Tutor health check passed. Provider key is configured; its value was not accessed.");
+          '

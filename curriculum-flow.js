@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
 let user=null,record=null,expectedDay=nextRequiredIndex(),rows=[],quiz=[],quizAnswers={},quizAttempt=1,examId="",lessonStarted=false,working=false;
-let thread=[];
+let thread=[],selectedWeek=Math.floor(expectedDay/7);
 const threadKey=()=> "techrise-flow-thread-"+(record?.id||"none");
 const quizKey=()=> "techrise-flow-assessment-"+(record?.id||"none");
 const answersKey=()=> "techrise-flow-answers-"+(record?.id||"none");
@@ -34,7 +34,7 @@ async function syncAuth(){
  updateTabLocks();
  if(user){$("classAccountHeading").textContent="Your TechRise account is connected";$("classSignedIn").textContent="Your learner identity, classroom results and progress are linked to the account you used before entering the homepage.";await loadProgress();if(location.hash==="#classFeedbackWall")switchStage(3);}
  else{$("classAccountHeading").textContent="Your account needs attention";setStatus("classAuthStatus","Return to the homepage and complete the single TechRise sign-in to access your student account.");}
- db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;updateTabLocks();if(user){$("classAccountHeading").textContent="Your TechRise account is connected";loadProgress();}else{record=null;rows=[];completedDays.clear();expectedDay=0;refresh();renderWeek();switchStage(1);setStatus("classAuthStatus","Your TechRise sign-in has ended. Return to the homepage to sign in again.");}});
+ db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;updateTabLocks();if(user){$("classAccountHeading").textContent="Your TechRise account is connected";loadProgress();}else{record=null;rows=[];completedDays.clear();expectedDay=0;refresh();renderWeek(Math.floor(expectedDay/7));switchStage(1);setStatus("classAuthStatus","Your TechRise sign-in has ended. Return to the homepage to sign in again.");}});
 }
 function nextDayFromRows(){
  const done=new Set(rows.filter(r=>r.status==="completed").map(r=>Number(r.day_index)));
@@ -94,25 +94,22 @@ function refresh(){
  setStatus("stageOneStatus",expectedDay>=84?"All 84 lessons completed.":record&&record.lesson_date===today()?"Today's session is already in progress or completed. You may only work on this same day today.":"Your next required lesson is Week "+(Math.floor(expectedDay/7)+1)+", Day "+(expectedDay%7+1)+".");
 }
 window.refresh=refresh;
-window.openWeek=async function(i){
- if(!user){switchStage(1);setStatus("classAuthStatus","Return to the homepage and use the main TechRise sign-in before starting class.");return}
- const allowed=Math.floor(expectedDay/7);
- if(i!==allowed||expectedDay>=84){setStatus("stageOneStatus","That week is locked. Complete the required day in sequence first.");return}
- activeWeek=Math.floor(expectedDay/7);activeDay=expectedDay%7;
- record=await ensureDailyRecord();if(!record)return;
- updateTabLocks();
- if(record.status==="quiz_failed"||record.status==="activity_failed"){showLockedToday(record.status);return}
- if(record.status==="completed"){showCompletedToday();return}
- if(record.quiz_passed){lessonStarted=true;thread=loadThread();switchStage(2);renderDay();return}
- lessonStarted=localStorage.getItem("techrise-flow-started-"+record.id)==="yes";
- thread=loadThread();
- switchStage(2);renderDay();
- if(!lessonStarted&&!thread.length)await askTeacher("A learner has just entered the classroom for today’s lesson: "+dayTitles[activeWeek][activeDay]+". Welcome them warmly, explain that you are ready to teach, and ask them to click the Start class button when ready. Do not begin the lesson or give the assessment yet.",false);
+window.openWeek=function(i){
+ if(!user){switchStage(1);setStatus('classAuthStatus','Sign in through the homepage before opening your curriculum.');return}
+ const currentWeek=Math.floor(expectedDay/7);
+ if(i<0||i>currentWeek||i>=curriculum.length){setStatus('stageOneStatus','That week is locked. Complete the earlier lessons first.');return}
+ selectedWeek=i;activeWeek=i;activeDay=Math.max(0,Math.min(6,expectedDay-i*7));renderWeek(i);
+ $('dailyPanel')?.scrollIntoView({behavior:'smooth',block:'start'});
 };
-window.openDay=function(d){
- const expected=expectedDay%7;
- if(d!==expected){setStatus("stageOneStatus","Only today’s required lesson is available. Complete it before opening another day.");return}
- openWeek(Math.floor(expectedDay/7));
+window.openDay=async function(d){
+ const idx=selectedWeek*7+d;
+ if(idx!==expectedDay){setStatus('stageOneStatus',idx<expectedDay?'That day is already completed. Choose your current available day.':'That day is locked. Complete the previous day first.');return}
+ activeWeek=selectedWeek;activeDay=d;record=await ensureDailyRecord();if(!record)return;updateTabLocks();
+ if(record.status==='quiz_failed'||record.status==='activity_failed'){showLockedToday(record.status);return}
+ if(record.status==='completed'){showCompletedToday();return}
+ if(record.quiz_passed){lessonStarted=true;thread=loadThread();switchStage(2);renderDay();return}
+ lessonStarted=localStorage.getItem('techrise-flow-started-'+record.id)==='yes';thread=loadThread();switchStage(2);renderDay();
+ if(!lessonStarted&&!thread.length)await askTeacher('Welcome the learner to '+dayTitles[activeWeek][activeDay]+'. Ask them to press Start class; do not teach yet.',false);
 };
 window.resumeLearning=()=>openWeek(Math.floor(expectedDay/7));
 window.openLessonResult=(w,d)=>openWeek(w);
@@ -155,15 +152,15 @@ window.startClassroomLesson=async function(){
  $("classroomReplyInput")?.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("classroomChatForm")?.requestSubmit()}});
  $("readyForQuizButton")?.addEventListener("click",generateQuiz);
  drawThread();
- await askTeacher("Begin today’s full classroom lesson. Teach me step by step using a clear explanation, a new worked example, guided practice, a challenging independent task and checks for understanding. Do not give me the quiz yet. Ask me to respond during the lesson and adapt your teaching to my replies. When I say I am ready, help me prepare for the 10-question assessment.",false);
+ await askTeacher("Begin today’s full classroom lesson. Teach me step by step using a clear explanation, a new worked example, guided practice, a challenging independent task and checks for understanding. Do not give me the quiz yet. Use the topic-relevant visual shown above as one reference, but vary your teaching aids across lessons: when useful, describe a fresh labelled diagram, comparison, flowchart, real-world photo or worked visual example. Do not force images into topics where they add no learning value. Ask me to respond during the lesson and adapt your teaching to my replies. When I say I am ready, help me prepare for the 10-question assessment.",false);
 };
 $("classroomChatForm")?.addEventListener("submit",e=>{
  e.preventDefault();const input=$("classroomReplyInput"),message=input.value.trim();if(!message||!lessonStarted)return;input.value="";askTeacher(message,true);
 });
 function renderDay(){
  if(record?.quiz_passed){renderActivityStep();return}
- const topic=dayTitles[activeWeek][activeDay],guide=dailyGuides[activeWeek][activeDay];
- $("dayContent").innerHTML='<div class="eyebrow">STEP 1 OF 3 · AI TEACHER</div><h2>'+escapeHtml(topic)+'</h2><p class="flow-muted">Learn with your teacher, then complete the quiz and practical activity.</p>'+
+ const topic=dayTitles[activeWeek][activeDay],guide=dailyGuides[activeWeek][activeDay],lessonImage=visualFor(activeWeek,activeDay+2);
+ $("dayContent").innerHTML='<div class="eyebrow">STEP 1 OF 3 · AI TEACHER</div><h2>'+escapeHtml(topic)+'</h2><p class="flow-muted">Learn with your teacher, then complete the quiz and practical activity.</p><figure class="lesson-visual-image"><img src="'+lessonImage[0]+'" alt="'+escapeHtml(lessonImage[1])+'" loading="lazy"><figcaption>'+escapeHtml(lessonImage[1])+'</figcaption></figure>'+
  '<section class="flow-start" id="lessonStartPanel" '+(lessonStarted?'hidden':'')+'><div class="teacher-label">YOUR TEACHER IS READY</div><h3>Welcome to class.</h3><p>Today’s learning focus: <b>'+escapeHtml(topic)+'</b>.</p><p>Your teacher will teach the lesson after you press Start. The class includes explanation, examples, guided practice and a difficult independent task.</p><button class="quiz-start" type="button" onclick="startClassroomLesson()">Start class</button></section>'+
  '<section class="classroom-chat" id="classroomChatPanel"><div class="chat-heading"><div><div class="teacher-label">LIVE AI TEACHER</div><h3>Ask, answer, challenge and learn</h3><p>Keep the conversation focused on today’s lesson. Your teacher can explain concepts in another way and work through examples with you.</p></div><span class="chat-online"><i></i> AI teacher</span></div><div class="chat-context"><b>Topic:</b> '+escapeHtml(topic)+'</div><div id="classroomMessages" class="classroom-messages" role="log" aria-live="polite"></div><form id="classroomChatForm" class="classroom-chat-form"><textarea id="classroomReplyInput" rows="2" maxlength="2000" placeholder="Ask your teacher or share your thinking…" aria-label="Message your AI teacher" '+(lessonStarted?'':'disabled')+'></textarea><div class="classroom-chat-actions"><span class="chat-input-hint">Enter to send · Shift + Enter for a new line</span><button class="chat-send" id="classroomSendButton" type="submit" '+(lessonStarted?'':'disabled')+'>Send</button></div></form><p id="classroomChatStatus" class="notice" role="status">Your conversation is saved privately to your TechRise account.</p></section>'+
  '<div class="notice">Next: 2. Quiz · 3. Practical activity</div><section class="ready-panel" id="readyForQuizPanel" '+(lessonStarted?'':'hidden')+'><h3>Step 2 · Your quiz</h3><p>Answer 10 questions. You need at least 8/10 to unlock the practical activity.</p><button id="readyForQuizButton" class="quiz-start" type="button">Start the quiz</button></section><section id="flowQuizArea" class="quiz-area" hidden></section>';
@@ -324,13 +321,29 @@ async function loadFeedbackWall(){
  if(!data?.length){root.innerHTML='<p class="notice">No class reflections have been published yet. Be the first learner to share thoughtful feedback after passing a class.</p>';return}
  root.innerHTML=data.map(x=>'<article class="flow-feedback-card"><div class="teacher-label">WEEK '+(Math.floor(x.day_index/7)+1)+' · DAY '+(x.day_index%7+1)+'</div><b>'+escapeHtml(x.public_nickname)+'</b><p>'+escapeHtml(x.feedback)+'</p><small>'+new Date(x.created_at).toLocaleDateString()+'</small></article>').join("");
 }
-function renderWeek(){
- const current=Math.min(expectedDay,83),w=Math.floor(current/7),d=current%7;
- $("dailyPanel").classList.add("show");
- $("dailyPanel").innerHTML='<div class="eyebrow">YOUR NEXT REQUIRED CLASS</div><h2>Week '+(w+1)+' · '+escapeHtml(curriculum[w][0])+'</h2><p>'+escapeHtml(curriculum[w][1])+'</p><div class="day-grid">'+dayTitles[w].map((t,i)=>{
-  const idx=w*7+i,done=completedDays.has(idx),isCurrent=idx===current;
-  return '<article class="day-card '+(done?"done ":"")+(isCurrent?"active":"")+'"><small>DAY '+(i+1)+(done?" · COMPLETED":isCurrent?" · AVAILABLE":" · LOCKED")+'</small><b>'+escapeHtml(t)+'</b><span class="notice">'+(done?"Mastered":isCurrent?(record?.lesson_date===today()&&record?.status==="quiz_failed"?"Quiz not passed · try tomorrow":record?.lesson_date===today()&&record?.status==="activity_failed"?"Activity not passed · try tomorrow":record?.status==="completed"?"Next lesson opens tomorrow":record?.quiz_passed?"Quiz passed · activity due":"Ready to begin"):"Complete the previous day first")+'</span>'+(isCurrent&&!done&&!(record?.lesson_date===today()&&["quiz_failed","activity_failed","completed"].includes(record.status))?'<button class="quiz-start" type="button" onclick="openDay('+i+')">'+(record?.quiz_passed?"Continue activity":"Start")+'</button>':'')+'</article>';
- }).join("")+'</div><p class="notice">Select Start on the available day. Locked days open after you complete the previous lesson.</p>';
+function visualFor(index,day){
+ const options=[
+ ['https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80','Digital learning'],
+ ['https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80','Cybersecurity'],
+ ['https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80','Computer hardware'],
+ ['https://images.unsplash.com/photo-1555949963-aa79dcee981c?auto=format&fit=crop&w=1200&q=80','Programming'],
+ ['https://images.unsplash.com/photo-1547658719-da2b51169166?auto=format&fit=crop&w=1200&q=80','Web design'],
+ ['https://images.unsplash.com/photo-1559028012-481c04fa702d?auto=format&fit=crop&w=1200&q=80','Project collaboration'],
+ ['https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1200&q=80','Classroom learning']];
+ const title=(curriculum[index]?.[0]||'').toLowerCase();
+ const base=/safe|privacy|security/.test(title)?1:/computer|hardware|internet|data/.test(title)?2:/web|design|graphic|creative/.test(title)?4:/project|team|career/.test(title)?5:/coding|program|app|software/.test(title)?3:0;
+ return options[(base+(day||0))%options.length];
+}
+function renderWeek(weekIndex=selectedWeek){
+ const w=Math.max(0,Math.min(curriculum.length-1,Number(weekIndex)||0));selectedWeek=w;activeWeek=w;
+ const current=Math.min(expectedDay,83),currentWeek=Math.floor(current/7);
+ const wi=visualFor(w,0);$('dailyPanel').classList.add('show');
+ $('dailyPanel').innerHTML='<div class="eyebrow">WEEK '+(w+1)+' · '+(w<currentWeek?'COMPLETED CONTENT':w===currentWeek?'CURRENT WEEK':'LOCKED')+'</div><h2>Week '+(w+1)+' · '+escapeHtml(curriculum[w][0])+'</h2><p>'+escapeHtml(curriculum[w][1])+'</p><figure class="week-visual"><img src="'+wi[0]+'" alt="'+escapeHtml(wi[1])+'" loading="lazy"><figcaption>'+escapeHtml(wi[1])+'</figcaption></figure><div class="day-grid">'+dayTitles[w].map((t,i)=>{
+  const idx=w*7+i,done=completedDays.has(idx),available=idx===current,locked=idx>current,di=visualFor(w,i+1);
+  const label=done?'COMPLETED':available?'AVAILABLE':'LOCKED';
+  const detail=done?'Mastered':available?(record?.quiz_passed?'Quiz passed · activity due':'Ready to begin'):'Complete the previous day first';
+  return '<button class="day-card '+(done?'done ':'')+(available?'active ':'')+(locked?'locked':'')+'" type="button" '+(available?'onclick="openDay('+i+')"':'disabled')+'><img class="day-thumb" src="'+di[0]+'" alt="" loading="lazy"><small>DAY '+(i+1)+' · '+label+'</small><b>'+escapeHtml(t)+'</b><span class="notice">'+detail+'</span><span class="day-open">'+(available?'Open classroom':done?'Completed':'Locked')+'</span></button>';
+ }).join('')+'</div><p class="notice">Choose an available day to enter its classroom. Each day opens its own lesson, AI teacher, quiz and practical activity.</p>';
 }
 window.renderWeek=renderWeek;
 $("classNickname").value=localStorage.getItem("techrise_class_nickname")||"";

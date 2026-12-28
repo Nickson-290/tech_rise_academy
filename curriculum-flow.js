@@ -7,6 +7,7 @@ const SUPABASE_KEY="sb_publishable_5PTpCIu5Ys6Ra_mT5SL1lQ__E0YC_7G";
 let db=null,authListenerAttached=false;
 async function ensureSupabaseClient(){
  if(db?.auth?.getSession)return db;
+ if(window.TCASupabaseClient?.auth?.getSession){db=window.TCASupabaseClient;return db;}
  if(!window.supabase?.createClient){
   const sources=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"];
   for(const src of sources){
@@ -33,6 +34,7 @@ async function ensureSupabaseClient(){
   auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey},
   global:{headers:{"X-Client-Info":"techrise-academy-curriculum"}}
  });
+ window.TCASupabaseClient=db;
  return db;
 }
 const $=id=>document.getElementById(id);

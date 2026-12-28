@@ -39,7 +39,24 @@ const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
 let user=null,record=null,expectedDay=nextRequiredIndex(),rows=[],quiz=[],quizAnswers={},quizAttempt=1,examId="",lessonStarted=false,working=false;
-let thread=[],selectedWeek=Math.floor(expectedDay/7);
+let thread=[],selectedWeek=Math.floor(expectedDay/7),classTimerInterval=null;
+const CLASS_LESSON_MINUTES=25;
+const classStartedKey=()=> "techrise-flow-class-started-"+(record?.id||"none");
+function startClassTimer(){
+ const display=$("classTimerDisplay"),button=$("readyForQuizButton");
+ if(!record||!display)return;
+ const stored=Number(localStorage.getItem(classStartedKey())||0);
+ const startedAt=stored||Date.now();
+ if(!stored)localStorage.setItem(classStartedKey(),String(startedAt));
+ const deadline=startedAt+CLASS_LESSON_MINUTES*60*1000;
+ const tick=()=>{
+  const remaining=Math.max(0,deadline-Date.now()),minutes=Math.floor(remaining/60000),seconds=Math.floor((remaining%60000)/1000);
+  display.textContent=remaining>0?"Class time remaining: "+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0"):"Class time complete. Preparing your mandatory quiz…";
+  if(remaining<=0){clearInterval(classTimerInterval);classTimerInterval=null;finishClassAndStartQuiz();}
+ };
+ if(classTimerInterval)clearInterval(classTimerInterval);
+ tick();if(Date.now()<deadline)classTimerInterval=setInterval(tick,1000);
+}
 const threadKey=()=> "techrise-flow-thread-"+(record?.id||"none");
 const quizKey=()=> "techrise-flow-assessment-"+(record?.id||"none");
 const answersKey=()=> "techrise-flow-answers-"+(record?.id||"none");
@@ -192,12 +209,13 @@ async function askTeacher(message,showStudent){
 window.startClassroomLesson=async function(){
  if(!record||record.status!=="in_progress"||working)return;
  lessonStarted=true;localStorage.setItem("techrise-flow-started-"+record.id,"yes");
+ localStorage.setItem(classStartedKey(),String(Date.now()));
  $("lessonStartPanel").hidden=true;$("classroomChatPanel").hidden=false;$("readyForQuizPanel").hidden=false;
  const reply=$("classroomReplyInput"),send=$("classroomSendButton");
  if(reply)reply.disabled=false;if(send)send.disabled=false;
  $("classroomChatForm")?.addEventListener("submit",e=>{e.preventDefault();const input=$("classroomReplyInput"),m=input.value.trim();if(m){input.value="";askTeacher(m,true)}});
  $("classroomReplyInput")?.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("classroomChatForm")?.requestSubmit()}});
- $("readyForQuizButton")?.addEventListener("click",generateQuiz);
+ $("readyForQuizButton")?.addEventListener("click",finishClassAndStartQuiz);
  drawThread();
  await askTeacher("Begin today’s full classroom lesson. Teach me step by step using a clear explanation, a new worked example, guided practice, a challenging independent task and checks for understanding. Do not give me the quiz yet. Use the topic-relevant visual shown above as one reference, but vary your teaching aids across lessons: when useful, describe a fresh labelled diagram, comparison, flowchart, real-world photo or worked visual example. Do not force images into topics where they add no learning value. Ask me to respond during the lesson and adapt your teaching to my replies. When I say I am ready, help me prepare for the 10-question assessment.",false);
 };
@@ -210,14 +228,20 @@ function renderDay(){
  $("dayContent").innerHTML='<div class="eyebrow">STEP 1 OF 3 · AI TEACHER</div><h2>'+escapeHtml(topic)+'</h2><p class="flow-muted">Learn with your teacher, then complete the quiz and practical activity.</p><figure class="lesson-visual-image"><img src="'+lessonImage[0]+'" alt="'+escapeHtml(lessonImage[1])+'" loading="lazy"><figcaption>'+escapeHtml(lessonImage[1])+'</figcaption></figure>'+
  '<section class="flow-start" id="lessonStartPanel" '+(lessonStarted?'hidden':'')+'><div class="teacher-label">YOUR TEACHER IS READY</div><h3>Welcome to class.</h3><p>Today’s learning focus: <b>'+escapeHtml(topic)+'</b>.</p><p>Your teacher will teach the lesson after you press Start. The class includes explanation, examples, guided practice and a difficult independent task.</p><button class="quiz-start" type="button" onclick="startClassroomLesson()">Start class</button></section>'+
  '<section class="classroom-chat" id="classroomChatPanel"><div class="chat-heading"><div><div class="teacher-label">LIVE AI TEACHER</div><h3>Ask, answer, challenge and learn</h3><p>Keep the conversation focused on today’s lesson. Your teacher can explain concepts in another way and work through examples with you.</p></div><span class="chat-online"><i></i> AI teacher</span></div><div class="chat-context"><b>Topic:</b> '+escapeHtml(topic)+'</div><div id="classroomMessages" class="classroom-messages" role="log" aria-live="polite"></div><form id="classroomChatForm" class="classroom-chat-form"><textarea id="classroomReplyInput" rows="2" maxlength="2000" placeholder="Ask your teacher or share your thinking…" aria-label="Message your AI teacher" '+(lessonStarted?'':'disabled')+'></textarea><div class="classroom-chat-actions"><span class="chat-input-hint">Enter to send · Shift + Enter for a new line</span><button class="chat-send" id="classroomSendButton" type="submit" '+(lessonStarted?'':'disabled')+'>Send</button></div></form><p id="classroomChatStatus" class="notice" role="status">Your conversation is saved privately to your TechRise account.</p></section>'+
- '<div class="notice">Next: 2. Quiz · 3. Practical activity</div><section class="ready-panel" id="readyForQuizPanel" '+(lessonStarted?'':'hidden')+'><h3>Step 2 · Your quiz</h3><p>Answer 10 questions. You need at least 8/10 to unlock the practical activity.</p><button id="readyForQuizButton" class="quiz-start" type="button">Start the quiz</button></section><section id="flowQuizArea" class="quiz-area" hidden></section>';
+ '<div class="notice">Next: 2. Quiz · 3. Practical activity</div><section class="ready-panel" id="readyForQuizPanel" '+(lessonStarted?'':'hidden')+'><h3>Step 2 · Mandatory mastery quiz</h3><p>Your quiz is compulsory. It starts automatically after the 25-minute class period, or immediately when you finish the lesson early. You need at least 8/10 to continue.</p><p id="classTimerDisplay" class="notice" role="timer" aria-live="off">Class timer starts when class begins.</p><button id="readyForQuizButton" class="quiz-start" type="button">Finish class &amp; start mandatory quiz</button></section><section id="flowQuizArea" class="quiz-area" hidden></section>';
  drawThread();
  if(lessonStarted){
   $("classroomChatForm")?.addEventListener("submit",e=>{e.preventDefault();const input=$("classroomReplyInput"),m=input.value.trim();if(m){input.value="";askTeacher(m,true)}});
-  $("readyForQuizButton")?.addEventListener("click",generateQuiz);
+  $("readyForQuizButton")?.addEventListener("click",finishClassAndStartQuiz);\n  startClassTimer();
  }
 }
 window.renderDay=renderDay;
+function finishClassAndStartQuiz(){
+ if(!record||record.status!=="in_progress"||record.quiz_passed||working)return;
+ if(classTimerInterval){clearInterval(classTimerInterval);classTimerInterval=null;}
+ const button=$("readyForQuizButton");if(button){button.disabled=true;button.textContent="Preparing your mandatory quiz…";}
+ generateQuiz();
+}
 async function generateQuiz(){
  if(!record||record.status!=="in_progress"||record.quiz_passed||!lessonStarted||working)return;
  const savedQuiz=localStorage.getItem(quizKey()),savedExam=localStorage.getItem(examKey());if(savedQuiz&&savedExam){try{quiz=JSON.parse(savedQuiz);examId=savedExam;quizAnswers=JSON.parse(localStorage.getItem(answersKey())||"{}");renderQuiz();return}catch{localStorage.removeItem(quizKey());localStorage.removeItem(examKey())}}

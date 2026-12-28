@@ -52,7 +52,7 @@ function startClassTimer(){
  const tick=()=>{
   const remaining=Math.max(0,deadline-Date.now()),minutes=Math.floor(remaining/60000),seconds=Math.floor((remaining%60000)/1000);
   display.textContent=remaining>0?"Class time remaining: "+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0"):"Class time complete. Preparing your mandatory quiz…";
-  if(remaining<=0){clearInterval(classTimerInterval);classTimerInterval=null;finishClassAndStartQuiz();}
+  if(remaining<=0){if(working){display.textContent="Class time complete. Waiting for your teacher to finish before opening the quiz…";return;}clearInterval(classTimerInterval);classTimerInterval=null;finishClassAndStartQuiz();}
  };
  if(classTimerInterval)clearInterval(classTimerInterval);
  tick();if(Date.now()<deadline)classTimerInterval=setInterval(tick,1000);

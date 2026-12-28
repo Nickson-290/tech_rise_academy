@@ -97,6 +97,19 @@ test("sign-in gate keeps email/password and recovery entry points", async ({ pag
   await expect(page.getByText(/create your account/i)).toHaveCount(0);
 });
 
+test("sign-in shows a clear loading message when the Supabase client is unavailable", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.route("**/supabase-js@2**", route => route.abort());
+  await page.goto("/");
+  await expect(page.locator("#tca-login-form")).toBeVisible();
+  await page.locator("#tca-email").fill("learner@example.invalid");
+  await page.locator("#tca-password").fill("not-a-real-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.locator("#tca-login-status")).toContainText("secure sign-in service is still loading");
+  expect(pageErrors).toEqual([]);
+});
+
 test("sign-in blocks duplicate submissions and explains temporary rate limits", async ({ page }) => {
   let requests = 0;
   await page.route("https://pcwyvxomogqhjlqssaop.supabase.co/auth/v1/token**", async route => {

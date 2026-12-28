@@ -97,6 +97,42 @@ test("sign-in gate keeps email/password and recovery entry points", async ({ pag
   await expect(page.getByText(/create your account/i)).toHaveCount(0);
 });
 
+test("sign-in shows a clear loading message when the Supabase client is unavailable", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.route("**/supabase-js@2**", route => route.abort());
+  await page.goto("/");
+  await expect(page.locator("#tca-login-form")).toBeVisible();
+  await page.locator("#tca-email").fill("learner@example.invalid");
+  await page.locator("#tca-password").fill("not-a-real-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.locator("#tca-login-status")).toContainText("secure sign-in service is still loading");
+  expect(pageErrors).toEqual([]);
+});
+
+test("sign-in blocks duplicate submissions and explains temporary rate limits", async ({ page }) => {
+  let requests = 0;
+  await page.route("https://pcwyvxomogqhjlqssaop.supabase.co/auth/v1/token**", async route => {
+    requests += 1;
+    await new Promise(resolve => setTimeout(resolve, 250));
+    await route.fulfill({
+      status: 429,
+      contentType: "application/json",
+      headers: { "access-control-allow-origin": "*" },
+      body: JSON.stringify({ code: "over_request_rate_limit", message: "Too many requests" })
+    });
+  });
+  await page.goto("/");
+  await page.locator("#tca-email").fill("learner@example.invalid");
+  await page.locator("#tca-password").fill("not-a-real-password");
+  await page.locator("#tca-login-form").evaluate(form => {
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  });
+  await expect(page.locator("#tca-login-status")).toContainText("wait a minute", { timeout: 10000 });
+  expect(requests).toBe(1);
+});
+
 test("Coding Lab editor and preview controls are present and usable", async ({ page }) => {
   await page.goto("/coding-lab.html");
   for (const id of ["htmlCode", "cssCode", "jsCode", "previewFrame"]) {

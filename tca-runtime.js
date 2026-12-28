@@ -117,7 +117,7 @@
   if(!body){window.setTimeout(mountNavigation,0);return;}
   const style=document.createElement("style");
   style.textContent=`
-    .top nav,.top .nav,.top>a:not(.brand){display:none!important}
+    .top nav,.top .nav,.top>a:not(.brand),header nav,header .nav,header>a:not(.brand),header a:not(.brand):not(.tca-brand){display:none!important}
     #tca-primary-navigation{position:sticky;top:0;z-index:40;background:#101C3A;border-bottom:1px solid #385078;color:#fff}
     #tca-primary-navigation .tca-nav-inner{max-width:1120px;margin:auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
     #tca-primary-navigation .tca-brand{font-weight:900;letter-spacing:-.04em;color:#fff;text-decoration:none}
@@ -131,22 +131,39 @@
     #tca-bottom-navigation .tca-nav-icon{font-size:19px;line-height:1.1}
     body{padding-bottom:82px!important}
     @media(min-width:760px){#tca-bottom-navigation{left:50%;right:auto;transform:translateX(-50%);width:min(520px,calc(100vw - 32px));border:1px solid #385078;border-bottom:0;border-radius:16px 16px 0 0}}
-    @media(max-width:520px){#tca-primary-navigation .tca-nav-inner{padding:8px 14px}.wrap{padding-left:14px!important;padding-right:14px!important}}
+    @media(max-width:700px){#tca-primary-navigation .tca-nav-inner{padding:8px 14px}.wrap{padding-left:14px!important;padding-right:14px!important}#tca-bottom-navigation{display:none!important}#tca-mobile-menu-button{display:flex!important}}
+    #tca-mobile-menu-details{position:relative}
+    #tca-mobile-menu-button{display:none;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px 12px;border:1px solid #64748B;border-radius:10px;background:#1E3A5F;color:#fff;font:inherit;font-size:22px;cursor:pointer;list-style:none}
+    #tca-mobile-menu-button::-webkit-details-marker{display:none}
+    #tca-mobile-menu{position:absolute;top:calc(100% + 8px);left:auto;right:0;z-index:70;min-width:190px;gap:6px;padding:10px;background:#fff;border:1px solid #CBD5E1;border-radius:14px;box-shadow:0 16px 40px #0F1E3D2b}
+    #tca-mobile-menu{display:none!important}
+    #tca-mobile-menu:not([hidden]){display:grid!important}
+    #tca-mobile-menu-details[open] #tca-mobile-menu{display:grid!important}
+    #tca-mobile-menu a{display:flex;align-items:center;min-height:48px;padding:10px 14px;border-radius:9px;color:#0F1E3D;text-decoration:none;font-size:16px;font-weight:700}
+    #tca-mobile-menu a[aria-current=page]{background:#EFF6FF;color:#2563EB}
+    @media(min-width:701px){#tca-mobile-menu-details{display:none!important}}
   `;
   document.head.appendChild(style);
   const header=document.createElement("div");
   header.id="tca-primary-navigation";
-  header.innerHTML='<div class="tca-nav-inner"><a class="tca-brand" href="index.html">TECH<span>RISE</span></a><button class="tca-bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="tca-notification-panel">♧</button></div><section id="tca-notification-panel" hidden><strong>Notifications</strong><p style="margin:8px 0 0;color:#DCE7F5">You are all caught up. New learning updates will appear here.</p></section>';
+  header.innerHTML='<div class="tca-nav-inner"><a class="tca-brand" href="index.html">TECH<span>RISE</span></a><div style="display:flex;align-items:center;gap:8px"><details id="tca-mobile-menu-details"><summary id="tca-mobile-menu-button" aria-label="Open navigation menu" aria-expanded="false">☰</summary><nav id="tca-mobile-menu" aria-label="Mobile navigation"></nav></details><button class="tca-bell" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="tca-notification-panel">♧</button></div></div><section id="tca-notification-panel" hidden><strong>Notifications</strong><p style="margin:8px 0 0;color:#DCE7F5">You are all caught up. New learning updates will appear here.</p></section>';
   body.insertBefore(header,body.firstChild);
   const routes=[["index.html","Home","⌂"],["curriculum.html","Learning","▤"],["coding.html","Coding","⌘"],["profile.html","Profile","◉"]];
   const current=location.pathname.split("/").pop()||"index.html";
   const active=current==="tutor-v2.html"?"curriculum.html":current==="coding-lab.html"||current==="community-challenge.html"||current==="project-showcase.html"||current==="learner-pilot.html"?"coding.html":current==="certificate.html"?"profile.html":current;
   const nav=document.createElement("nav");nav.id="tca-bottom-navigation";nav.setAttribute("aria-label","Main navigation");
   nav.innerHTML=routes.map(([href,label,icon])=>'<a href="'+href+'" '+(active===href?'aria-current="page"':'')+'><span class="tca-nav-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></a>').join("");
+  const mobileMenu=header.querySelector("#tca-mobile-menu"),menuButton=header.querySelector("#tca-mobile-menu-button");
+  mobileMenu.innerHTML=routes.map(([href,label])=>'<a href="'+href+'" '+(active===href?'aria-current="page"':'')+'>'+label+'</a>').join("");
+  const menuDetails=header.querySelector("#tca-mobile-menu-details");
+  function setMobileMenuOpen(open){menuDetails.open=Boolean(open);mobileMenu.hidden=!open;mobileMenu.style.display=open?"grid":"none";menuButton.setAttribute("aria-expanded",String(Boolean(open)));menuButton.setAttribute("aria-label",open?"Close navigation menu":"Open navigation menu");menuButton.textContent=open?"×":"☰";}
+  menuButton.addEventListener("click",event=>{event.preventDefault();setMobileMenuOpen(!menuDetails.open);});
+  menuDetails.addEventListener("toggle",()=>setMobileMenuOpen(menuDetails.open));
   body.appendChild(nav);
   const bell=header.querySelector(".tca-bell"),panel=header.querySelector("#tca-notification-panel");
   bell.addEventListener("click",()=>{const open=panel.hidden;panel.hidden=!open;bell.setAttribute("aria-expanded",String(open));});
-  document.addEventListener("click",e=>{if(!header.contains(e.target)){panel.hidden=true;bell.setAttribute("aria-expanded","false");}});
+  document.addEventListener("click",e=>{if(!header.contains(e.target)){panel.hidden=true;bell.setAttribute("aria-expanded","false");menuDetails.open=false;menuButton.setAttribute("aria-expanded","false");menuButton.setAttribute("aria-label","Open navigation menu");menuButton.textContent="☰";}});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"){menuDetails.open=false;mobileMenu.hidden=true;mobileMenu.style.display="none";menuButton.setAttribute("aria-expanded","false");menuButton.setAttribute("aria-label","Open navigation menu");menuButton.textContent="☰";panel.hidden=true;bell.setAttribute("aria-expanded","false");}});
  }
  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",mountNavigation,{once:true});
  else mountNavigation();

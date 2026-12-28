@@ -60,7 +60,7 @@
         <input id="tca-password" name="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" minlength="8" required>
         <button class="tca-btn" id="tca-login-submit" type="submit">Sign in</button>
       </form>
-      <button id="tca-forgot-password" type="button" style="display:block;margin:12px auto 0;min-height:44px;padding:8px 12px;border:0;background:transparent;color:#202447;text-decoration:underline;cursor:pointer">Forgot password?</button>
+      <button id="tca-forgot-password" type="button" style="display:block;margin:12px auto 0;border:0;background:transparent;color:#202447;text-decoration:underline;cursor:pointer">Forgot password?</button>
       <div class="tca-status ${isError?"tca-error":""}" id="tca-login-status" ${message?"":"hidden"}>${escapeHtml(message||"")}</div>
       <div class="tca-privacy">Use a strong, unique password to protect your learner account.</div>
     </section>`;

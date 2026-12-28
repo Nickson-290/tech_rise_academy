@@ -251,6 +251,7 @@ $("classroomChatForm")?.addEventListener("submit",e=>{
  e.preventDefault();const input=$("classroomReplyInput"),message=input.value.trim();if(!message||!lessonStarted)return;input.value="";askTeacher(message,true);
 });
 function renderDay(){
+ document.body.classList.remove("tca-quiz-fullscreen");
  if(record?.quiz_passed){renderActivityStep();return}
  const topic=dayTitles[activeWeek][activeDay],guide=dailyGuides[activeWeek][activeDay],lessonImage=visualFor(activeWeek,activeDay+2);
  $("dayContent").innerHTML='<div class="eyebrow">STEP 1 OF 3 · AI TEACHER</div><h2>'+escapeHtml(topic)+'</h2><p class="flow-muted">Learn with your teacher, then complete the quiz and practical activity.</p><figure class="lesson-visual-image"><img src="'+lessonImage[0]+'" alt="'+escapeHtml(lessonImage[1])+'" loading="lazy"><figcaption>'+escapeHtml(lessonImage[1])+'</figcaption></figure>'+
@@ -281,7 +282,7 @@ async function generateQuiz(){
   if(savedQuiz&&savedExam){try{const cached=JSON.parse(savedQuiz);if(Array.isArray(cached)&&cached.length===10){quiz=cached;examId=savedExam;quizAnswers=JSON.parse(localStorage.getItem(answersKey())||"{}");renderQuiz();return;}}catch{}localStorage.removeItem(quizKey());localStorage.removeItem(examKey());}
   if(!db?.functions?.invoke)throw new Error("Your secure classroom connection is still starting. Please try again.");
   if(button){button.disabled=true;button.textContent="Preparing 10 difficult questions…";}
-  setStatus("classroomChatStatus","Building your 10-question mastery quiz…");
+  document.body.classList.add("tca-quiz-fullscreen");\n  const quizArea=$("flowQuizArea");if(quizArea){quizArea.hidden=false;quizArea.innerHTML="<div class=\\"quiz-loading\\"><h2>Preparing your quiz…</h2><p>Your AI teacher has finished. Please wait while your 10 questions are prepared.</p></div>";}\n  setStatus("classroomChatStatus","Building your 10-question mastery quiz…");
   const previous=rows.filter(r=>Number(r.day_index)===expectedDay).length;quizAttempt=previous+1;
   const bankKey="techrise-flow-quiz-bank-day-"+expectedDay;
   let avoidQuestions=[];try{avoidQuestions=JSON.parse(localStorage.getItem(bankKey)||"[]")}catch{}
@@ -294,12 +295,11 @@ async function generateQuiz(){
   renderQuiz();setStatus("classroomChatStatus",data.fallback?"Your quiz is ready from the secure TechRise lesson question bank. Answer all ten questions.":"Your mandatory quiz is ready. Answer all ten questions.");
  }catch(e){
   console.error("[TechRise quiz] Generation failed:",e);
-  setStatus("classroomChatStatus",e?.message||"Quiz generation failed. Please try again.");
-  if(button){button.disabled=false;button.textContent="Try generating the challenge again";}
+  const message=e?.message||"Quiz generation failed. Please try again.";\n  document.body.classList.add("tca-quiz-fullscreen");\n  const area=$("flowQuizArea");if(area){area.hidden=false;area.innerHTML="<div class=\\"quiz-error\\"><h2>We could not prepare your quiz</h2><p>"+escapeHtml(message)+"</p><button class=\\"quiz-start\\" type=\\"button\\" id=\\"retryQuizGeneration\\">Try generating the quiz again</button></div>";area.querySelector("#retryQuizGeneration").addEventListener("click",generateQuiz);}\n  if(button){button.disabled=false;button.textContent="Try generating the challenge again";}
  }
 }
 function renderQuiz(){
- const area=$("flowQuizArea");area.hidden=false;$("readyForQuizPanel").hidden=true;
+ const area=$("flowQuizArea");document.body.classList.add("tca-quiz-fullscreen");area.hidden=false;$("readyForQuizPanel").hidden=true;
  area.innerHTML='<div class="teacher-label">10-QUESTION MASTERY EXAMINATION</div><h3>'+escapeHtml(dayTitles[activeWeek][activeDay])+'</h3><p>Ten difficult scenario-based questions. Every question is worth one mark. You need at least 8/10. You have one attempt today; if you do not pass, return tomorrow to repeat this topic with a fresh lesson and question set.</p>'+
  quiz.map((q,i)=>'<fieldset class="assessment-question"><legend><b>'+ (i+1)+'. '+escapeHtml(q.question)+'</b></legend><div class="quiz-options">'+q.options.map((o,j)=>'<label class="flow-option"><input type="radio" name="flow-q-'+i+'" value="'+j+'"> '+escapeHtml(o)+'</label>').join("")+'</div></fieldset>').join("")+
  '<button class="quiz-start" type="button" id="submitFlowQuiz">Submit all 10 answers</button><p class="notice">Answer every question before submitting. You cannot retake the quiz today.</p>';
@@ -349,6 +349,7 @@ $("classFeedbackForm")?.addEventListener("submit",async e=>{
  updateTabLocks();switchStage(4);renderActivityStage();
 });
 function renderActivityStep(){
+ document.body.classList.remove("tca-quiz-fullscreen");
  if(!record||!record.quiz_passed)return;
  const task=dailyGuides[activeWeek][activeDay][1];
  $("dayContent").innerHTML='<div class="eyebrow">STEP 3 OF 3 · PRACTICAL ACTIVITY</div><h2>'+escapeHtml(dayTitles[activeWeek][activeDay])+'</h2><p class="flow-muted">Quiz passed: '+record.quiz_score+'/10. Complete the task below and submit your work to finish today’s lesson.</p><section class="lesson-step"><h3>Your task</h3><p id="activityTask">'+escapeHtml(task)+'</p></section><section class="lesson-step"><h3>Submit your work</h3><ol><li>Complete the task above.</li><li>Take a clear photo or screenshot of your finished work.</li><li>Briefly explain what you did.</li><li>Submit both below for assessment.</li></ol><label for="activityExplanation"><b>What did you do?</b></label><textarea id="activityExplanation" rows="3" maxlength="700" placeholder="Explain the steps you took and what your work shows." style="display:block;width:100%;margin:8px 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit"></textarea><label for="classActivityPhoto"><b>Photo or screenshot of your work</b></label><input id="classActivityPhoto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" style="display:block;margin:8px 0"><img id="activityPreview" alt="Preview of your submitted work" hidden style="max-width:100%;max-height:260px;border-radius:12px;margin-top:8px"><p class="notice">Accepted: JPG, PNG or WebP. Do not include passwords, phone numbers, addresses or other private information.</p><button id="submitActivity" class="quiz-start" type="button">Submit activity</button><p id="activityStatus" class="notice" role="status">You need at least 7/10 on this activity to complete today’s lesson.</p></section>';

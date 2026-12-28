@@ -345,3 +345,58 @@ body .chat-online{background:#173322!important;color:#B9F5CC!important}
   body .classroom-chat .classroom-messages::-webkit-scrollbar{display:none!important;width:0!important}
   body .classroom-chat::-webkit-scrollbar{display:none!important;width:0!important}
 }
+
+
+/* One classroom scroll rail on every screen size. The classroom view is the
+   only scrolling surface; chat messages and the chat shell never scroll separately. */
+body:has(#curriculum-teacher-view:not([hidden])){
+  height:100dvh!important;overflow:hidden!important;
+}
+#curriculum-teacher-view:not([hidden]){
+  display:block!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  height:calc(100dvh - 170px)!important;max-height:calc(100dvh - 170px)!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  scrollbar-width:thin!important;scrollbar-color:#9B1C2B #24242D!important;
+}
+#curriculum-teacher-view:not([hidden])::-webkit-scrollbar{width:7px!important}
+#curriculum-teacher-view:not([hidden])::-webkit-scrollbar-track{background:#24242D!important;border-radius:8px}
+#curriculum-teacher-view:not([hidden])::-webkit-scrollbar-thumb{background:#9B1C2B!important;border-radius:8px}
+#curriculum-teacher-view .classroom-workspace,
+#curriculum-teacher-view .classroom-chat{
+  width:100%!important;max-width:none!important;min-width:0!important;
+  position:static!important;inset:auto!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;
+}
+#curriculum-teacher-view .classroom-messages{
+  display:flex!important;max-height:none!important;height:auto!important;min-height:260px!important;
+  overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;
+  flex:0 0 auto!important;
+}
+#curriculum-teacher-view .classroom-message{max-width:100%!important}
+#curriculum-teacher-view :is(.classroom-chat,.classroom-messages,.classroom-workspace,.day-content,.flowQuizArea){
+  scrollbar-width:none!important;-ms-overflow-style:none!important;
+}
+#curriculum-teacher-view :is(.classroom-chat,.classroom-messages,.classroom-workspace,.day-content,.flowQuizArea)::-webkit-scrollbar{
+  display:none!important;width:0!important;height:0!important;
+}
+html:has(body .classroom-chat),body:has(.classroom-chat){
+  scrollbar-width:none!important;-ms-overflow-style:none!important;overflow:hidden!important;
+}
+html:has(body .classroom-chat)::-webkit-scrollbar,body:has(.classroom-chat)::-webkit-scrollbar{
+  display:none!important;width:0!important;height:0!important;
+}
+@media(max-width:700px){
+  #curriculum-teacher-view:not([hidden]){
+    height:calc(100dvh - 132px)!important;max-height:calc(100dvh - 132px)!important;
+    padding-bottom:12px!important;
+  }
+  #curriculum-teacher-view .classroom-chat{border-radius:14px!important}
+  #curriculum-teacher-view .classroom-messages{min-height:180px!important;padding:14px!important}
+  #curriculum-teacher-view .classroom-chat-form{
+    position:static!important;flex:0 0 auto!important;
+    margin:0 10px 10px!important;border:1px solid #555560!important;border-radius:14px!important;
+  }
+}

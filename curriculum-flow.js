@@ -196,15 +196,36 @@ function drawThread(){
 async function askTeacher(message,showStudent){
  const send=$("classroomSendButton"),status=$("classroomChatStatus");
  if(working)return;working=true;if(send)send.disabled=true;setStatus("classroomChatStatus","Your AI teacher is preparing a response…");
- if(showStudent){thread.push({role:"user",content:message});appendMessage(message,"user")}
+ if(showStudent){thread.push({role:"user",content:message});saveThread();appendMessage(message,"user")}
  const pending=document.createElement("div");pending.className="classroom-message teacher";pending.textContent="Your teacher is thinking…";$("classroomMessages")?.append(pending);
+ let lastError=null;
  try{
-  const response=await window.techriseFetchAI("/api/tutor",{message,context:context(),history:thread.slice(-12)});
-  const data=await response.json();if(!response.ok)throw new Error(data.error||"The AI teacher is unavailable.");
+  let data=null;
+  for(let attempt=0;attempt<3;attempt++){
+   try{
+    if(attempt>0){pending.textContent="Connection interrupted. Reconnecting to your teacher… (attempt "+(attempt+1)+" of 3)";setStatus("classroomChatStatus","Reconnecting securely to your AI teacher…");await new Promise(resolve=>setTimeout(resolve,900*attempt));}
+    const response=await window.techriseFetchAI("/api/tutor",{message,context:context(),history:thread.slice(-12)});
+    let payload={};try{payload=await response.json()}catch(_){throw new Error("The AI teacher returned an unreadable response.")}
+    if(!response.ok){const error=new Error(payload.error||"The AI teacher is temporarily unavailable.");error.status=response.status;throw error;}
+    if(typeof payload.reply!=="string"||!payload.reply.trim())throw new Error("The AI teacher returned an empty response. Please try again.");
+    data=payload;lastError=null;break;
+   }catch(error){
+    lastError=error;
+    const retryable=!error.status||error.status===408||error.status===429||error.status>=500;
+    if(!retryable||attempt===2)throw error;
+   }
+  }
+  if(!data)throw lastError||new Error("The AI teacher is temporarily unavailable.");
   pending.remove();thread.push({role:"assistant",content:data.reply});saveThread();appendMessage(data.reply,"assistant");
   setStatus("classroomChatStatus","Your AI teacher is here. Ask questions and discuss the lesson freely.");
- }catch(e){pending.remove();setStatus("classroomChatStatus",e.message);appendMessage("I could not connect just now. Your lesson has not been marked complete. Please try again.","assistant")}
- finally{working=false;if(send)send.disabled=!lessonStarted}
+ }catch(e){
+  pending.remove();
+  const messageText=e?.message||"The AI teacher is temporarily unavailable.";
+  setStatus("classroomChatStatus","Your teacher could not connect after three attempts. Your lesson progress is safe. Press Try again to reconnect.");
+  appendMessage("I’m having trouble connecting to the AI teacher service. Your lesson has not been marked complete, and your progress is safe. Please try again.", "assistant");
+  const retry=document.createElement("button");retry.type="button";retry.className="quiz-start";retry.textContent="Try teacher again";retry.addEventListener("click",()=>{retry.remove();askTeacher(message,false)},{once:true});$("classroomMessages")?.append(retry);
+  console.warn("[TechRise classroom] AI teacher request failed after retry:",messageText);
+ }finally{working=false;if(send)send.disabled=!lessonStarted}
 }
 window.startClassroomLesson=async function(){
  if(!record||record.status!=="in_progress"||working)return;

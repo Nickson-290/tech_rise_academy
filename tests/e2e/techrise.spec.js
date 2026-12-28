@@ -285,6 +285,11 @@ test("optional authenticated learner can sign in and open Curriculum", async ({ 
 test("optional authenticated learner follows Weeks to Days to Classroom without another sign-in", async ({ page }) => {
   await signInTestLearner(page);
   await page.goto("/curriculum.html");
+  // A restored session may need one account-progress reconciliation pass on a
+  // fresh page load. Never interact with curriculum controls until the gate
+  // has definitively closed and the shared account chip is visible.
+  await expect(page.locator("#tca-account-chip")).toBeVisible({ timeout: 45000 });
+  await expect(page.locator("#tca-access-root")).toHaveCount(0, { timeout: 45000 });
   await expect(page.locator("#curriculum-list-view")).toBeVisible();
   await expect(page.locator("#weeks .week")).toHaveCount(12);
   const requiredIndex = await page.evaluate(() => nextRequiredIndex());

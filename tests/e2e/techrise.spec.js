@@ -290,6 +290,9 @@ test("optional authenticated learner follows Weeks to Days to Classroom without 
   // has definitively closed and the shared account chip is visible.
   await expect(page.locator("#tca-account-chip")).toBeVisible({ timeout: 45000 });
   await expect(page.locator("#tca-access-root")).toHaveCount(0, { timeout: 45000 });
+  await expect(page.locator("#classAccountHeading")).toBeVisible({ timeout: 45000 });
+  await expect(page.locator("#classAccountHeading")).toContainText("Your TechRise account is connected");
+  await expect(page.locator("#classAuthStatus")).not.toContainText(/sign in through the homepage/i);
   await expect(page.locator("#curriculum-list-view")).toBeVisible();
   await expect(page.locator("#weeks .week")).toHaveCount(12);
   const requiredIndex = await page.evaluate(() => nextRequiredIndex());

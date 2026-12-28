@@ -480,12 +480,32 @@
     window.techriseFetchAI = async function(path, body) {
       if (!/^\/api\/(tutor|assessment|assess-project)$/.test(path)) throw new Error("Invalid TechRise AI route.");
       const {data,error}=await db.auth.getSession();
-      if(error || !data.session?.access_token) throw new Error("Your sign-in session has expired. Please sign in again.");
-      return fetch("https://techrise-ai-tutor.altigoalt.workers.dev"+path,{
-        method:"POST",
-        headers:{"Content-Type":"text/plain;charset=UTF-8","Authorization":"Bearer "+data.session.access_token},
-        body:JSON.stringify(body)
-      });
+      if(error || !data.session?.access_token) {
+        const authError=new Error("Your sign-in session has expired. Please sign in again.");
+        authError.code="TCA_AUTH_REQUIRED";
+        throw authError;
+      }
+      const controller=new AbortController();
+      const timeoutMs=path==="/api/tutor"?35000:70000;
+      const timeout=setTimeout(()=>controller.abort(),timeoutMs);
+      try {
+        return await fetch("https://techrise-ai-tutor.altigoalt.workers.dev"+path,{
+          method:"POST",
+          headers:{"Content-Type":"text/plain;charset=UTF-8","Authorization":"Bearer "+data.session.access_token},
+          body:JSON.stringify(body),
+          cache:"no-store",
+          signal:controller.signal
+        });
+      } catch(error) {
+        if(controller.signal.aborted) {
+          const timeoutError=new Error(path==="/api/tutor"?"The AI teacher took too long to respond. Please try again.":"The AI service took too long to respond. Please try again.");
+          timeoutError.code="TCA_AI_TIMEOUT";
+          throw timeoutError;
+        }
+        throw error;
+      } finally {
+        clearTimeout(timeout);
+      }
     };
     db.auth.onAuthStateChange((event,session)=>{
       if(event==="PASSWORD_RECOVERY"){

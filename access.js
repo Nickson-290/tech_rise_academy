@@ -87,8 +87,20 @@
       return "We couldn't sign you in with those details. Check your email and password.";
     return "We couldn't sign you in right now. Please try again in a moment. If this continues, contact TechRise support.";
   }
+  function authMethodReady(method) {
+    const auth = db && db.auth;
+    if (auth && typeof auth[method] === "function") return true;
+    const status = root && root.querySelector("#tca-login-status");
+    if (status) {
+      status.hidden = false;
+      status.className = "tca-status tca-error";
+      status.textContent = "The secure sign-in service is still loading. Check your connection, wait a few seconds, then try again. If this continues, refresh the page.";
+    }
+    return false;
+  }
   async function signInWithPassword(event) {
     event.preventDefault(); if(busy) return;
+    if (!authMethodReady("signInWithPassword")) return;
     const email=root.querySelector("#tca-email").value.trim();
     const password=root.querySelector("#tca-password").value;
     const button=root.querySelector("#tca-login-submit"),status=root.querySelector("#tca-login-status");
@@ -115,6 +127,7 @@
   }
   async function sendPasswordReset() {
     if(busy) return;
+    if (!authMethodReady("resetPasswordForEmail")) return;
     const email=root.querySelector("#tca-email").value.trim();
     const status=root.querySelector("#tca-login-status");
     if(!email){status.hidden=false;status.className="tca-status tca-error";status.textContent="Enter your account email first.";return;}

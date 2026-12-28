@@ -179,8 +179,14 @@ window.resumeLearning=()=>openWeek(Math.floor(expectedDay/7));
 window.openLessonResult=(w,d)=>openWeek(w);
 window.goToLesson=index=>openWeek(Math.floor(index/7));
 function context(){
- const w=activeWeek,d=activeDay;
- return {week:w+1,weekTitle:curriculum[w][0],day:d+1,dayIndex:record?.day_index,recordId:record?.id,lessonTitle:dayTitles[w][d],lessonGoal:curriculum[w][1],lessonExplanation:dailyGuides[w][d][0],practicalActivity:dailyGuides[w][d][1],reflection:dailyPrompts[w][d],retryNumber:rows.filter(r=>Number(r.day_index)===expectedDay).length};
+ const w=activeWeek,d=activeDay,topic=dayTitles[w][d],lessonGoal=curriculum[w][1],lessonExplanation=dailyGuides[w][d][0],practicalActivity=dailyGuides[w][d][1];
+ return {week:w+1,weekTitle:curriculum[w][0],day:d+1,dayIndex:record?.day_index,recordId:record?.id,lessonTitle:topic,lessonGoal,lessonExplanation,practicalActivity,reflection:dailyPrompts[w][d],retryNumber:rows.filter(r=>Number(r.day_index)===expectedDay).length,
+  teachingScope:{mode:"strict_single_day",currentLessonOnly:true,allowedTopic:topic,allowedGoal:lessonGoal,allowedExplanation:lessonExplanation,allowedPracticalActivity:practicalActivity,allowNextDay:false,allowOtherDays:false,allowUnrelatedTopics:false,
+   instructions:"You are teaching ONLY the currently selected lesson shown in this context. Stay inside this exact day's lesson title, goal, explanation and practical activity. Do not preview, teach, mention as lesson content, or move into the next day or any other day. Do not introduce unrelated topics, extra modules, or advanced material outside this day's stated scope. You may answer a learner's question only when it directly helps them understand the current day's topic. If a question is outside scope, briefly say it belongs to another topic/day and guide the learner back to the current lesson. Use new examples only to explain the current topic; examples must not introduce a new topic. Never claim the learner has advanced to another day. Continue teaching this same lesson until the class ends and the mandatory assessment begins."}};
+}
+function scopedTeacherMessage(message){
+ const scope=context().teachingScope;
+ return "[STRICT TECHRISE CLASSROOM SCOPE]\nTeach only: "+scope.allowedTopic+".\nToday's goal: "+scope.allowedGoal+".\nToday's lesson material: "+scope.allowedExplanation+".\nToday's practical activity: "+scope.allowedPracticalActivity+".\nDo not teach Day "+(activeDay+2)+" or any other day, preview future lessons, or introduce unrelated topics. If asked about something outside this exact lesson, politely redirect to today's topic. Keep every example and explanation relevant to today's lesson.\n[LEARNER MESSAGE]\n"+message;
 }
 function loadThread(){try{return JSON.parse(localStorage.getItem(threadKey())||"[]")}catch{return[]}}
 function saveThread(){try{localStorage.setItem(threadKey(),JSON.stringify(thread.slice(-40)))}catch{}}
@@ -204,7 +210,7 @@ async function askTeacher(message,showStudent){
   for(let attempt=0;attempt<3;attempt++){
    try{
     if(attempt>0){pending.textContent="Connection interrupted. Reconnecting to your teacher… (attempt "+(attempt+1)+" of 3)";setStatus("classroomChatStatus","Reconnecting securely to your AI teacher…");await new Promise(resolve=>setTimeout(resolve,900*attempt));}
-    const response=await window.techriseFetchAI("/api/tutor",{message,context:context(),history:thread.slice(-12)});
+    const response=await window.techriseFetchAI("/api/tutor",{message:scopedTeacherMessage(message),context:context(),history:thread.slice(-12)});
     let payload={};try{payload=await response.json()}catch(_){throw new Error("The AI teacher returned an unreadable response.")}
     if(!response.ok){const error=new Error(payload.error||"The AI teacher is temporarily unavailable.");error.status=response.status;throw error;}
     if(typeof payload.reply!=="string"||!payload.reply.trim())throw new Error("The AI teacher returned an empty response. Please try again.");

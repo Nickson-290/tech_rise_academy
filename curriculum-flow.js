@@ -212,7 +212,7 @@ async function askTeacher(message,showStudent){
     if(attempt>0){pending.textContent="Connection interrupted. Reconnecting to your teacher… (attempt "+(attempt+1)+" of 3)";setStatus("classroomChatStatus","Reconnecting securely to your AI teacher…");await new Promise(resolve=>setTimeout(resolve,900*attempt));}
     const response=await window.techriseFetchAI("/api/tutor",{message:scopedTeacherMessage(message),context:context(),history:thread.slice(-12)});
     let payload={};try{payload=await response.json()}catch(_){throw new Error("The AI teacher returned an unreadable response.")}
-    if(!response.ok){const error=new Error(payload.error||"The AI teacher is temporarily unavailable.");error.status=response.status;throw error;}
+    if(!response.ok){const error=new Error(payload.error||"The AI teacher is temporarily unavailable.");error.status=response.status;error.retryable=payload.retryable;throw error;}
     if(typeof payload.reply!=="string"||!payload.reply.trim())throw new Error("The AI teacher returned an empty response. Please try again.");
     data=payload;lastError=null;break;
    }catch(error){

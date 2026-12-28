@@ -229,12 +229,29 @@ async function askTeacher(message,showStudent){
   const messageText=e?.message||"The AI teacher is temporarily unavailable.";
   const safeReason=String(messageText).slice(0,180);
   const needsSignIn=e?.code==="TCA_AUTH_REQUIRED"||e?.status===401;
-  setStatus("classroomChatStatus",safeReason+" Your lesson progress is safe. "+(needsSignIn?"Please sign in again.":"You can continue with the saved lesson notes and retry the live teacher."));
+  const usageLimit=e?.status===429;
+  const dailyLimit=usageLimit&&/daily AI allowance|shared daily AI allowance/i.test(messageText);
+  const minuteLimit=usageLimit&&/per minute|wait a little/i.test(messageText);
+  const quotaNotice=dailyLimit
+    ?"Your daily AI allowance has been used. This is an expected usage limit, not a connection or sign-in error. It will reset tomorrow. Your lesson progress is safe."
+    :minuteLimit
+      ?"You have reached the short-term AI usage limit. This is an expected usage limit, not a connection error. Please wait a minute before trying again."
+      :usageLimit
+        ?"The AI service has reached a usage limit. This is an expected limit, not a connection error. Please try again after the limit resets."
+        :"";
   const currentLesson=context();
   const savedLessonFallback=needsSignIn?"":"\n\nSaved lesson notes:\n"+String(currentLesson.lessonExplanation||"").slice(0,1400)+"\n\nToday's practical activity:\n"+String(currentLesson.practicalActivity||"").slice(0,700);
-  appendMessage("I’m having trouble connecting to the live AI teacher: "+safeReason+" Your lesson has not been marked complete, and your progress is safe."+savedLessonFallback, "assistant");
-  const retry=document.createElement("button");retry.type="button";retry.className="quiz-start";retry.textContent="Try teacher again";retry.addEventListener("click",()=>{retry.remove();askTeacher(message,false)},{once:true});$("classroomMessages")?.append(retry);
-  console.warn("[TechRise classroom] AI teacher request failed after retry:",messageText);
+  if(usageLimit){
+    setStatus("classroomChatStatus",quotaNotice+" Your saved lesson and progress remain available.");
+    appendMessage(quotaNotice+"\n\nYou can continue reading today's lesson and complete the non-AI learning tasks."+savedLessonFallback,"assistant");
+  }else{
+    setStatus("classroomChatStatus",safeReason+" Your lesson progress is safe. "+(needsSignIn?"Please sign in again.":"You can continue with the saved lesson notes and retry the live teacher."));
+    appendMessage("I’m having trouble connecting to the live AI teacher: "+safeReason+" Your lesson has not been marked complete, and your progress is safe."+savedLessonFallback, "assistant");
+    if(!needsSignIn){
+      const retry=document.createElement("button");retry.type="button";retry.className="quiz-start";retry.textContent="Try teacher again";retry.addEventListener("click",()=>{retry.remove();askTeacher(message,false)},{once:true});$("classroomMessages")?.append(retry);
+    }
+  }
+  console.warn("[TechRise classroom] AI teacher request failed:",messageText);
  }finally{working=false;if(send)send.disabled=!lessonStarted}
 }
 window.startClassroomLesson=async function(){

@@ -184,6 +184,11 @@ body :is(th,td){overflow-wrap:anywhere}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
 
+/* Larger injected TechRise wordmark in the persistent top navigation. */
+#tca-primary-navigation .tca-brand{font-size:clamp(1.5rem,2.6vw,1.8rem)!important;line-height:1.05!important}
+@media(max-width:700px){#tca-primary-navigation .tca-brand{font-size:1.35rem!important}}
+@media(max-width:379px){#tca-primary-navigation .tca-brand{font-size:1.25rem!important}}
+
 /* Home and shared navigation finishing details */
 body .hero h1 span,body .hero h1 em{color:#FF5262!important}
 body .home-greeting{background:#21171B!important;color:#FF9AA4!important;border-color:#65303A!important}

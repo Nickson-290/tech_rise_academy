@@ -183,3 +183,12 @@ body :is(th,td){overflow-wrap:anywhere}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* Home and shared navigation finishing details */
+body .hero h1 span,body .hero h1 em{color:#FF5262!important}
+body .home-greeting{background:#21171B!important;color:#FF9AA4!important;border-color:#65303A!important}
+body .eyebrow{color:#FF7B87!important}
+body .skip,body .skip-link{background:#1B171B!important;color:#fff!important;border:1px solid #65303A!important}
+body .top,body .topbar{border-color:#34343E}
+body .brand{color:#fff!important}
+body .brand span{color:#FF5262!important}

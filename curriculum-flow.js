@@ -231,7 +231,7 @@ async function askTeacher(message,showStudent){
   appendMessage("I’m having trouble connecting to the AI teacher service. Your lesson has not been marked complete, and your progress is safe. Please try again.", "assistant");
   const retry=document.createElement("button");retry.type="button";retry.className="quiz-start";retry.textContent="Try teacher again";retry.addEventListener("click",()=>{retry.remove();askTeacher(message,false)},{once:true});$("classroomMessages")?.append(retry);
   console.warn("[TechRise classroom] AI teacher request failed after retry:",messageText);
- }finally{working=false;if(send)send.disabled=!lessonStarted;if(pendingQuiz){pendingQuiz=false;Promise.resolve().then(()=>finishClassAndStartQuiz())}}
+ }finally{working=false;if(send)send.disabled=!lessonStarted}
 }
 window.startClassroomLesson=async function(){
  if(!record||record.status!=="in_progress"||working)return;
@@ -268,13 +268,13 @@ window.renderDay=renderDay;
 function finishClassAndStartQuiz(){
  if(!record||record.status!=="in_progress"||record.quiz_passed)return;
  if(classTimerInterval){clearInterval(classTimerInterval);classTimerInterval=null;}
+ pendingQuiz=false;
  const button=$("readyForQuizButton");
- if(working){pendingQuiz=true;if(button){button.disabled=true;button.textContent="Your teacher is finishing. Quiz will start automatically…";}return;}
  if(button){button.disabled=true;button.textContent="Preparing your mandatory quiz…";}
  generateQuiz();
 }
 async function generateQuiz(){
- if(!record||record.status!=="in_progress"||record.quiz_passed||!lessonStarted||working)return;
+ if(!record||record.status!=="in_progress"||record.quiz_passed||!lessonStarted)return;
  const button=$("readyForQuizButton");
  try{
   const savedQuiz=localStorage.getItem(quizKey()),savedExam=localStorage.getItem(examKey());

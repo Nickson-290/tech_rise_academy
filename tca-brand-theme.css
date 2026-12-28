@@ -290,3 +290,58 @@ body .chat-online{background:#173322!important;color:#B9F5CC!important}
     width:auto!important;
   }
 }
+
+
+/* Mobile classroom: one usable message scroller, with no visible scrollbar rails. */
+@media(max-width:700px){
+  body .classroom-chat,
+  body .classroom-chat .classroom-messages{
+    scrollbar-width:none!important;
+    -ms-overflow-style:none!important;
+  }
+  body .classroom-chat::-webkit-scrollbar,
+  body .classroom-chat .classroom-messages::-webkit-scrollbar{
+    display:none!important;width:0!important;height:0!important;
+  }
+  body .classroom-chat{overflow:hidden!important}
+  body .classroom-chat .classroom-messages{
+    overflow-x:hidden!important;overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+  }
+  html:has(body .classroom-chat),
+  body:has(.classroom-chat){scrollbar-width:none!important;-ms-overflow-style:none!important}
+  body:has(.classroom-chat)::-webkit-scrollbar,
+  html:has(body .classroom-chat)::-webkit-scrollbar{display:none!important;width:0!important}
+}
+
+
+/* Keep the desktop classroom compact: one bounded conversation scroll area. */
+@media(min-width:701px){
+  #curriculum-teacher-view .classroom-chat{
+    display:flex!important;flex-direction:column!important;
+    width:100%!important;max-width:none!important;min-width:0!important;
+    height:auto!important;max-height:68vh!important;min-height:440px!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+  }
+  #curriculum-teacher-view .classroom-messages{
+    height:auto!important;max-height:none!important;min-height:0!important;
+    overflow:visible!important;overflow-y:visible!important;flex:0 0 auto!important;
+  }
+  #curriculum-teacher-view .classroom-message{max-width:100%!important}
+  #curriculum-teacher-view .classroom-chat-form{width:auto!important;flex:0 0 auto!important}
+}
+
+/* Mobile stays full-screen but compact: only the message list scrolls; rails are hidden. */
+@media(max-width:700px){
+  body .classroom-chat{
+    height:100dvh!important;max-height:100dvh!important;min-height:0!important;
+    overflow:hidden!important;
+  }
+  body .classroom-chat .classroom-messages{
+    flex:1 1 0!important;min-height:0!important;height:auto!important;
+    max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;
+    scrollbar-width:none!important;-ms-overflow-style:none!important;
+  }
+  body .classroom-chat .classroom-messages::-webkit-scrollbar{display:none!important;width:0!important}
+  body .classroom-chat::-webkit-scrollbar{display:none!important;width:0!important}
+}

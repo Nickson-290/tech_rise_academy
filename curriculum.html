@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="techrise-build" content="2026-12-28-week-day-classroom-tabs-v1"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="techrise-build" content="2026-12-28-curriculum-executive-ui-v1"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="TechRise Academy helps young people go from curious beginners to confident creators through guided lessons, a browser coding lab, community challenges and student project showcases.">
-<meta name="theme-color" content="#f5f2ff">
+<meta name="theme-color" content="#09090D">
 <title>Learning Curriculum | TechRise Academy</title>
 <style>
 :root{--bg:#f5f2ff;--ink:#202447;--muted:#68708d;--navy:#27305f;--purple:#6556a8;--gold:#c49a3a;--card:#fff;--line:#e5e0f1;--soft:#eee9fb}
@@ -194,8 +194,7 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
 <link rel="stylesheet" href="ux-hardening.css?v=20261227-ux1">
 <script src="tca-config.js?v=20261227-1"></script>
 <script src="tca-runtime.js?v=20261227-1"></script>
-<link rel="stylesheet" href="tca-brand-theme.css?v=20261228-normal-scroll-quota1">
-<style id="week-day-visuals">.week-visual,.lesson-visual-image{margin:16px 0 20px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--soft)}.week-visual img{display:block;width:100%;height:190px;object-fit:cover}.lesson-visual-image img{display:block;width:100%;max-height:300px;object-fit:cover}.week-visual figcaption,.lesson-visual-image figcaption{padding:8px 12px;font-size:.8rem;color:var(--muted)}.day-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.day-card{display:flex;flex-direction:column;gap:8px;min-width:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer;overflow:hidden}.day-card:disabled{cursor:not-allowed;opacity:.72}.day-thumb{width:100%;height:105px;object-fit:cover;border-radius:9px}.day-card .notice{margin-top:auto}.day-open{font-size:.82rem;font-weight:850;color:var(--purple)}@media(max-width:760px){.day-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.week-visual img{height:155px}}@media(max-width:430px){.day-grid{grid-template-columns:1fr}.day-thumb{height:140px}}</style><link rel="stylesheet" href="tca-brand-theme.css?v=20261228-normal-scroll-quota1">\n</head>
+<style id="week-day-visuals">.week-visual,.lesson-visual-image{margin:16px 0 20px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--soft)}.week-visual img{display:block;width:100%;height:190px;object-fit:cover}.lesson-visual-image img{display:block;width:100%;max-height:300px;object-fit:cover}.week-visual figcaption,.lesson-visual-image figcaption{padding:8px 12px;font-size:.8rem;color:var(--muted)}.day-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.day-card{display:flex;flex-direction:column;gap:8px;min-width:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer;overflow:hidden}.day-card:disabled{cursor:not-allowed;opacity:.72}.day-thumb{width:100%;height:105px;object-fit:cover;border-radius:9px}.day-card .notice{margin-top:auto}.day-open{font-size:.82rem;font-weight:850;color:var(--purple)}@media(max-width:760px){.day-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.week-visual img{height:155px}}@media(max-width:430px){.day-grid{grid-template-columns:1fr}.day-thumb{height:140px}}</style><link rel="stylesheet" href="tca-brand-theme.css?v=20261228-curriculum-executive1">\n</head>
 <body><a class="skip-link" href="#home">Skip to main content</a><div class="wrap">
 <header class="top"><a class="brand" href="index.html" style="text-decoration:none">TECH<span>RISE</span> ACADEMY</a><nav class="nav"><a href="index.html">Home</a><a href="#curriculum">Curriculum</a><a href="tutor-v2.html">AI Tutor</a><a href="help.html">TechRise Help</a><a href="skills-check.html">Skills Check</a><a href="learner-pilot.html">Try TechRise</a><a href="coding-lab.html">Coding Lab</a><a href="help.html">Help</a><a href="community-challenge.html">Community Challenge</a><a href="project-showcase.html">Project Showcase</a><a href="certificate.html">Certificates</a><a href="#about">About</a></nav></header>
 <main id="home">
@@ -205,9 +204,30 @@ a{color:inherit}.wrap{max-width:1120px;margin:auto;padding:0 22px}.top{display:f
  </header>
  <p id="classAuthStatus" class="notice" role="status">Loading your learning progress…</p>
  <div id="classAccountHeading" hidden></div><div id="classSignedIn" hidden></div><input id="classNickname" type="hidden" value="">
+ <section class="curriculum-overview" aria-label="Learning journey overview">
+  <div class="curriculum-overview-copy">
+   <span class="overview-kicker">YOUR NEXT CHAPTER STARTS HERE</span>
+   <h2>Learn with purpose.<br><em>Build with confidence.</em></h2>
+   <p>A guided 12-week journey from digital foundations to real projects. Learn one day at a time, prove what you know, and build skills you can actually use.</p>
+   <div class="overview-tags"><span>84 guided lessons</span><span>Daily mastery checks</span><span>Practical projects</span></div>
+   <a class="overview-cta" href="#weeks">Explore your learning path <span aria-hidden="true">↘</span></a>
+  </div>
+  <div class="curriculum-overview-panel">
+   <div class="overview-panel-top"><span>YOUR LEARNING DASHBOARD</span><span class="overview-live-dot">● TRACKING</span></div>
+   <div class="overview-metrics">
+    <div><strong>12</strong><span>Weeks</span></div>
+    <div><strong>84</strong><span>Daily lessons</span></div>
+    <div><strong>01</strong><span>Step at a time</span></div>
+   </div>
+   <div class="overview-progress">
+    <div class="overview-progress-heading"><strong>Your progress</strong><span id="progressText" class="notice">0 of 84 days completed</span></div>
+    <div class="progress" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="84"><div id="progressBar"></div></div>
+    <p>Every completed lesson moves you forward. Your progress is saved to your account.</p>
+   </div>
+  </div>
+ </section>
  <div id="curriculum-list-view">
-  <div class="progress" aria-label="Course progress"><div id="progressBar"></div></div>
-  <p id="progressText" class="notice">0 of 84 days completed</p>
+  <div class="curriculum-section-heading"><div><span class="overview-kicker">THE 12-WEEK ROADMAP</span><h2>Choose your next milestone</h2><p>Open a week to see its seven daily lessons. Your next required lesson is unlocked automatically.</p></div><span class="roadmap-count">01 — 12</span></div>
   <div class="grid" id="weeks"></div>
   <article class="daily-panel" id="dailyPanel" aria-live="polite"><p class="notice">Choose a week to see its seven days.</p></article>
   <p id="stageOneStatus" class="notice" role="status">Choose a week to see its seven days.</p>

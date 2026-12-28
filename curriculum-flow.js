@@ -38,7 +38,7 @@ async function ensureSupabaseClient(){
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
-let user=null,record=null,expectedDay=nextRequiredIndex(),rows=[],quiz=[],quizAnswers={},quizAttempt=1,examId="",lessonStarted=false,working=false,pendingQuiz=false;
+let user=null,record=null,expectedDay=nextRequiredIndex(),rows=[],quiz=[],quizAnswers={},quizAttempt=1,examId="",lessonStarted=false,working=false,pendingQuiz=false,quizTimerInterval=null,quizDeadline=0,quizTimeExpired=false;
 let thread=[],selectedWeek=Math.floor(expectedDay/7),classTimerInterval=null;
 const CLASS_LESSON_MINUTES=30;
 const classStartedKey=()=> "techrise-flow-class-started-"+(record?.id||"none");
@@ -304,18 +304,35 @@ async function generateQuiz(){
   if(button){button.disabled=false;button.textContent="Try generating the challenge again";}
  }
 }
+function startQuizTimer(){
+ if(quizTimerInterval)clearInterval(quizTimerInterval);
+ quizTimeExpired=false;quizDeadline=Date.now()+10*60*1000;
+ const display=$("quizCountdown");
+ const tick=()=>{
+  const remaining=Math.max(0,quizDeadline-Date.now()),m=Math.floor(remaining/60000),s=Math.floor((remaining%60000)/1000);
+  if(display)display.textContent=remaining>0?"Time remaining: "+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"):"Time is up — submit your answers now.";
+  if(remaining<=0){clearInterval(quizTimerInterval);quizTimerInterval=null;quizTimeExpired=true;
+   $("flowQuizArea")?.querySelectorAll('input[type="radio"]').forEach(input=>input.disabled=true);
+   const submit=$("submitFlowQuiz");if(submit){submit.disabled=false;submit.textContent="Submit answers before leaving";submit.scrollIntoView({behavior:"smooth",block:"center"});}
+  }
+ };
+ tick();quizTimerInterval=setInterval(tick,1000);
+}
 function renderQuiz(){
+ if(quizTimerInterval)clearInterval(quizTimerInterval);
  const area=$("flowQuizArea");document.body.classList.add("tca-quiz-fullscreen");area.hidden=false;$("readyForQuizPanel").hidden=true;
- area.innerHTML='<div class="teacher-label">10-QUESTION MASTERY EXAMINATION</div><h3>'+escapeHtml(dayTitles[activeWeek][activeDay])+'</h3><p>Ten difficult scenario-based questions. Every question is worth one mark. You need at least 8/10. You have one attempt today; if you do not pass, return tomorrow to repeat this topic with a fresh lesson and question set.</p>'+
+ area.innerHTML='<div class="teacher-label">10-QUESTION MASTERY EXAMINATION</div><div id="quizCountdown" role="timer" aria-live="polite">Time remaining: 10:00</div><h3>'+escapeHtml(dayTitles[activeWeek][activeDay])+'</h3><p>Ten difficult scenario-based questions. Every question is worth one mark. You need at least 8/10. You have 10 minutes to complete this assessment. You have one attempt today; if you do not pass, return tomorrow to repeat this topic with a fresh lesson and question set.</p>'+
  quiz.map((q,i)=>'<fieldset class="assessment-question"><legend><b>'+ (i+1)+'. '+escapeHtml(q.question)+'</b></legend><div class="quiz-options">'+q.options.map((o,j)=>'<label class="flow-option"><input type="radio" name="flow-q-'+i+'" value="'+j+'"> '+escapeHtml(o)+'</label>').join("")+'</div></fieldset>').join("")+
  '<button class="quiz-start" type="button" id="submitFlowQuiz">Submit all 10 answers</button><p class="notice">Answer every question before submitting. You cannot retake the quiz today.</p>';
  area.querySelectorAll('input[type="radio"]').forEach(input=>input.addEventListener("change",e=>{quizAnswers[e.target.name]=Number(e.target.value);try{localStorage.setItem(answersKey(),JSON.stringify(quizAnswers))}catch{}}));
  $("submitFlowQuiz").addEventListener("click",submitQuiz);
+ startQuizTimer();
 }
 async function submitQuiz(){
  if(working)return;
- if(Object.keys(quizAnswers).length!==10){setStatus("classroomChatStatus","Answer all ten questions before submitting.");return}
+ if(Object.keys(quizAnswers).length!==10){setStatus("classroomChatStatus",quizTimeExpired?"Time is up. Please answer every question to submit your assessment.":"Answer all ten questions before submitting.");return}
  if(!examId){setStatus("classroomChatStatus","The secure assessment session is missing. Reopen today’s challenge.");return}
+ if(quizTimerInterval){clearInterval(quizTimerInterval);quizTimerInterval=null;}
  working=true;$("submitFlowQuiz").disabled=true;
  try{
   const answers=Array.from({length:10},(_,i)=>quizAnswers["flow-q-"+i]);

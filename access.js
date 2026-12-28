@@ -227,7 +227,7 @@
         node.querySelector("#tca-profile-signout").addEventListener("click",()=>db.auth.signOut());
         return;
       }
-      if(!data){renderOnboarding(user);return;}
+      if(!data||!data.school_class||!data.age_range){renderOnboarding(user);return;}
       try {
         await Promise.race([
           syncFeatureProgress(),

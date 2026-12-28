@@ -1,29 +1,24 @@
-# Dedicated TechRise end-to-end test learner
+# TechRise passwordless email test plan
 
-The browser workflow reads only two repository Actions secrets. Credentials must never be committed or pasted into ChatGPT.
+TechRise now uses passwordless email sign-in. Learners enter their email, receive a six-digit one-time code, and verify it. No password or password-reset flow is used by the website.
 
-## Create the test learner
+## Live test account
 
-1. Open Supabase Dashboard → Authentication → Users.
-2. Create a dedicated synthetic test account using a mailbox controlled by the project owner or test operator.
-3. Use a unique password of at least 12 characters that is not reused anywhere else. The app's Have I Been Pwned check runs during sign-in.
-4. Sign in once through the live TechRise site and complete the onboarding questionnaire so the test account has a learner profile.
-5. Do not use a real student's account or real student submissions.
+Use a dedicated test mailbox controlled by the project owner or test operator. Do not use a real student's account or real student submissions.
 
-## Add the repository secrets
+1. Configure custom SMTP for the Supabase project.
+2. Update both the **Magic Link or OTP** and **Confirm signup** email templates to include `{{ .Token }}`.
+3. Use the live TechRise site to request a code for the dedicated test mailbox.
+4. Verify the code and complete the learner profile questionnaire.
+5. Sign out, request a new code for the same email, and confirm the existing profile and progress are restored.
 
-Open GitHub → `Nickson-290/tech_rise_academy` → Settings → Secrets and variables → Actions → New repository secret.
+## Automated browser tests
 
-Add:
-- `TCA_E2E_EMAIL`: the dedicated test learner's email address.
-- `TCA_E2E_PASSWORD`: its unique password.
+The GitHub Actions workflow tests:
 
-The workflow never prints either value. It reports only whether both are configured. Browser traces are disabled in CI to avoid storing form values in trace artifacts.
+- Email-only sign-in UI, with no password or password-reset controls.
+- Clear feedback when the Supabase client cannot load.
+- Duplicate-submit protection and OTP rate-limit messaging.
+- Expired-code messaging.
 
-## What the authenticated browser tests cover
-
-- The test learner can sign in and open Curriculum.
-- If the test learner has completed the 28 coding prerequisites, Coding Lab is tested for running a project and saving/reloading its draft.
-- If the prerequisites are incomplete, the Coding Lab editor test is skipped; the sign-in and Curriculum test still runs.
-
-The public unauthenticated browser suite also tests the sign-in gate, password-reset request construction, and the privacy-preserving password-breach check. Password-reset email delivery itself cannot be verified until custom SMTP is configured and a real mailbox receives the message.
+Full live account journeys are intentionally skipped in CI because they require access to a controlled inbox to retrieve a fresh one-time code. Do not add passwords, OTPs, SMTP credentials or API keys as repository files or paste them into ChatGPT.

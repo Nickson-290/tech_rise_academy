@@ -70,8 +70,14 @@ async function loadProgress(){
  if(record){
    if(record.status==="quiz_failed"||record.status==="activity_failed"){showLockedToday(record.status);}
    else if(record.status==="completed"){showCompletedToday();}
-   else if(localStorage.getItem("techrise-flow-started-"+record.id)==="yes"){lessonStarted=true;thread=loadThread();switchStage(3);renderDay();if(!thread.length)await askTeacher("Continue today’s lesson for this learner. Begin with the first teaching explanation and use a fresh worked example. Do not repeat the welcome.",false);}
-   else{lessonStarted=false;thread=loadThread();switchStage(3);renderDay();}
+   else{
+     // Returning to the curriculum always starts at the Weeks screen.
+     // The learner explicitly opens their current day to resume the classroom.
+     lessonStarted=localStorage.getItem("techrise-flow-started-"+record.id)==="yes";
+     thread=loadThread();
+     switchStage(1);
+     setStatus("stageOneStatus","You have a lesson in progress today. Open your current week and day to resume your classroom.");
+   }
  } else {switchStage(1);}
 }
 async function ensureDailyRecord(){

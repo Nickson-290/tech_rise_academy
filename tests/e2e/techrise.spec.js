@@ -281,6 +281,36 @@ test("optional authenticated learner can sign in and open Curriculum", async ({ 
   await expect(page.locator("body")).toContainText(/lesson|classroom|week/i);
 });
 
+
+test("optional authenticated learner follows Weeks to Days to Classroom without another sign-in", async ({ page }) => {
+  await signInTestLearner(page);
+  await page.goto("/curriculum.html");
+  // A restored session may need one account-progress reconciliation pass on a
+  // fresh page load. Never interact with curriculum controls until the gate
+  // has definitively closed and the shared account chip is visible.
+  await expect(page.locator("#tca-account-chip")).toBeVisible({ timeout: 45000 });
+  await expect(page.locator("#tca-access-root")).toHaveCount(0, { timeout: 45000 });
+  await expect(page.locator("#curriculum-list-view")).toBeVisible();
+  await expect(page.locator("#weeks .week")).toHaveCount(12);
+  const requiredIndex = await page.evaluate(() => nextRequiredIndex());
+  const currentWeek = Math.floor(requiredIndex / 7);
+  await page.locator("#weeks .week").nth(currentWeek).getByRole("button", { name: /view days/i }).click();
+  await expect(page.locator("#weeks")).toBeHidden();
+  await expect(page.locator("#dailyPanel")).toBeVisible();
+  await expect(page.locator("#dailyPanel .day-card")).toHaveCount(7);
+  await expect(page.locator("#tca-access-root")).toHaveCount(0);
+  const availableDay = page.locator("#dailyPanel .day-card:not(:disabled)").first();
+  await expect(availableDay).toBeVisible();
+  await availableDay.click();
+  await expect(page.locator("#curriculum-list-view")).toBeHidden();
+  await expect(page.locator("#curriculum-teacher-view")).toBeVisible();
+  await expect(page.locator("#dayContent")).toContainText(/WELCOME TO CLASS|TEACHER EXPLANATION|CLASSROOM/i);
+  await expect(page.locator("#tca-access-root")).toHaveCount(0);
+  await page.getByRole("button", { name: /back to week days/i }).click();
+  await expect(page.locator("#dailyPanel")).toBeVisible();
+  await expect(page.locator("#dailyPanel .day-card")).toHaveCount(7);
+});
+
 test("optional authenticated learner can run and save a Coding Lab project", async ({ page }) => {
   await signInTestLearner(page);
   await page.goto("/coding-lab.html");

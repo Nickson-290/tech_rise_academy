@@ -192,3 +192,8 @@ body .skip,body .skip-link{background:#1B171B!important;color:#fff!important;bor
 body .top,body .topbar{border-color:#34343E}
 body .brand{color:#fff!important}
 body .brand span{color:#FF5262!important}
+
+/* Make the TechRise wordmark clearer in the shared top navigation */
+#tca-primary-navigation .tca-brand{font-size:1.3rem!important;font-weight:950!important;letter-spacing:-.035em!important;line-height:1.15!important}
+@media(max-width:700px){#tca-primary-navigation .tca-brand{font-size:1.1rem!important}}
+@media(max-width:379px){#tca-primary-navigation .tca-brand{font-size:1rem!important}}

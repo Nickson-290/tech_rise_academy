@@ -76,6 +76,7 @@ async function syncAuth(){
  else{$("classAccountHeading").textContent="Your account needs attention";setStatus("classAuthStatus","Return to the homepage and complete the single TechRise sign-in to access your student account.");}
  if(!authListenerAttached){authListenerAttached=true;db.auth.onAuthStateChange((_event,session)=>{const nextUser=session?.user||null;const userChanged=nextUser?.id!==user?.id;user=nextUser;updateTabLocks();if(user){$("classAccountHeading").textContent="Your TechRise account is connected";if(userChanged)loadProgress();}else if(userChanged||record){record=null;rows=[];completedDays.clear();expectedDay=0;refresh();renderWeek(Math.floor(expectedDay/7));switchStage(1);setStatus("classAuthStatus","Your TechRise sign-in has ended. Return to the homepage to sign in again.");}});
 }
+}
 function nextDayFromRows(){
  const done=new Set(rows.filter(r=>r.status==="completed").map(r=>Number(r.day_index)));
  let n=0;while(n<84&&done.has(n))n++;

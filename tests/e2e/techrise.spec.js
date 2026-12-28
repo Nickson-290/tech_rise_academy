@@ -287,7 +287,9 @@ test("optional authenticated learner follows Weeks to Days to Classroom without 
   await page.goto("/curriculum.html");
   await expect(page.locator("#curriculum-list-view")).toBeVisible();
   await expect(page.locator("#weeks .week")).toHaveCount(12);
-  await page.locator("#weeks .week").first().getByRole("button", { name: /view days/i }).click();
+  const requiredIndex = await page.evaluate(() => nextRequiredIndex());
+  const currentWeek = Math.floor(requiredIndex / 7);
+  await page.locator("#weeks .week").nth(currentWeek).getByRole("button", { name: /view days/i }).click();
   await expect(page.locator("#weeks")).toBeHidden();
   await expect(page.locator("#dailyPanel")).toBeVisible();
   await expect(page.locator("#dailyPanel .day-card")).toHaveCount(7);

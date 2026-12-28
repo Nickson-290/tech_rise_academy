@@ -35,7 +35,8 @@ function switchStage(n){
  progressText?.toggleAttribute("hidden",!showWeeks);
  status?.toggleAttribute("hidden",showClassroom);
  if(showDays)panel?.classList.add("show");else panel?.classList.remove("show");
- window.scrollTo({top:$("curriculum").getBoundingClientRect().top+window.scrollY-12,behavior:"auto"});
+ const target=showDays?panel:showClassroom?teacher:list;
+ target?.scrollIntoView({behavior:"auto",block:"start"});
 }
 window.switchClassroomStage=switchStage;
 async function syncAuth(){
@@ -122,7 +123,6 @@ window.openWeek=function(i){
  if(i<0||i>currentWeek||i>=curriculum.length){setStatus('stageOneStatus','That week is locked. Complete the earlier lessons first.');return}
  selectedWeek=i;activeWeek=i;activeDay=Math.max(0,Math.min(6,expectedDay-i*7));renderWeek(i);
  switchStage(2);
- $('dailyPanel')?.scrollIntoView({behavior:'auto',block:'start'});
 };
 window.openDay=async function(d){
  const idx=selectedWeek*7+d;

@@ -282,7 +282,9 @@ async function generateQuiz(){
   if(savedQuiz&&savedExam){try{const cached=JSON.parse(savedQuiz);if(Array.isArray(cached)&&cached.length===10){quiz=cached;examId=savedExam;quizAnswers=JSON.parse(localStorage.getItem(answersKey())||"{}");renderQuiz();return;}}catch{}localStorage.removeItem(quizKey());localStorage.removeItem(examKey());}
   if(!db?.functions?.invoke)throw new Error("Your secure classroom connection is still starting. Please try again.");
   if(button){button.disabled=true;button.textContent="Preparing 10 difficult questions…";}
-  document.body.classList.add("tca-quiz-fullscreen");\n  const quizArea=$("flowQuizArea");if(quizArea){quizArea.hidden=false;quizArea.innerHTML="<div class=\\"quiz-loading\\"><h2>Preparing your quiz…</h2><p>Your AI teacher has finished. Please wait while your 10 questions are prepared.</p></div>";}\n  setStatus("classroomChatStatus","Building your 10-question mastery quiz…");
+  document.body.classList.add("tca-quiz-fullscreen");
+  const quizArea=$("flowQuizArea");if(quizArea){quizArea.hidden=false;quizArea.innerHTML="<div class=\\"quiz-loading\\"><h2>Preparing your quiz…</h2><p>Your AI teacher has finished. Please wait while your 10 questions are prepared.</p></div>";}
+  setStatus("classroomChatStatus","Building your 10-question mastery quiz…");
   const previous=rows.filter(r=>Number(r.day_index)===expectedDay).length;quizAttempt=previous+1;
   const bankKey="techrise-flow-quiz-bank-day-"+expectedDay;
   let avoidQuestions=[];try{avoidQuestions=JSON.parse(localStorage.getItem(bankKey)||"[]")}catch{}
@@ -295,7 +297,8 @@ async function generateQuiz(){
   renderQuiz();setStatus("classroomChatStatus",data.fallback?"Your quiz is ready from the secure TechRise lesson question bank. Answer all ten questions.":"Your mandatory quiz is ready. Answer all ten questions.");
  }catch(e){
   console.error("[TechRise quiz] Generation failed:",e);
-  const message=e?.message||"Quiz generation failed. Please try again.";\n  document.body.classList.add("tca-quiz-fullscreen");\n  const area=$("flowQuizArea");if(area){area.hidden=false;area.innerHTML="<div class=\\"quiz-error\\"><h2>We could not prepare your quiz</h2><p>"+escapeHtml(message)+"</p><button class=\\"quiz-start\\" type=\\"button\\" id=\\"retryQuizGeneration\\">Try generating the quiz again</button></div>";area.querySelector("#retryQuizGeneration").addEventListener("click",generateQuiz);}\n  if(button){button.disabled=false;button.textContent="Try generating the challenge again";}
+  const message=e?.message||"Quiz generation failed. Please try again.";\n  document.body.classList.add("tca-quiz-fullscreen");\n  const area=$("flowQuizArea");if(area){area.hidden=false;area.innerHTML="<div class=\\"quiz-error\\"><h2>We could not prepare your quiz</h2><p>"+escapeHtml(message)+"</p><button class=\\"quiz-start\\" type=\\"button\\" id=\\"retryQuizGeneration\\">Try generating the quiz again</button></div>";area.querySelector("#retryQuizGeneration").addEventListener("click",generateQuiz);}
+  if(button){button.disabled=false;button.textContent="Try generating the challenge again";}
  }
 }
 function renderQuiz(){

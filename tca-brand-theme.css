@@ -488,3 +488,13 @@ body.tca-quiz-fullscreen #flowQuizArea .quiz-error{padding:clamp(22px,5vw,60px)!
  body.tca-quiz-fullscreen #flowQuizArea .assessment-question{padding:14px!important;margin:12px auto!important}
  body.tca-quiz-fullscreen #flowQuizArea .flow-option{padding:12px!important;font-size:.98rem!important}
 }
+
+
+/* Visible assessment countdown */
+#flowQuizArea #quizCountdown{
+ width:min(100%,1000px);margin:12px auto 22px;padding:14px 18px;
+ border:1px solid #8e1b2a;border-radius:12px;background:#28151a;
+ color:#fff;font-size:clamp(1.15rem,2.4vw,1.5rem);font-weight:800;
+ text-align:center;letter-spacing:.04em;font-variant-numeric:tabular-nums;
+}
+#flowQuizArea #quizCountdown[aria-live]{position:sticky;top:0;z-index:3}
